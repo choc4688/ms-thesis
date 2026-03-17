@@ -1,0 +1,405 @@
+@!@!@STARTMSG 2262:0 @!@!@
+TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)
+@!@!@ENDMSG 2262 @!@!@
+@!@!@STARTMSG 2187:0 @!@!@
+Running breadth-first search Model-Checking with fp 45 and seed -7524750715133585401 with 8 workers on 16 cores with 1186MB heap and 2666MB offheap memory [pid: 41748] (Windows 11 10.0 amd64, Eclipse Adoptium 17.0.18 x86_64, OffHeapDiskFPSet, DiskStateQueue).
+@!@!@ENDMSG 2187 @!@!@
+@!@!@STARTMSG 2220:0 @!@!@
+Starting SANY...
+@!@!@ENDMSG 2220 @!@!@
+Parsing file C:\Users\chase\Documents\Thesis Materials\TLA\TTE_Startup_Draft1.toolbox\Model_1\MC.tla
+Parsing file C:\Users\chase\Documents\Thesis Materials\TLA\TTE_Startup_Draft1.toolbox\Model_1\TTE_Startup_Draft1.tla
+Parsing file C:\Users\chase\Downloads\TLAToolbox-1.7.4-win32.win32.x86_64\toolbox\plugins\org.lamport.tlatools_1.0.0.202408081326\tla2sany\StandardModules\TLC.tla
+Parsing file C:\Users\chase\Downloads\TLAToolbox-1.7.4-win32.win32.x86_64\toolbox\plugins\org.lamport.tlatools_1.0.0.202408081326\tla2sany\StandardModules\Integers.tla
+Parsing file C:\Users\chase\Downloads\TLAToolbox-1.7.4-win32.win32.x86_64\toolbox\plugins\org.lamport.tlatools_1.0.0.202408081326\tla2sany\StandardModules\Naturals.tla
+Parsing file C:\Users\chase\Downloads\TLAToolbox-1.7.4-win32.win32.x86_64\toolbox\plugins\org.lamport.tlatools_1.0.0.202408081326\tla2sany\StandardModules\Sequences.tla
+Parsing file C:\Users\chase\Downloads\TLAToolbox-1.7.4-win32.win32.x86_64\toolbox\plugins\org.lamport.tlatools_1.0.0.202408081326\tla2sany\StandardModules\FiniteSets.tla
+Semantic processing of module Naturals
+Semantic processing of module Integers
+Semantic processing of module TTE_Startup_Draft1
+Semantic processing of module Sequences
+Semantic processing of module FiniteSets
+Semantic processing of module TLC
+Semantic processing of module MC
+@!@!@STARTMSG 2219:0 @!@!@
+SANY finished.
+@!@!@ENDMSG 2219 @!@!@
+@!@!@STARTMSG 2185:0 @!@!@
+Starting... (2026-03-16 21:18:17)
+@!@!@ENDMSG 2185 @!@!@
+@!@!@STARTMSG 2189:0 @!@!@
+Computing initial states...
+@!@!@ENDMSG 2189 @!@!@
+@!@!@STARTMSG 2190:0 @!@!@
+Finished computing initial states: 1 distinct state generated at 2026-03-16 21:18:18.
+@!@!@ENDMSG 2190 @!@!@
+@!@!@STARTMSG 1000:1 @!@!@
+TLC threw an unexpected exception.
+This was probably caused by an error in the spec or model.
+See the User Output or TLC Console for clues to what happened.
+The exception was a java.lang.RuntimeException
+: @!@!@STARTMSG 2280:0 @!@!@
+In evaluation, the identifier SM_current_priority is either undefined or not an operator.
+line 379, col 41 to line 379, col 59 of module TTE_Startup_Draft1
+@!@!@ENDMSG 2280 @!@!@
+@!@!@ENDMSG 1000 @!@!@
+@!@!@STARTMSG 2121:1 @!@!@
+The behavior up to this point is:
+@!@!@ENDMSG 2121 @!@!@
+@!@!@STARTMSG 2217:4 @!@!@
+1: <Initial predicate>
+/\ flood_receive = FALSE
+/\ SM_local_timer = 0
+/\ sm_sleep_timeout = FALSE
+/\ SM_local_sync_membership = <<FALSE, FALSE, FALSE, FALSE, FALSE, FALSE>>
+/\ message_out = <<[priority |-> 0, msg_type |-> quiet, integration_cycle |-> 0, membership_new |-> <<FALSE, FALSE, FALSE, FALSE, FALSE, FALSE>>], [priority |-> 0, msg_type |-> quiet, integration_cycle |-> 0, membership_new |-> <<FALSE, FALSE, FALSE, FALSE, FALSE, FALSE>>], [priority |-> 0, msg_type |-> quiet, integration_cycle |-> 0, membership_new |-> <<FALSE, FALSE, FALSE, FALSE, FALSE, FALSE>>], [priority |-> 0, msg_type |-> quiet, integration_cycle |-> 0, membership_new |-> <<FALSE, FALSE, FALSE, FALSE, FALSE, FALSE>>], [priority |-> 0, msg_type |-> quiet, integration_cycle |-> 0, membership_new |-> <<FALSE, FALSE, FALSE, FALSE, FALSE, FALSE>>], [priority |-> 0, msg_type |-> quiet, integration_cycle |-> 0, membership_new |-> <<FALSE, FALSE, FALSE, FALSE, FALSE, FALSE>>]>>
+/\ SM_current_priority = 1
+/\ SM_num_stable_cycles = 0
+/\ SM_default_priority = 1
+/\ message_in = <<(0 :> [priority |-> 0, msg_type |-> quiet, integration_cycle |-> 0, membership_new |-> <<FALSE, FALSE, FALSE, FALSE, FALSE, FALSE>>] @@ 1 :> [priority |-> 0, msg_type |-> quiet, integration_cycle |-> 0, membership_new |-> <<FALSE, FALSE, FALSE, FALSE, FALSE, FALSE>>] @@ 2 :> [priority |-> 0, msg_type |-> quiet, integration_cycle |-> 0, membership_new |-> <<FALSE, FALSE, FALSE, FALSE, FALSE, FALSE>>] @@ 3 :> [priority |-> 0, msg_type |-> quiet, integration_cycle |-> 0, membership_new |-> <<FALSE, FALSE, FALSE, FALSE, FALSE, FALSE>>] @@ 4 :> [priority |-> 0, msg_type |-> quiet, integration_cycle |-> 0, membership_new |-> <<FALSE, FALSE, FALSE, FALSE, FALSE, FALSE>>] @@ 5 :> [priority |-> 0, msg_type |-> quiet, integration_cycle |-> 0, membership_new |-> <<FALSE, FALSE, FALSE, FALSE, FALSE, FALSE>>] @@ 6 :> [priority |-> 0, msg_type |-> quiet, integration_cycle |-> 0, membership_new |-> <<FALSE, FALSE, FALSE, FALSE, FALSE, FALSE>>] @@ 7 :> [priority |-> 0, msg_type |-> quiet, integration_cycle |-> 0, membership_new |-> <<FALSE, FALSE, FALSE, FALSE, FALSE, FALSE>>] @@ 8 :> [priority |-> 0, msg_type |-> quiet, integration_cycle |-> 0, membership_new |-> <<FALSE, FALSE, FALSE, FALSE, FALSE, FALSE>>] @@ 9 :> [priority |-> 0, msg_type |-> quiet, integration_cycle |-> 0, membership_new |-> <<FALSE, FALSE, FALSE, FALSE, FALSE, FALSE>>]), (0 :> [priority |-> 0, msg_type |-> quiet, integration_cycle |-> 0, membership_new |-> <<FALSE, FALSE, FALSE, FALSE, FALSE, FALSE>>] @@ 1 :> [priority |-> 0, msg_type |-> quiet, integration_cycle |-> 0, membership_new |-> <<FALSE, FALSE, FALSE, FALSE, FALSE, FALSE>>] @@ 2 :> [priority |-> 0, msg_type |-> quiet, integration_cycle |-> 0, membership_new |-> <<FALSE, FALSE, FALSE, FALSE, FALSE, FALSE>>] @@ 3 :> [priority |-> 0, msg_type |-> quiet, integration_cycle |-> 0, membership_new |-> <<FALSE, FALSE, FALSE, FALSE, FALSE, FALSE>>] @@ 4 :> [priority |-> 0, msg_type |-> quiet, integration_cycle |-> 0, membership_new |-> <<FALSE, FALSE, FALSE, FALSE, FALSE, FALSE>>] @@ 5 :> [priority |-> 0, msg_type |-> quiet, integration_cycle |-> 0, membership_new |-> <<FALSE, FALSE, FALSE, FALSE, FALSE, FALSE>>] @@ 6 :> [priority |-> 0, msg_type |-> quiet, integration_cycle |-> 0, membership_new |-> <<FALSE, FALSE, FALSE, FALSE, FALSE, FALSE>>] @@ 7 :> [priority |-> 0, msg_type |-> quiet, integration_cycle |-> 0, membership_new |-> <<FALSE, FALSE, FALSE, FALSE, FALSE, FALSE>>] @@ 8 :> [priority |-> 0, msg_type |-> quiet, integration_cycle |-> 0, membership_new |-> <<FALSE, FALSE, FALSE, FALSE, FALSE, FALSE>>] @@ 9 :> [priority |-> 0, msg_type |-> quiet, integration_cycle |-> 0, membership_new |-> <<FALSE, FALSE, FALSE, FALSE, FALSE, FALSE>>]), (0 :> [priority |-> 0, msg_type |-> quiet, integration_cycle |-> 0, membership_new |-> <<FALSE, FALSE, FALSE, FALSE, FALSE, FALSE>>] @@ 1 :> [priority |-> 0, msg_type |-> quiet, integration_cycle |-> 0, membership_new |-> <<FALSE, FALSE, FALSE, FALSE, FALSE, FALSE>>] @@ 2 :> [priority |-> 0, msg_type |-> quiet, integration_cycle |-> 0, membership_new |-> <<FALSE, FALSE, FALSE, FALSE, FALSE, FALSE>>] @@ 3 :> [priority |-> 0, msg_type |-> quiet, integration_cycle |-> 0, membership_new |-> <<FALSE, FALSE, FALSE, FALSE, FALSE, FALSE>>] @@ 4 :> [priority |-> 0, msg_type |-> quiet, integration_cycle |-> 0, membership_new |-> <<FALSE, FALSE, FALSE, FALSE, FALSE, FALSE>>] @@ 5 :> [priority |-> 0, msg_type |-> quiet, integration_cycle |-> 0, membership_new |-> <<FALSE, FALSE, FALSE, FALSE, FALSE, FALSE>>] @@ 6 :> [priority |-> 0, msg_type |-> quiet, integration_cycle |-> 0, membership_new |-> <<FALSE, FALSE, FALSE, FALSE, FALSE, FALSE>>] @@ 7 :> [priority |-> 0, msg_type |-> quiet, integration_cycle |-> 0, membership_new |-> <<FALSE, FALSE, FALSE, FALSE, FALSE, FALSE>>] @@ 8 :> [priority |-> 0, msg_type |-> quiet, integration_cycle |-> 0, membership_new |-> <<FALSE, FALSE, FALSE, FALSE, FALSE, FALSE>>] @@ 9 :> [priority |-> 0, msg_type |-> quiet, integration_cycle |-> 0, membership_new |-> <<FALSE, FALSE, FALSE, FALSE, FALSE, FALSE>>]), (0 :> [priority |-> 0, msg_type |-> quiet, integration_cycle |-> 0, membership_new |-> <<FALSE, FALSE, FALSE, FALSE, FALSE, FALSE>>] @@ 1 :> [priority |-> 0, msg_type |-> quiet, integration_cycle |-> 0, membership_new |-> <<FALSE, FALSE, FALSE, FALSE, FALSE, FALSE>>] @@ 2 :> [priority |-> 0, msg_type |-> quiet, integration_cycle |-> 0, membership_new |-> <<FALSE, FALSE, FALSE, FALSE, FALSE, FALSE>>] @@ 3 :> [priority |-> 0, msg_type |-> quiet, integration_cycle |-> 0, membership_new |-> <<FALSE, FALSE, FALSE, FALSE, FALSE, FALSE>>] @@ 4 :> [priority |-> 0, msg_type |-> quiet, integration_cycle |-> 0, membership_new |-> <<FALSE, FALSE, FALSE, FALSE, FALSE, FALSE>>] @@ 5 :> [priority |-> 0, msg_type |-> quiet, integration_cycle |-> 0, membership_new |-> <<FALSE, FALSE, FALSE, FALSE, FALSE, FALSE>>] @@ 6 :> [priority |-> 0, msg_type |-> quiet, integration_cycle |-> 0, membership_new |-> <<FALSE, FALSE, FALSE, FALSE, FALSE, FALSE>>] @@ 7 :> [priority |-> 0, msg_type |-> quiet, integration_cycle |-> 0, membership_new |-> <<FALSE, FALSE, FALSE, FALSE, FALSE, FALSE>>] @@ 8 :> [priority |-> 0, msg_type |-> quiet, integration_cycle |-> 0, membership_new |-> <<FALSE, FALSE, FALSE, FALSE, FALSE, FALSE>>] @@ 9 :> [priority |-> 0, msg_type |-> quiet, integration_cycle |-> 0, membership_new |-> <<FALSE, FALSE, FALSE, FALSE, FALSE, FALSE>>]), (0 :> [priority |-> 0, msg_type |-> quiet, integration_cycle |-> 0, membership_new |-> <<FALSE, FALSE, FALSE, FALSE, FALSE, FALSE>>] @@ 1 :> [priority |-> 0, msg_type |-> quiet, integration_cycle |-> 0, membership_new |-> <<FALSE, FALSE, FALSE, FALSE, FALSE, FALSE>>] @@ 2 :> [priority |-> 0, msg_type |-> quiet, integration_cycle |-> 0, membership_new |-> <<FALSE, FALSE, FALSE, FALSE, FALSE, FALSE>>] @@ 3 :> [priority |-> 0, msg_type |-> quiet, integration_cycle |-> 0, membership_new |-> <<FALSE, FALSE, FALSE, FALSE, FALSE, FALSE>>] @@ 4 :> [priority |-> 0, msg_type |-> quiet, integration_cycle |-> 0, membership_new |-> <<FALSE, FALSE, FALSE, FALSE, FALSE, FALSE>>] @@ 5 :> [priority |-> 0, msg_type |-> quiet, integration_cycle |-> 0, membership_new |-> <<FALSE, FALSE, FALSE, FALSE, FALSE, FALSE>>] @@ 6 :> [priority |-> 0, msg_type |-> quiet, integration_cycle |-> 0, membership_new |-> <<FALSE, FALSE, FALSE, FALSE, FALSE, FALSE>>] @@ 7 :> [priority |-> 0, msg_type |-> quiet, integration_cycle |-> 0, membership_new |-> <<FALSE, FALSE, FALSE, FALSE, FALSE, FALSE>>] @@ 8 :> [priority |-> 0, msg_type |-> quiet, integration_cycle |-> 0, membership_new |-> <<FALSE, FALSE, FALSE, FALSE, FALSE, FALSE>>] @@ 9 :> [priority |-> 0, msg_type |-> quiet, integration_cycle |-> 0, membership_new |-> <<FALSE, FALSE, FALSE, FALSE, FALSE, FALSE>>]), (0 :> [priority |-> 0, msg_type |-> quiet, integration_cycle |-> 0, membership_new |-> <<FALSE, FALSE, FALSE, FALSE, FALSE, FALSE>>] @@ 1 :> [priority |-> 0, msg_type |-> quiet, integration_cycle |-> 0, membership_new |-> <<FALSE, FALSE, FALSE, FALSE, FALSE, FALSE>>] @@ 2 :> [priority |-> 0, msg_type |-> quiet, integration_cycle |-> 0, membership_new |-> <<FALSE, FALSE, FALSE, FALSE, FALSE, FALSE>>] @@ 3 :> [priority |-> 0, msg_type |-> quiet, integration_cycle |-> 0, membership_new |-> <<FALSE, FALSE, FALSE, FALSE, FALSE, FALSE>>] @@ 4 :> [priority |-> 0, msg_type |-> quiet, integration_cycle |-> 0, membership_new |-> <<FALSE, FALSE, FALSE, FALSE, FALSE, FALSE>>] @@ 5 :> [priority |-> 0, msg_type |-> quiet, integration_cycle |-> 0, membership_new |-> <<FALSE, FALSE, FALSE, FALSE, FALSE, FALSE>>] @@ 6 :> [priority |-> 0, msg_type |-> quiet, integration_cycle |-> 0, membership_new |-> <<FALSE, FALSE, FALSE, FALSE, FALSE, FALSE>>] @@ 7 :> [priority |-> 0, msg_type |-> quiet, integration_cycle |-> 0, membership_new |-> <<FALSE, FALSE, FALSE, FALSE, FALSE, FALSE>>] @@ 8 :> [priority |-> 0, msg_type |-> quiet, integration_cycle |-> 0, membership_new |-> <<FALSE, FALSE, FALSE, FALSE, FALSE, FALSE>>] @@ 9 :> [priority |-> 0, msg_type |-> quiet, integration_cycle |-> 0, membership_new |-> <<FALSE, FALSE, FALSE, FALSE, FALSE, FALSE>>])>>
+/\ SM_state = SM_POWER_UP
+/\ SM_local_clock = 0
+/\ SM_num_unstable_cycles = 0
+/\ sm_poweron_timeout = TRUE
+/\ SM_local_integration_cycle = 0
+/\ SM_local_async_membership = <<FALSE, FALSE, FALSE, FALSE, FALSE, FALSE>>
+/\ master_id = 1
+
+@!@!@ENDMSG 2217 @!@!@
+@!@!@STARTMSG 2103:1 @!@!@
+The error occurred when TLC was evaluating the nested
+expressions at the following positions:
+0. Line 545, column 13 to line 566, column 18 in TTE_Startup_Draft1
+1. Line 545, column 16 to line 545, column 37 in TTE_Startup_Draft1
+2. Line 546, column 16 to line 546, column 40 in TTE_Startup_Draft1
+3. Line 547, column 16 to line 547, column 40 in TTE_Startup_Draft1
+4. Line 549, column 16 to line 549, column 39 in TTE_Startup_Draft1
+5. Line 550, column 16 to line 550, column 50 in TTE_Startup_Draft1
+6. Line 551, column 16 to line 551, column 34 in TTE_Startup_Draft1
+7. Line 552, column 16 to line 552, column 46 in TTE_Startup_Draft1
+8. Line 553, column 16 to line 553, column 60 in TTE_Startup_Draft1
+9. Line 554, column 16 to line 554, column 60 in TTE_Startup_Draft1
+10. Line 555, column 16 to line 555, column 68 in TTE_Startup_Draft1
+11. Line 556, column 16 to line 556, column 37 in TTE_Startup_Draft1
+12. Line 558, column 16 to line 566, column 18 in TTE_Startup_Draft1
+13. Line 558, column 26 to line 566, column 18 in TTE_Startup_Draft1
+14. Line 559, column 17 to line 559, column 26 in TTE_Startup_Draft1
+15. Line 560, column 17 to line 560, column 31 in TTE_Startup_Draft1
+16. Line 379, column 13 to line 381, column 30 in TTE_Startup_Draft1
+17. Line 379, column 16 to line 379, column 59 in TTE_Startup_Draft1
+18. Line 379, column 41 to line 379, column 59 in TTE_Startup_Draft1
+
+
+@!@!@ENDMSG 2103 @!@!@
+@!@!@STARTMSG 2201:0 @!@!@
+The coverage statistics at 2026-03-16 21:18:18
+@!@!@ENDMSG 2201 @!@!@
+@!@!@STARTMSG 2773:0 @!@!@
+<SM_Init line 470, col 1 to line 470, col 7 of module TTE_Startup_Draft1>: 1:1
+@!@!@ENDMSG 2773 @!@!@
+@!@!@STARTMSG 2221:0 @!@!@
+  line 470, col 13 to line 489, col 105 of module TTE_Startup_Draft1: 1
+@!@!@ENDMSG 2221 @!@!@
+@!@!@STARTMSG 2772:0 @!@!@
+<SM_Trans_POWER_UP_1 line 496, col 1 to line 496, col 19 of module TTE_Startup_Draft1>: 0:0
+@!@!@ENDMSG 2772 @!@!@
+@!@!@STARTMSG 2221:0 @!@!@
+  line 497, col 16 to line 497, col 37 of module TTE_Startup_Draft1: 2
+@!@!@ENDMSG 2221 @!@!@
+@!@!@STARTMSG 2221:0 @!@!@
+  line 498, col 16 to line 498, col 41 of module TTE_Startup_Draft1: 2
+@!@!@ENDMSG 2221 @!@!@
+@!@!@STARTMSG 2221:0 @!@!@
+  line 501, col 16 to line 501, col 38 of module TTE_Startup_Draft1: 0
+@!@!@ENDMSG 2221 @!@!@
+@!@!@STARTMSG 2221:0 @!@!@
+  line 503, col 16 to line 518, col 18 of module TTE_Startup_Draft1: 0
+@!@!@ENDMSG 2221 @!@!@
+@!@!@STARTMSG 2772:0 @!@!@
+<SM_Trans_POWER_UP_2 line 520, col 1 to line 520, col 19 of module TTE_Startup_Draft1>: 0:0
+@!@!@ENDMSG 2772 @!@!@
+@!@!@STARTMSG 2221:0 @!@!@
+  line 521, col 16 to line 521, col 37 of module TTE_Startup_Draft1: 2
+@!@!@ENDMSG 2221 @!@!@
+@!@!@STARTMSG 2221:0 @!@!@
+  line 522, col 16 to line 522, col 41 of module TTE_Startup_Draft1: 2
+@!@!@ENDMSG 2221 @!@!@
+@!@!@STARTMSG 2221:0 @!@!@
+  line 525, col 16 to line 525, col 38 of module TTE_Startup_Draft1: 0
+@!@!@ENDMSG 2221 @!@!@
+@!@!@STARTMSG 2221:0 @!@!@
+  line 526, col 16 to line 526, col 34 of module TTE_Startup_Draft1: 0
+@!@!@ENDMSG 2221 @!@!@
+@!@!@STARTMSG 2221:0 @!@!@
+  line 527, col 16 to line 527, col 34 of module TTE_Startup_Draft1: 0
+@!@!@ENDMSG 2221 @!@!@
+@!@!@STARTMSG 2221:0 @!@!@
+  line 528, col 16 to line 528, col 46 of module TTE_Startup_Draft1: 0
+@!@!@ENDMSG 2221 @!@!@
+@!@!@STARTMSG 2221:0 @!@!@
+  line 529, col 16 to line 529, col 59 of module TTE_Startup_Draft1: 0
+@!@!@ENDMSG 2221 @!@!@
+@!@!@STARTMSG 2221:0 @!@!@
+  line 530, col 16 to line 530, col 60 of module TTE_Startup_Draft1: 0
+@!@!@ENDMSG 2221 @!@!@
+@!@!@STARTMSG 2221:0 @!@!@
+  line 531, col 16 to line 531, col 68 of module TTE_Startup_Draft1: 0
+@!@!@ENDMSG 2221 @!@!@
+@!@!@STARTMSG 2221:0 @!@!@
+  line 532, col 16 to line 532, col 37 of module TTE_Startup_Draft1: 0
+@!@!@ENDMSG 2221 @!@!@
+@!@!@STARTMSG 2221:0 @!@!@
+  line 533, col 16 to line 533, col 40 of module TTE_Startup_Draft1: 0
+@!@!@ENDMSG 2221 @!@!@
+@!@!@STARTMSG 2221:0 @!@!@
+  line 534, col 16 to line 534, col 42 of module TTE_Startup_Draft1: 0
+@!@!@ENDMSG 2221 @!@!@
+@!@!@STARTMSG 2221:0 @!@!@
+  line 536, col 16 to line 542, col 18 of module TTE_Startup_Draft1: 0
+@!@!@ENDMSG 2221 @!@!@
+@!@!@STARTMSG 2772:0 @!@!@
+<SM_Trans_POWER_UP_3 line 544, col 1 to line 544, col 19 of module TTE_Startup_Draft1>: 0:0
+@!@!@ENDMSG 2772 @!@!@
+@!@!@STARTMSG 2221:0 @!@!@
+  line 545, col 16 to line 545, col 37 of module TTE_Startup_Draft1: 2
+@!@!@ENDMSG 2221 @!@!@
+@!@!@STARTMSG 2221:0 @!@!@
+  line 546, col 16 to line 546, col 40 of module TTE_Startup_Draft1: 2
+@!@!@ENDMSG 2221 @!@!@
+@!@!@STARTMSG 2221:0 @!@!@
+  line 547, col 16 to line 547, col 40 of module TTE_Startup_Draft1: 2
+@!@!@ENDMSG 2221 @!@!@
+@!@!@STARTMSG 2221:0 @!@!@
+  line 549, col 16 to line 549, col 39 of module TTE_Startup_Draft1: 0
+@!@!@ENDMSG 2221 @!@!@
+@!@!@STARTMSG 2221:0 @!@!@
+  |line 549, col 28 to line 549, col 39 of module TTE_Startup_Draft1: 2
+@!@!@ENDMSG 2221 @!@!@
+@!@!@STARTMSG 2221:0 @!@!@
+  line 550, col 16 to line 550, col 50 of module TTE_Startup_Draft1: 0
+@!@!@ENDMSG 2221 @!@!@
+@!@!@STARTMSG 2221:0 @!@!@
+  |line 550, col 34 to line 550, col 50 of module TTE_Startup_Draft1: 2
+@!@!@ENDMSG 2221 @!@!@
+@!@!@STARTMSG 2221:0 @!@!@
+  line 551, col 16 to line 551, col 34 of module TTE_Startup_Draft1: 0
+@!@!@ENDMSG 2221 @!@!@
+@!@!@STARTMSG 2221:0 @!@!@
+  line 552, col 16 to line 552, col 46 of module TTE_Startup_Draft1: 0
+@!@!@ENDMSG 2221 @!@!@
+@!@!@STARTMSG 2221:0 @!@!@
+  line 553, col 16 to line 553, col 60 of module TTE_Startup_Draft1: 0
+@!@!@ENDMSG 2221 @!@!@
+@!@!@STARTMSG 2221:0 @!@!@
+  |line 553, col 45 to line 553, col 60 of module TTE_Startup_Draft1: 2
+@!@!@ENDMSG 2221 @!@!@
+@!@!@STARTMSG 2221:0 @!@!@
+  line 554, col 16 to line 554, col 60 of module TTE_Startup_Draft1: 0
+@!@!@ENDMSG 2221 @!@!@
+@!@!@STARTMSG 2221:0 @!@!@
+  |line 554, col 45 to line 554, col 60 of module TTE_Startup_Draft1: 2
+@!@!@ENDMSG 2221 @!@!@
+@!@!@STARTMSG 2221:0 @!@!@
+  line 555, col 16 to line 555, col 68 of module TTE_Startup_Draft1: 0
+@!@!@ENDMSG 2221 @!@!@
+@!@!@STARTMSG 2775:0 @!@!@
+  |line 555, col 31 to line 555, col 68 of module TTE_Startup_Draft1: 2:12
+@!@!@ENDMSG 2775 @!@!@
+@!@!@STARTMSG 2221:0 @!@!@
+  line 556, col 16 to line 556, col 37 of module TTE_Startup_Draft1: 0
+@!@!@ENDMSG 2221 @!@!@
+@!@!@STARTMSG 2221:0 @!@!@
+  |line 556, col 33 to line 556, col 37 of module TTE_Startup_Draft1: 2
+@!@!@ENDMSG 2221 @!@!@
+@!@!@STARTMSG 2221:0 @!@!@
+  line 558, col 16 to line 566, col 18 of module TTE_Startup_Draft1: 2
+@!@!@ENDMSG 2221 @!@!@
+@!@!@STARTMSG 2772:0 @!@!@
+<SM_Trans_POWER_UP_4 line 569, col 1 to line 569, col 19 of module TTE_Startup_Draft1>: 0:0
+@!@!@ENDMSG 2772 @!@!@
+@!@!@STARTMSG 2221:0 @!@!@
+  line 574, col 16 to line 574, col 36 of module TTE_Startup_Draft1: 0
+@!@!@ENDMSG 2221 @!@!@
+@!@!@STARTMSG 2221:0 @!@!@
+  line 580, col 24 to line 580, col 42 of module TTE_Startup_Draft1: 0
+@!@!@ENDMSG 2221 @!@!@
+@!@!@STARTMSG 2221:0 @!@!@
+  line 586, col 24 to line 586, col 42 of module TTE_Startup_Draft1: 0
+@!@!@ENDMSG 2221 @!@!@
+@!@!@STARTMSG 2221:0 @!@!@
+  line 588, col 16 to line 588, col 46 of module TTE_Startup_Draft1: 0
+@!@!@ENDMSG 2221 @!@!@
+@!@!@STARTMSG 2221:0 @!@!@
+  line 589, col 16 to line 589, col 60 of module TTE_Startup_Draft1: 0
+@!@!@ENDMSG 2221 @!@!@
+@!@!@STARTMSG 2221:0 @!@!@
+  line 590, col 16 to line 590, col 60 of module TTE_Startup_Draft1: 0
+@!@!@ENDMSG 2221 @!@!@
+@!@!@STARTMSG 2221:0 @!@!@
+  line 591, col 16 to line 591, col 68 of module TTE_Startup_Draft1: 0
+@!@!@ENDMSG 2221 @!@!@
+@!@!@STARTMSG 2221:0 @!@!@
+  line 592, col 16 to line 592, col 37 of module TTE_Startup_Draft1: 0
+@!@!@ENDMSG 2221 @!@!@
+@!@!@STARTMSG 2221:0 @!@!@
+  line 594, col 16 to line 602, col 18 of module TTE_Startup_Draft1: 0
+@!@!@ENDMSG 2221 @!@!@
+@!@!@STARTMSG 2772:0 @!@!@
+<SM_Trans_POWER_UP_5 line 605, col 1 to line 605, col 19 of module TTE_Startup_Draft1>: 0:0
+@!@!@ENDMSG 2772 @!@!@
+@!@!@STARTMSG 2221:0 @!@!@
+  line 610, col 16 to line 610, col 35 of module TTE_Startup_Draft1: 0
+@!@!@ENDMSG 2221 @!@!@
+@!@!@STARTMSG 2221:0 @!@!@
+  line 615, col 24 to line 615, col 42 of module TTE_Startup_Draft1: 0
+@!@!@ENDMSG 2221 @!@!@
+@!@!@STARTMSG 2221:0 @!@!@
+  line 617, col 16 to line 617, col 34 of module TTE_Startup_Draft1: 0
+@!@!@ENDMSG 2221 @!@!@
+@!@!@STARTMSG 2221:0 @!@!@
+  line 618, col 16 to line 618, col 46 of module TTE_Startup_Draft1: 0
+@!@!@ENDMSG 2221 @!@!@
+@!@!@STARTMSG 2221:0 @!@!@
+  line 619, col 16 to line 619, col 60 of module TTE_Startup_Draft1: 0
+@!@!@ENDMSG 2221 @!@!@
+@!@!@STARTMSG 2221:0 @!@!@
+  line 620, col 16 to line 620, col 60 of module TTE_Startup_Draft1: 0
+@!@!@ENDMSG 2221 @!@!@
+@!@!@STARTMSG 2221:0 @!@!@
+  line 621, col 16 to line 621, col 68 of module TTE_Startup_Draft1: 0
+@!@!@ENDMSG 2221 @!@!@
+@!@!@STARTMSG 2221:0 @!@!@
+  line 622, col 16 to line 622, col 36 of module TTE_Startup_Draft1: 0
+@!@!@ENDMSG 2221 @!@!@
+@!@!@STARTMSG 2221:0 @!@!@
+  line 624, col 16 to line 632, col 18 of module TTE_Startup_Draft1: 0
+@!@!@ENDMSG 2221 @!@!@
+@!@!@STARTMSG 2772:0 @!@!@
+<SM_Trans_POWER_UP_6 line 635, col 1 to line 635, col 19 of module TTE_Startup_Draft1>: 0:0
+@!@!@ENDMSG 2772 @!@!@
+@!@!@STARTMSG 2221:0 @!@!@
+  line 640, col 16 to line 640, col 51 of module TTE_Startup_Draft1: 0
+@!@!@ENDMSG 2221 @!@!@
+@!@!@STARTMSG 2221:0 @!@!@
+  line 645, col 24 to line 645, col 42 of module TTE_Startup_Draft1: 0
+@!@!@ENDMSG 2221 @!@!@
+@!@!@STARTMSG 2221:0 @!@!@
+  line 647, col 16 to line 647, col 34 of module TTE_Startup_Draft1: 0
+@!@!@ENDMSG 2221 @!@!@
+@!@!@STARTMSG 2221:0 @!@!@
+  line 648, col 16 to line 648, col 46 of module TTE_Startup_Draft1: 0
+@!@!@ENDMSG 2221 @!@!@
+@!@!@STARTMSG 2221:0 @!@!@
+  line 649, col 16 to line 649, col 60 of module TTE_Startup_Draft1: 0
+@!@!@ENDMSG 2221 @!@!@
+@!@!@STARTMSG 2221:0 @!@!@
+  line 650, col 16 to line 650, col 60 of module TTE_Startup_Draft1: 0
+@!@!@ENDMSG 2221 @!@!@
+@!@!@STARTMSG 2221:0 @!@!@
+  line 651, col 16 to line 651, col 69 of module TTE_Startup_Draft1: 0
+@!@!@ENDMSG 2221 @!@!@
+@!@!@STARTMSG 2221:0 @!@!@
+  line 654, col 16 to line 662, col 18 of module TTE_Startup_Draft1: 0
+@!@!@ENDMSG 2221 @!@!@
+@!@!@STARTMSG 2772:0 @!@!@
+<SM_Trans_POWER_UP_7 line 664, col 1 to line 664, col 19 of module TTE_Startup_Draft1>: 0:0
+@!@!@ENDMSG 2772 @!@!@
+@!@!@STARTMSG 2221:0 @!@!@
+  line 669, col 16 to line 669, col 44 of module TTE_Startup_Draft1: 0
+@!@!@ENDMSG 2221 @!@!@
+@!@!@STARTMSG 2221:0 @!@!@
+  line 670, col 16 to line 670, col 34 of module TTE_Startup_Draft1: 0
+@!@!@ENDMSG 2221 @!@!@
+@!@!@STARTMSG 2221:0 @!@!@
+  line 675, col 24 to line 675, col 42 of module TTE_Startup_Draft1: 0
+@!@!@ENDMSG 2221 @!@!@
+@!@!@STARTMSG 2221:0 @!@!@
+  line 681, col 24 to line 681, col 54 of module TTE_Startup_Draft1: 0
+@!@!@ENDMSG 2221 @!@!@
+@!@!@STARTMSG 2221:0 @!@!@
+  line 683, col 43 to line 683, col 71 of module TTE_Startup_Draft1: 0
+@!@!@ENDMSG 2221 @!@!@
+@!@!@STARTMSG 2221:0 @!@!@
+  line 684, col 43 to line 684, col 72 of module TTE_Startup_Draft1: 0
+@!@!@ENDMSG 2221 @!@!@
+@!@!@STARTMSG 2221:0 @!@!@
+  line 685, col 16 to line 685, col 68 of module TTE_Startup_Draft1: 0
+@!@!@ENDMSG 2221 @!@!@
+@!@!@STARTMSG 2221:0 @!@!@
+  line 686, col 16 to line 686, col 37 of module TTE_Startup_Draft1: 0
+@!@!@ENDMSG 2221 @!@!@
+@!@!@STARTMSG 2221:0 @!@!@
+  line 688, col 16 to line 696, col 18 of module TTE_Startup_Draft1: 0
+@!@!@ENDMSG 2221 @!@!@
+@!@!@STARTMSG 2772:0 @!@!@
+<SM_Trans_POWER_UP_8 line 699, col 1 to line 699, col 19 of module TTE_Startup_Draft1>: 0:0
+@!@!@ENDMSG 2772 @!@!@
+@!@!@STARTMSG 2221:0 @!@!@
+  line 704, col 16 to line 704, col 34 of module TTE_Startup_Draft1: 0
+@!@!@ENDMSG 2221 @!@!@
+@!@!@STARTMSG 2221:0 @!@!@
+  line 705, col 16 to line 705, col 34 of module TTE_Startup_Draft1: 0
+@!@!@ENDMSG 2221 @!@!@
+@!@!@STARTMSG 2221:0 @!@!@
+  line 710, col 24 to line 710, col 42 of module TTE_Startup_Draft1: 0
+@!@!@ENDMSG 2221 @!@!@
+@!@!@STARTMSG 2221:0 @!@!@
+  line 716, col 24 to line 716, col 54 of module TTE_Startup_Draft1: 0
+@!@!@ENDMSG 2221 @!@!@
+@!@!@STARTMSG 2221:0 @!@!@
+  line 718, col 43 to line 718, col 71 of module TTE_Startup_Draft1: 0
+@!@!@ENDMSG 2221 @!@!@
+@!@!@STARTMSG 2221:0 @!@!@
+  line 719, col 43 to line 719, col 72 of module TTE_Startup_Draft1: 0
+@!@!@ENDMSG 2221 @!@!@
+@!@!@STARTMSG 2221:0 @!@!@
+  line 720, col 16 to line 720, col 68 of module TTE_Startup_Draft1: 0
+@!@!@ENDMSG 2221 @!@!@
+@!@!@STARTMSG 2221:0 @!@!@
+  line 721, col 16 to line 721, col 37 of module TTE_Startup_Draft1: 0
+@!@!@ENDMSG 2221 @!@!@
+@!@!@STARTMSG 2221:0 @!@!@
+  line 723, col 16 to line 731, col 18 of module TTE_Startup_Draft1: 0
+@!@!@ENDMSG 2221 @!@!@
+@!@!@STARTMSG 2772:0 @!@!@
+<SM_Trans_POWER_UP_9 line 734, col 1 to line 734, col 19 of module TTE_Startup_Draft1>: 0:0
+@!@!@ENDMSG 2772 @!@!@
+@!@!@STARTMSG 2221:0 @!@!@
+  line 739, col 16 to line 739, col 36 of module TTE_Startup_Draft1: 0
+@!@!@ENDMSG 2221 @!@!@
+@!@!@STARTMSG 2221:0 @!@!@
+  line 740, col 16 to line 740, col 34 of module TTE_Startup_Draft1: 0
+@!@!@ENDMSG 2221 @!@!@
+@!@!@STARTMSG 2221:0 @!@!@
+  line 745, col 24 to line 745, col 42 of module TTE_Startup_Draft1: 0
+@!@!@ENDMSG 2221 @!@!@
+@!@!@STARTMSG 2221:0 @!@!@
+  line 751, col 24 to line 751, col 54 of module TTE_Startup_Draft1: 0
+@!@!@ENDMSG 2221 @!@!@
+@!@!@STARTMSG 2221:0 @!@!@
+  line 753, col 43 to line 753, col 71 of module TTE_Startup_Draft1: 0
+@!@!@ENDMSG 2221 @!@!@
+@!@!@STARTMSG 2221:0 @!@!@
+  line 754, col 43 to line 754, col 72 of module TTE_Startup_Draft1: 0
+@!@!@ENDMSG 2221 @!@!@
+@!@!@STARTMSG 2221:0 @!@!@
+  line 755, col 16 to line 755, col 68 of module TTE_Startup_Draft1: 0
+@!@!@ENDMSG 2221 @!@!@
+@!@!@STARTMSG 2221:0 @!@!@
+  line 756, col 16 to line 756, col 37 of module TTE_Startup_Draft1: 0
+@!@!@ENDMSG 2221 @!@!@
+@!@!@STARTMSG 2221:0 @!@!@
+  line 758, col 16 to line 766, col 18 of module TTE_Startup_Draft1: 0
+@!@!@ENDMSG 2221 @!@!@
+@!@!@STARTMSG 2202:0 @!@!@
+End of statistics.
+@!@!@ENDMSG 2202 @!@!@
+@!@!@STARTMSG 2200:0 @!@!@
+Progress(1) at 2026-03-16 21:18:18: 1 states generated (63 s/min), 1 distinct states found (63 ds/min), 0 states left on queue.
+@!@!@ENDMSG 2200 @!@!@
+@!@!@STARTMSG 2199:0 @!@!@
+1 states generated, 1 distinct states found, 0 states left on queue.
+@!@!@ENDMSG 2199 @!@!@
+@!@!@STARTMSG 2186:0 @!@!@
+Finished in 950ms at (2026-03-16 21:18:18)
+@!@!@ENDMSG 2186 @!@!@
