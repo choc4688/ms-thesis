@@ -20,6 +20,33 @@ CONSTANT integration_cycle_duration
 max_timer == 25 * integration_cycle_duration
 CONSTANT max_integration_cycle
 
+
+TYPE_time == 0..(integration_cycle_duration-1)
+TYPE_timer == 0..max_timer
+TYPE_integration_cycles == 0..(max_integration_cycle-1)
+
+decrement_timer[
+    r \in TYPE_timer
+] ==
+    IF r = 0
+    THEN 0
+    ELSE r - 1
+    
+inc_integration_cycle[
+    r \in TYPE_integration_cycles
+] ==
+    IF r = max_integration_cycle - 1
+    THEN 0
+    ELSE r + 1
+
+inctime[
+    r \in TYPE_time
+] ==
+    IF r = (integration_cycle_duration - 1)
+    THEN 0
+    ELSE r + 1
+
+
 \* SM threshold values (High Integrity and 2 Fault Tolerance case)
 CONSTANT sm_integrate_to_sync_threshold
 sm_integrate_to_wait_threshold == max_SM
@@ -55,9 +82,7 @@ TYPE_SM_ids == 1..max_SM
 TYPE_SM_number == 0..max_SM
 TYPE_SM_priority == 0..2 \* 0 is a special priority, used to denote absence of a particular message
 
-TYPE_time == 0..(integration_cycle_duration-1)
-TYPE_timer == 0..max_timer
-TYPE_integration_cycles == 0..(max_integration_cycle-1)
+
 
 \*[S -> T]: Set of functions f with f[x] \in T for x \in S
 TYPE_membership == [TYPE_SM_ids -> BOOLEAN]
@@ -114,48 +139,7 @@ coldstart_ack_index == max_transparent_messages - 1
 \* SM Module-------------------------------------------------
 
 
-\* SM Priority Filter Module --------------
-
-
-
-
-
-\* ----------------------------------------
-
-
-
-\* **************COME BACK TO MESSAGES
-\**************MAKE SURE TO ADD TO THE TYPEOK CHECKER
-\* message_in: ARRAY TYPE_CM_ids OF ARRAY TYPE_transparent_messages OF TYPE_message, % Incoming messages from CM
-\* message_out: ARRAY TYPE_CM_ids OF TYPE_message % Outgoing message to CM
-\* VARIABLE best_in_message \* Highest priority integration message with the largest membership vector
-
-
-VARIABLE master_id
-VARIABLE SM_default_priority
-
-
-VARIABLE message_in \* Incoming messages from CM
-VARIABLE message_out \* Outgoing message to CM
-
-
-\*INPUTS
-VARIABLE SM_current_priority \* Current priority value from priority filter
-VARIABLE sm_poweron_timeout \* Input from test_generator module. If true, then SM will poweron
-VARIABLE sm_sleep_timeout \* Input from test_generator module. If true, then SM will go to sleep
-
-\*OUTPUTS
-VARIABLE SM_state
-VARIABLE SM_local_clock
-VARIABLE SM_local_integration_cycle
-VARIABLE SM_local_async_membership \* SMs not in sync with myself
-VARIABLE SM_local_sync_membership \*SMs in sync with myself
-
-
-
-
-
-        
+    
         
 
 
@@ -290,7 +274,7 @@ best_integration_message [
 \* ****Theirs is flattened. Can I do some indexing instead to parameterize it?
 max_priority[
     msg_in \in [TYPE_CM_ids -> [TYPE_transparent_messages -> TYPE_message]],
-    idx \in TYPE_integration_cycles
+    idx \in TYPE_transparent_messages
 ] ==
     IF msg_in[1][idx].priority >= msg_in[2][idx].priority /\
         msg_in[1][idx].priority >= msg_in[3][idx].priority /\
@@ -343,9 +327,26 @@ max_integration_priority[
             IF curr >= rest THEN curr ELSE rest
 
 
+\*===============================================================================
+VARIABLE master_id
+VARIABLE SM_default_priority
 
 
+VARIABLE message_in \* Incoming messages from CM
+VARIABLE message_out \* Outgoing message to CM
 
+
+\*INPUTS
+\*VARIABLE SM_current_priority \* Current priority value from priority filter
+VARIABLE sm_poweron_timeout \* Input from test_generator module. If true, then SM will poweron
+VARIABLE sm_sleep_timeout \* Input from test_generator module. If true, then SM will go to sleep
+
+\*OUTPUTS
+VARIABLE SM_state
+VARIABLE SM_local_clock
+VARIABLE SM_local_integration_cycle
+VARIABLE SM_local_async_membership \* SMs not in sync with myself
+VARIABLE SM_local_sync_membership \*SMs in sync with myself
 
 
 \*LOCAL
@@ -354,7 +355,6 @@ VARIABLE SM_num_stable_cycles \* Number of stable cycles encountered
 VARIABLE SM_num_unstable_cycles \* Number of unstable cycles encountered
 VARIABLE flood_receive 
 \* ^ Actual variables used in state transitions
-\* v Values that are functions of other values
 
 
 \* '==' Operator has no domain. Can call with ()
@@ -373,10 +373,77 @@ SM_new_priority == \* New priority to which current priority should be updated
                 IF SM_coldstart_ack_priority >= SM_coldstart_priority /\ SM_coldstart_ack_priority >= SM_integration_priority
                 THEN SM_coldstart_ack_priority
                 ELSE SM_integration_priority
+
+
+
+\*===============================================================================
+\* SM Priority Filter Module
+\*===============================================================================
+
+
+VARIABLE SM_current_priority \* Current priority value for the SM
+VARIABLE SM_priority_timer
+
+SM_Priority_Init ==
+\*        /\ master_id = 1
+\*        /\ SM_default_priority = 1 \* ***?
+        /\ SM_priority_timer = sm_priority_timeout
+        /\ SM_current_priority = SM_default_priority
+
+
+
+SM_Priority_Trans_1_Guard == SM_state = SM_POWER_UP
+
+SM_Priority_Trans_2_Guard == 
+        /\ SM_state /= SM_POWER_UP
+        /\ SM_priority_timer = 0
+        /\ SM_new_priority < SM_current_priority
+
+
+
+SM_Priority_Trans_1 == 
+        /\ SM_Priority_Trans_1_Guard
+        
+        /\ SM_current_priority' = SM_default_priority
+        /\ SM_priority_timer' = sm_priority_timeout
+        
+        
+SM_Priority_Trans_2 == 
+        /\ SM_Priority_Trans_2_Guard
+        
+        /\ SM_current_priority' = 1
+        /\ SM_priority_timer' = sm_priority_timeout
+   
+        
+SM_Priority_Trans_3 ==
+        /\ SM_current_priority' = IF SM_new_priority >= SM_current_priority THEN SM_new_priority ELSE SM_current_priority
+        /\ SM_priority_timer' = IF SM_new_priority >= SM_current_priority THEN sm_priority_timeout ELSE decrement_timer[SM_priority_timer]
+
+
+
+SM_Priority_Next ==
+          IF SM_Priority_Trans_1_Guard
+          THEN SM_Priority_Trans_1
+          ELSE
+            IF SM_Priority_Trans_2_Guard
+            THEN SM_Priority_Trans_2
+            ELSE SM_Priority_Trans_3
+
+
+
+\*===============================================================================
+\* SM Module
+\*===============================================================================
+
+
+\* v Values that are functions of other values
+
+
+
                 
                 
 best_in_message == \* Highest priority integration message with the largest membership vector
-            IF SM_integration_priority>=SM_current_priority
+            IF SM_integration_priority >= SM_current_priority
             THEN best_integration_message[message_in, 0, SM_integration_priority] 
             ELSE empty_message
                 
@@ -460,7 +527,9 @@ all_SM_vars ==
                 SM_local_timer,
                 SM_num_stable_cycles,
                 SM_num_unstable_cycles,
-                flood_receive                
+                flood_receive,
+                SM_default_priority,
+                master_id              
                 >>
                 
                 
@@ -478,6 +547,7 @@ SM_Init ==  /\ SM_state = SM_POWER_UP
             /\ SM_num_stable_cycles = 0
             /\ SM_num_unstable_cycles = 0
             \* Doesn't need 'UNCHANGED' since it's an initialization predicate, not a state transition
+     
             
             /\ sm_poweron_timeout = TRUE
             /\ sm_sleep_timeout = FALSE
@@ -488,7 +558,7 @@ SM_Init ==  /\ SM_state = SM_POWER_UP
             /\ SM_current_priority = 1
             /\ message_in = [ch \in TYPE_CM_ids |-> [tm \in TYPE_transparent_messages |-> empty_message]]
             
-
+            /\ SM_Priority_Init
             
             
 
@@ -514,7 +584,9 @@ SM_Trans_POWER_UP_1 ==
                 SM_local_timer,
                 SM_num_stable_cycles,
                 SM_num_unstable_cycles,
-                flood_receive                
+                flood_receive,
+                SM_default_priority,
+                master_id                 
                 >>
 
 SM_Trans_POWER_UP_2 == 
@@ -538,7 +610,9 @@ SM_Trans_POWER_UP_2 ==
                 best_in_message, 
                 SM_current_priority, 
                 sm_poweron_timeout, 
-                sm_sleep_timeout              
+                sm_sleep_timeout,
+                SM_default_priority,
+                master_id               
                 >>
             
 SM_Trans_POWER_UP_3 ==
@@ -562,7 +636,9 @@ SM_Trans_POWER_UP_3 ==
                 sm_poweron_timeout, 
                 sm_sleep_timeout, 
                 SM_num_stable_cycles,
-                SM_num_unstable_cycles               
+                SM_num_unstable_cycles,
+                SM_default_priority,
+                master_id                
                 >>
             
             
@@ -598,7 +674,9 @@ SM_Trans_POWER_UP_4 ==
                 sm_poweron_timeout, 
                 sm_sleep_timeout, 
                 SM_num_stable_cycles,
-                SM_num_unstable_cycles              
+                SM_num_unstable_cycles,
+                SM_default_priority,
+                master_id               
                 >>
 
 
@@ -628,7 +706,9 @@ SM_Trans_POWER_UP_5 ==
                 sm_poweron_timeout, 
                 sm_sleep_timeout, 
                 SM_num_stable_cycles,
-                SM_num_unstable_cycles              
+                SM_num_unstable_cycles,
+                SM_default_priority,
+                master_id               
                 >>  
             
             
@@ -658,7 +738,9 @@ SM_Trans_POWER_UP_6 ==
                 sm_poweron_timeout, 
                 sm_sleep_timeout, 
                 SM_num_stable_cycles,
-                SM_num_unstable_cycles              
+                SM_num_unstable_cycles,
+                SM_default_priority,
+                master_id               
                 >>
             
 SM_Trans_POWER_UP_7 ==
@@ -692,7 +774,9 @@ SM_Trans_POWER_UP_7 ==
                 sm_poweron_timeout, 
                 sm_sleep_timeout, 
                 SM_num_stable_cycles,
-                SM_num_unstable_cycles               
+                SM_num_unstable_cycles,
+                SM_default_priority,
+                master_id                
                 >>
             
             
@@ -727,7 +811,9 @@ SM_Trans_POWER_UP_8 ==
                 sm_poweron_timeout, 
                 sm_sleep_timeout, 
                 SM_num_stable_cycles,
-                SM_num_unstable_cycles             
+                SM_num_unstable_cycles,
+                SM_default_priority,
+                master_id              
                 >> 
 
 
@@ -762,7 +848,9 @@ SM_Trans_POWER_UP_9 ==
                 sm_poweron_timeout, 
                 sm_sleep_timeout, 
                 SM_num_stable_cycles,
-                SM_num_unstable_cycles              
+                SM_num_unstable_cycles,
+                SM_default_priority,
+                master_id               
                 >>     
 
 \* End of transitions from SM_POWER_UP state
@@ -827,5 +915,32 @@ TypeOK ==   /\ max_SM \in 0..6
 
 =============================================================================
 \* Modification History
-\* Last modified Mon Mar 16 21:18:14 MDT 2026 by chase
+\* Last modified Tue Mar 17 00:43:20 MDT 2026 by chase
 \* Created Mon Mar 02 19:42:40 MST 2026 by chase
+
+
+------------------------- MODULE SM_Priority_Filter -------------------------
+
+
+\*TYPE_SM_ids == 1..max_SM
+\*TYPE_SM_priority == 0..2 \* 0 is a special priority, used to denote absence of a particular message
+\*
+\*CONSTANTS SM_POWER_UP, SM_INTEGRATE, SM_UNSYNC, SM_FLOOD, SM_WAIT_4_CYCLE_START_CS, SM_TENTATIVE_SYNC, SM_SYNC, SM_STABLE
+\*TYPE_SM_states == {SM_POWER_UP, SM_INTEGRATE, SM_UNSYNC, SM_FLOOD, SM_WAIT_4_CYCLE_START_CS, SM_TENTATIVE_SYNC, SM_SYNC, SM_STABLE}
+\*
+\*VARIABLE master_id
+\*VARIABLE SM_default_priority
+
+
+
+
+
+
+
+=============================================================================
+\* Modification History
+\* Last modified Mon Mar 16 21:39:46 MDT 2026 by chase
+\* Created Mon Mar 16 21:36:26 MDT 2026 by chase
+
+
+
