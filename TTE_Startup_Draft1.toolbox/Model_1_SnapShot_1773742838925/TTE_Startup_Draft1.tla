@@ -23,7 +23,7 @@ CONSTANT max_integration_cycle
 
 TYPE_time == 0..(integration_cycle_duration-1)
 TYPE_timer == 0..max_timer
-TYPE_integration_cycles == 0..(max_integration_cycle-1)
+TYPE_integration_cycles == 0..(max_integration_cycle-1) 
 
 decrement_timer[
     r \in TYPE_timer
@@ -1209,7 +1209,1066 @@ SM_Trans_UNSYNC_7 ==
                 SM_default_priority,
                 master_id              
                 >>
+                
+                
+                
+\*----------------------------------------------------------------------------------------------------------------------------------------------
+\* SM_FLOOD state
+\*----------------------------------------------------------------------------------------------------------------------------------------------
 
+
+SM_Trans_FLOOD_1 ==
+            /\ SM_state = SM_FLOOD
+            /\ sm_sleep_timeout = TRUE
+            
+            /\ SM_state' = SM_POWER_UP  
+            /\ SM_local_timer' = 0
+            /\ SM_local_clock' = 0
+            /\ SM_local_integration_cycle' = 0
+            /\ SM_local_sync_membership' = empty_membership
+            /\ SM_local_async_membership' = empty_membership
+            /\ message_out' = [ch \in TYPE_CM_ids |-> empty_message]
+            /\ flood_receive' = FALSE
+            /\ SM_num_stable_cycles' = 0
+            /\ SM_num_unstable_cycles' = 0          
+
+            /\ UNCHANGED << 
+                message_in, 
+                best_in_message, 
+                SM_current_priority, 
+                sm_poweron_timeout, 
+                sm_sleep_timeout, 
+                SM_default_priority,
+                master_id              
+                >>     
+                
+SM_Trans_FLOOD_2 ==
+            /\ SM_state = SM_FLOOD
+            /\ sm_sleep_timeout = FALSE
+            /\ wait_flood_unsync_cs = TRUE
+            
+            /\ SM_state' = SM_FLOOD
+            /\ SM_local_timer' = sm_cs_offset_timeout
+            /\ SM_local_clock' = 0
+            /\ SM_local_integration_cycle' = 0
+            /\ SM_local_sync_membership' = empty_membership
+            /\ SM_local_async_membership' = empty_membership
+            /\ message_out' = [ch \in TYPE_CM_ids |-> empty_message]
+            /\ flood_receive' = FALSE 
+            
+            /\ UNCHANGED << 
+                message_in, 
+                best_in_message, 
+                SM_current_priority, 
+                sm_poweron_timeout, 
+                sm_sleep_timeout, 
+                SM_num_stable_cycles,
+                SM_num_unstable_cycles,
+                SM_default_priority,
+                master_id              
+                >>      
+            
+SM_Trans_FLOOD_3 ==
+            /\ SM_state = SM_FLOOD
+            /\ sm_sleep_timeout = FALSE
+            /\ flood_receive = FALSE
+            /\ SM_local_timer > 0
+            /\ (wait_flood_unsync_cs = FALSE \/ wait_flood_ignore = TRUE)
+            
+            /\ SM_state' = SM_FLOOD
+            /\ SM_local_timer' = SM_local_timer - 1
+            /\ SM_local_clock' = 0
+            /\ SM_local_integration_cycle' = 0
+            /\ SM_local_sync_membership' = empty_membership
+            /\ SM_local_async_membership' = empty_membership
+            /\ message_out' = [ch \in TYPE_CM_ids |-> empty_message]
+            
+            /\ UNCHANGED << 
+                message_in, 
+                best_in_message, 
+                SM_current_priority, 
+                sm_poweron_timeout, 
+                sm_sleep_timeout, 
+                SM_num_stable_cycles,
+                SM_num_unstable_cycles,
+                SM_default_priority,
+                master_id              
+                >> 
+            
+SM_Trans_FLOOD_4 ==          
+            /\ SM_state = SM_FLOOD
+            /\ sm_sleep_timeout = FALSE
+            /\ flood_receive = FALSE
+            /\ SM_local_timer = 0   
+            /\ (wait_flood_unsync_cs = FALSE \/ wait_flood_ignore = TRUE) 
+
+            /\ SM_state' = SM_FLOOD
+            /\ SM_local_timer' = 1
+            /\ SM_local_clock' = 0
+            /\ SM_local_integration_cycle' = 0
+            /\ SM_local_sync_membership' = empty_membership
+            /\ SM_local_async_membership' = empty_membership
+            /\ message_out' = [ch \in TYPE_CM_ids |-> coldstart_ack_message[SM_default_priority]]
+            /\ flood_receive' = TRUE
+            
+            /\ UNCHANGED << 
+                message_in, 
+                best_in_message, 
+                SM_current_priority, 
+                sm_poweron_timeout, 
+                sm_sleep_timeout, 
+                SM_num_stable_cycles,
+                SM_num_unstable_cycles,
+                SM_default_priority,
+                master_id              
+                >>             
+            
+SM_Trans_FLOOD_5 ==
+            /\ SM_state = SM_FLOOD
+            /\ sm_sleep_timeout = FALSE
+            /\ flood_receive = TRUE
+            /\ SM_local_timer = 0  
+            /\ wait_flood_unsync_ca = TRUE
+
+            /\ SM_state' = SM_WAIT_4_CYCLE_START_CS
+            /\ SM_local_timer' = sm_ca_offset_timeout
+            /\ SM_local_clock' = 0
+            /\ SM_local_integration_cycle' = 0
+            /\ SM_local_sync_membership' = empty_membership
+            /\ SM_local_async_membership' = empty_membership
+            /\ message_out' = [ch \in TYPE_CM_ids |-> empty_message]
+            /\ flood_receive' = FALSE
+            
+            /\ UNCHANGED << 
+                message_in, 
+                best_in_message, 
+                SM_current_priority, 
+                sm_poweron_timeout, 
+                sm_sleep_timeout, 
+                SM_num_stable_cycles,
+                SM_num_unstable_cycles,
+                SM_default_priority,
+                master_id              
+                >>             
+            
+SM_Trans_FLOOD_6 ==
+            /\ SM_state = SM_FLOOD
+            /\ sm_sleep_timeout = FALSE
+            /\ flood_receive = TRUE
+            /\ SM_local_timer = 0 
+            /\ wait_flood_ignore = TRUE
+            
+            /\ SM_state' = SM_UNSYNC
+            /\ SM_local_timer' = sm_coldstart_timeout
+            /\ SM_local_clock' = 0
+            /\ SM_local_integration_cycle' = 0
+            /\ SM_local_sync_membership' = empty_membership
+            /\ SM_local_async_membership' = empty_membership
+            /\ message_out' = [ch \in TYPE_CM_ids |-> empty_message]
+            /\ flood_receive' = FALSE  
+            
+            /\ UNCHANGED << 
+                message_in, 
+                best_in_message, 
+                SM_current_priority, 
+                sm_poweron_timeout, 
+                sm_sleep_timeout, 
+                SM_num_stable_cycles,
+                SM_num_unstable_cycles,
+                SM_default_priority,
+                master_id              
+                >>                
+
+
+SM_Trans_FLOOD_7 == 
+            /\ SM_state = SM_FLOOD
+            /\ sm_sleep_timeout = FALSE
+            /\ flood_receive = TRUE
+            /\ SM_local_timer > 0 
+            /\ (wait_flood_unsync_cs = FALSE \/ wait_flood_ignore = TRUE)
+            
+            /\ SM_state' = SM_FLOOD
+            /\ SM_local_timer' = SM_local_timer - 1
+            /\ SM_local_clock' = 0
+            /\ SM_local_integration_cycle' = 0
+            /\ SM_local_sync_membership' = empty_membership
+            /\ SM_local_async_membership' = empty_membership
+            /\ message_out' = [ch \in TYPE_CM_ids |-> empty_message]
+            
+            /\ UNCHANGED << 
+                message_in, 
+                best_in_message, 
+                SM_current_priority, 
+                sm_poweron_timeout, 
+                sm_sleep_timeout, 
+                SM_num_stable_cycles,
+                SM_num_unstable_cycles,
+                flood_receive,
+                SM_default_priority,
+                master_id              
+                >>             
+       
+       
+\*----------------------------------------------------------------------------------------------------------------------------------------------
+\* SM_WAIT_4_CYCLE_START_CS state
+\*----------------------------------------------------------------------------------------------------------------------------------------------
+                
+
+SM_Trans_WAIT_4_CYCLE_START_CS_1 ==
+            /\ SM_state = SM_WAIT_4_CYCLE_START_CS
+            /\ sm_sleep_timeout = TRUE
+            
+            /\ SM_state' = SM_POWER_UP
+            /\ SM_local_timer' = 0
+            /\ SM_local_clock' = 0
+            /\ SM_local_integration_cycle' = 0
+            /\ SM_local_sync_membership' = empty_membership
+            /\ SM_local_async_membership' = empty_membership
+            /\ message_out' = [ch \in TYPE_CM_ids |-> empty_message]
+            /\ flood_receive' = FALSE
+            /\ SM_num_stable_cycles' = 0
+            /\ SM_num_unstable_cycles' = 0
+            
+            /\ UNCHANGED << 
+                message_in, 
+                best_in_message, 
+                SM_current_priority, 
+                sm_poweron_timeout, 
+                sm_sleep_timeout, 
+                SM_default_priority,
+                master_id              
+                >> 
+
+
+SM_Trans_WAIT_4_CYCLE_START_CS_2 ==
+            /\ SM_state = SM_WAIT_4_CYCLE_START_CS
+            /\ sm_sleep_timeout = FALSE
+            /\ wait_flood_unsync_cs = TRUE
+            
+            /\ SM_state' = SM_FLOOD
+            /\ SM_local_timer' = sm_cs_offset_timeout
+            /\ SM_local_clock' = 0
+            /\ SM_local_integration_cycle' = 0
+            /\ SM_local_sync_membership' = empty_membership
+            /\ SM_local_async_membership' = empty_membership
+            /\ message_out' = [ch \in TYPE_CM_ids |-> empty_message]
+            
+            /\ UNCHANGED << 
+                message_in, 
+                best_in_message, 
+                SM_current_priority, 
+                sm_poweron_timeout, 
+                sm_sleep_timeout, 
+                SM_num_stable_cycles,
+                SM_num_unstable_cycles,
+                flood_receive,
+                SM_default_priority,
+                master_id              
+                >>             
+            
+SM_Trans_WAIT_4_CYCLE_START_CS_3 ==
+            /\ SM_state = SM_WAIT_4_CYCLE_START_CS
+            /\ sm_sleep_timeout = FALSE
+            /\ wait_flood_unsync_ca = TRUE
+            
+            /\ SM_state' = SM_WAIT_4_CYCLE_START_CS
+            /\ SM_local_timer' = sm_ca_offset_timeout
+            /\ SM_local_clock' = 0
+            /\ SM_local_integration_cycle' = 0
+            /\ SM_local_sync_membership' = empty_membership
+            /\ SM_local_async_membership' = empty_membership
+            /\ message_out' = [ch \in TYPE_CM_ids |-> empty_message]
+            
+            /\ UNCHANGED << 
+                message_in, 
+                best_in_message, 
+                SM_current_priority, 
+                sm_poweron_timeout, 
+                sm_sleep_timeout, 
+                SM_num_stable_cycles,
+                SM_num_unstable_cycles,
+                flood_receive,
+                SM_default_priority,
+                master_id              
+                >>             
+            
+            
+SM_Trans_WAIT_4_CYCLE_START_CS_4 ==
+            /\ SM_state = SM_WAIT_4_CYCLE_START_CS
+            /\ sm_sleep_timeout = FALSE
+            /\ wait_flood_ignore = TRUE
+            /\ SM_local_timer > 0
+            
+            /\ SM_state' = SM_WAIT_4_CYCLE_START_CS
+            /\ SM_local_timer' = SM_local_timer - 1
+            /\ SM_local_clock' = 0
+            /\ SM_local_integration_cycle' = 0
+            /\ SM_local_sync_membership' = empty_membership
+            /\ SM_local_async_membership' = empty_membership
+            /\ message_out' = [ch \in TYPE_CM_ids |-> empty_message]
+            
+            /\ UNCHANGED << 
+                message_in, 
+                best_in_message, 
+                SM_current_priority, 
+                sm_poweron_timeout, 
+                sm_sleep_timeout, 
+                SM_num_stable_cycles,
+                SM_num_unstable_cycles,
+                flood_receive,
+                SM_default_priority,
+                master_id              
+                >>             
+            
+SM_Trans_WAIT_4_CYCLE_START_CS_5 ==
+            /\ SM_state = SM_WAIT_4_CYCLE_START_CS
+            /\ sm_sleep_timeout = FALSE 
+            /\ wait_flood_ignore = TRUE
+            /\ SM_local_timer = 0
+            
+            /\ SM_state' = SM_TENTATIVE_SYNC
+            /\ SM_local_timer' = 0
+            /\ SM_local_clock' = 0
+            /\ SM_local_integration_cycle' = 0
+            /\ SM_local_sync_membership' = empty_membership
+            /\ SM_local_async_membership' = empty_membership
+            /\ message_out' = [ch \in TYPE_CM_ids |-> [
+                                        priority |-> SM_default_priority,
+                                        msg_type |-> integration,
+                                        integration_cycle |-> 0,
+                                        membership_new |-> [member_id \in TYPE_SM_ids |-> member_id = master_id] \* ********
+                                        ]
+                               ]
+            
+            /\ UNCHANGED << 
+                message_in, 
+                best_in_message, 
+                SM_current_priority, 
+                sm_poweron_timeout, 
+                sm_sleep_timeout, 
+                SM_num_stable_cycles,
+                SM_num_unstable_cycles,
+                flood_receive,
+                SM_default_priority,
+                master_id              
+                >>                 
+                
+                   
+\*----------------------------------------------------------------------------------------------------------------------------------------------
+\* SM_TENTATIVE_SYNC state
+\*---------------------------------------------------------------------------------------------------------------------------------------------
+
+SM_Trans_TENTATIVE_SYNC_1 ==          
+            /\ SM_state = SM_TENTATIVE_SYNC
+            /\ sm_sleep_timeout = TRUE   
+  
+            /\ SM_state' = SM_POWER_UP
+            /\ SM_local_timer' = 0
+            /\ SM_local_clock' = 0
+            /\ SM_local_integration_cycle' = 0
+            /\ SM_local_sync_membership' = empty_membership
+            /\ SM_local_async_membership' = empty_membership
+            /\ message_out' = [ch \in TYPE_CM_ids |-> empty_message]
+            /\ flood_receive' = FALSE
+            /\ SM_num_stable_cycles' = 0
+            /\ SM_num_unstable_cycles' = 0  
+            
+            /\ UNCHANGED << 
+                message_in, 
+                best_in_message, 
+                SM_current_priority, 
+                sm_poweron_timeout, 
+                sm_sleep_timeout, 
+                SM_default_priority,
+                master_id              
+                >>   
+            
+            
+SM_Trans_TENTATIVE_SYNC_2 ==          
+            /\ SM_state = SM_TENTATIVE_SYNC
+            /\ sm_sleep_timeout = FALSE            
+            /\ cs_ignore_states_ca = TRUE
+            
+            /\ SM_state' = SM_WAIT_4_CYCLE_START_CS
+            /\ SM_local_timer' = sm_ca_offset_timeout
+            /\ SM_local_clock' = 0
+            /\ SM_local_integration_cycle' = 0
+            /\ SM_local_sync_membership' = empty_membership
+            /\ SM_local_async_membership' = empty_membership
+            /\ message_out' = [ch \in TYPE_CM_ids |-> empty_message]  
+            
+            /\ UNCHANGED << 
+                message_in, 
+                best_in_message, 
+                SM_current_priority, 
+                sm_poweron_timeout, 
+                sm_sleep_timeout, 
+                SM_num_stable_cycles,
+                SM_num_unstable_cycles,
+                flood_receive,
+                SM_default_priority,
+                master_id              
+                >>                     
+      
+            
+SM_Trans_TENTATIVE_SYNC_3 ==          
+            /\ SM_state = SM_TENTATIVE_SYNC
+            /\ sm_sleep_timeout = FALSE            
+            /\ cs_ignore_states_cs = TRUE            
+            
+            /\ SM_state' = SM_FLOOD
+            /\ SM_local_timer' = sm_cs_offset_timeout
+            /\ SM_local_clock' = 0
+            /\ SM_local_integration_cycle' = 0
+            /\ SM_local_sync_membership' = empty_membership
+            /\ SM_local_async_membership' = empty_membership
+            /\ message_out' = [ch \in TYPE_CM_ids |-> empty_message]  
+            
+            /\ UNCHANGED << 
+                message_in, 
+                best_in_message, 
+                SM_current_priority, 
+                sm_poweron_timeout, 
+                sm_sleep_timeout, 
+                SM_num_stable_cycles,
+                SM_num_unstable_cycles,
+                flood_receive,
+                SM_default_priority,
+                master_id              
+                >>             
+            
+ 
+SM_Trans_TENTATIVE_SYNC_4 ==          
+            /\ SM_state = SM_TENTATIVE_SYNC
+            /\ sm_sleep_timeout = FALSE 
+            /\ cs_ignore_states_in = TRUE
+            /\ inctime[SM_local_clock] = sm_dispatch_int
+ 
+            /\ SM_local_timer' = 0
+            /\ SM_local_clock' = inctime[SM_local_clock]
+            /\ SM_local_integration_cycle' = inc_integration_cycle[SM_local_integration_cycle]
+            
+            \* ********
+            /\ SM_local_async_membership' = [id \in TYPE_SM_ids |-> SM_local_async_membership[id] = TRUE \/ current_async[id] = TRUE]
+            /\ message_out' = [ch \in TYPE_CM_ids |-> [
+                                        priority |-> SM_default_priority,
+                                        msg_type |-> integration,
+                                        integration_cycle |-> inc_integration_cycle[SM_local_integration_cycle],
+                                        membership_new |-> [member_id \in TYPE_SM_ids |-> member_id = master_id] \* ********
+                                        ]
+                               ]
+                               
+            /\ UNCHANGED << 
+                message_in, 
+                best_in_message, 
+                SM_current_priority, 
+                sm_poweron_timeout, 
+                sm_sleep_timeout, 
+                SM_num_stable_cycles,
+                SM_local_sync_membership,
+                SM_num_unstable_cycles,
+                flood_receive,
+                SM_default_priority,
+                master_id              
+                >>                                
+                           
+                           
+SM_Trans_TENTATIVE_SYNC_5 ==          
+            /\ SM_state = SM_TENTATIVE_SYNC
+            /\ sm_sleep_timeout = FALSE   
+            /\ cs_ignore_states_in = TRUE
+            /\ SM_local_clock = sm_receive_int                        
+
+            /\ SM_local_clock' = inctime[SM_local_clock]
+            /\ SM_local_sync_membership' = IF best_in_message.msg_type = integration 
+                                            THEN max_message[message_in, SM_local_integration_cycle,SM_integration_priority].membership_new 
+                                            ELSE empty_membership
+            /\ SM_local_timer' = IF mem2nat[SM_local_sync_membership'] >= sm_tentative_to_sync_threshold 
+                                     THEN 0 
+                                     ELSE sm_restart_timeout
+            /\ SM_state' = IF mem2nat[SM_local_sync_membership'] >= sm_tentative_to_sync_threshold
+                                THEN SM_SYNC 
+                                ELSE SM_UNSYNC        
+            /\ SM_local_async_membership'  = [id \in TYPE_SM_ids |-> current_async[id] = TRUE]
+            /\ message_out' = [ch \in TYPE_CM_ids |-> empty_message] 
+            
+            /\ UNCHANGED << 
+                message_in, 
+                best_in_message, 
+                SM_current_priority, 
+                sm_poweron_timeout, 
+                sm_sleep_timeout, 
+                SM_local_integration_cycle,
+                SM_num_stable_cycles,
+                SM_num_unstable_cycles,
+                flood_receive,
+                SM_default_priority,
+                master_id              
+                >>                   
+            
+            
+SM_Trans_TENTATIVE_SYNC_6 ==          
+            /\ SM_state = SM_TENTATIVE_SYNC
+            /\ sm_sleep_timeout = FALSE   
+            /\ (cs_ignore_states_ignore = TRUE \/ cs_ignore_states_in = TRUE)
+            /\ inctime[SM_local_clock] /= sm_dispatch_int
+            /\ SM_local_clock /= sm_receive_int
+            
+            /\ SM_state' = SM_TENTATIVE_SYNC
+            /\ SM_local_timer' = 0
+            /\ SM_local_clock' = inctime[SM_local_clock]
+            /\ SM_local_async_membership' = [id \in TYPE_SM_ids |-> SM_local_async_membership[id] = TRUE \/ current_async[id] = TRUE]
+            /\ message_out' = [ch \in TYPE_CM_ids |-> empty_message] 
+            
+            /\ UNCHANGED << 
+                message_in, 
+                best_in_message, 
+                SM_current_priority, 
+                sm_poweron_timeout, 
+                sm_sleep_timeout, 
+                SM_num_stable_cycles,
+                SM_local_sync_membership,
+                SM_local_integration_cycle,
+                SM_num_unstable_cycles,
+                flood_receive,
+                SM_default_priority,
+                master_id              
+                >>             
+      
+      
+      
+\*----------------------------------------------------------------------------------------------------------------------------------------------
+\* SM_SYNC state
+\*----------------------------------------------------------------------------------------------------------------------------------------------
+  
+SM_Trans_SYNC_1 ==
+            /\ SM_state = SM_SYNC
+            /\ sm_sleep_timeout = TRUE          
+      
+            /\ SM_state' = SM_POWER_UP
+            /\ SM_local_timer' = 0
+            /\ SM_local_clock' = 0
+            /\ SM_local_integration_cycle' = 0
+            /\ SM_local_sync_membership' = empty_membership
+            /\ SM_local_async_membership' = empty_membership
+            /\ message_out' = [ch \in TYPE_CM_ids |-> empty_message] 
+            /\ flood_receive' = FALSE
+            /\ SM_num_stable_cycles' = 0
+            /\ SM_num_unstable_cycles' = 0   
+        
+            /\ UNCHANGED << 
+                message_in, 
+                best_in_message, 
+                SM_current_priority, 
+                sm_poweron_timeout, 
+                sm_sleep_timeout, 
+                SM_default_priority,
+                master_id              
+                >>          
+      
+      
+SM_Trans_SYNC_2 ==
+            /\ SM_state = SM_SYNC
+            /\ sm_sleep_timeout = FALSE
+            /\ cs_ignore_states_ca = TRUE
+            
+            /\ SM_state' = SM_WAIT_4_CYCLE_START_CS
+            /\ SM_local_timer' = sm_ca_offset_timeout
+            /\ SM_local_clock' = 0
+            /\ SM_local_integration_cycle' = 0
+            /\ SM_local_sync_membership' = empty_membership
+            /\ SM_local_async_membership' = empty_membership
+            /\ message_out' = [ch \in TYPE_CM_ids |-> empty_message] 
+            /\ SM_num_stable_cycles' = 0
+            /\ SM_num_unstable_cycles' = 0
+            
+            /\ UNCHANGED << 
+                message_in, 
+                best_in_message, 
+                SM_current_priority, 
+                sm_poweron_timeout, 
+                sm_sleep_timeout, 
+                flood_receive,
+                SM_default_priority,
+                master_id              
+                >>              
+        
+        
+SM_Trans_SYNC_3 ==
+            /\ SM_state = SM_SYNC
+            /\ sm_sleep_timeout = FALSE
+            /\ cs_ignore_states_cs = TRUE
+            
+            /\ SM_state' = SM_FLOOD
+            /\ SM_local_timer' = sm_cs_offset_timeout
+            /\ SM_local_clock' = 0
+            /\ SM_local_integration_cycle' = 0
+            /\ SM_local_sync_membership' = empty_membership
+            /\ SM_local_async_membership' = empty_membership
+            /\ message_out' = [ch \in TYPE_CM_ids |-> empty_message] 
+            /\ SM_num_stable_cycles' = 0
+            /\ SM_num_unstable_cycles' = 0  
+            
+            /\ UNCHANGED << 
+                message_in, 
+                best_in_message, 
+                SM_current_priority, 
+                sm_poweron_timeout, 
+                sm_sleep_timeout, 
+                flood_receive,
+                SM_default_priority,
+                master_id              
+                >>              
+        
+        
+SM_Trans_SYNC_4 ==   
+            /\ SM_state = SM_SYNC
+            /\ sm_sleep_timeout = FALSE
+            /\ cs_ignore_states_in = TRUE
+            /\ SM_local_clock = sm_receive_int
+            /\ best_in_message.msg_type = integration
+            /\ mem2nat[max_message[message_in, SM_local_integration_cycle,SM_integration_priority].membership_new] >= sm_sync_to_sync_threshold 
+          
+            /\ SM_state' = IF SM_num_stable_cycles >= num_stable_cycles THEN SM_STABLE ELSE SM_SYNC
+            /\ SM_local_timer' = 0
+            /\ SM_local_clock' = inctime[SM_local_clock]
+            /\ SM_local_sync_membership' = max_message[message_in, SM_local_integration_cycle,SM_integration_priority].membership_new
+            /\ SM_local_async_membership'  = [id \in TYPE_SM_ids |-> SM_local_async_membership[id] = TRUE \/ current_async[id] = TRUE]
+            /\ message_out' = [ch \in TYPE_CM_ids |-> empty_message] 
+            /\ SM_num_stable_cycles' = IF SM_num_stable_cycles=max_integration_cycle THEN 0 ELSE SM_num_stable_cycles+1
+            /\ SM_num_unstable_cycles' = IF SM_state' = SM_STABLE THEN 0 ELSE SM_num_unstable_cycles
+         
+            /\ UNCHANGED << 
+                message_in, 
+                best_in_message, 
+                SM_current_priority, 
+                sm_poweron_timeout, 
+                sm_sleep_timeout, 
+                flood_receive,
+                SM_default_priority,
+                master_id              
+                >>           
+         
+      
+SM_Trans_SYNC_5 ==
+            /\ SM_state = SM_SYNC
+            /\ sm_sleep_timeout = FALSE
+            /\ cs_ignore_states_in = TRUE
+            /\ SM_local_clock = sm_receive_int
+            /\ best_in_message.msg_type = integration
+            /\ mem2nat[max_message[message_in, SM_local_integration_cycle,SM_integration_priority].membership_new] < sm_sync_to_sync_threshold
+            /\ mem2nat[max_message[message_in, SM_local_integration_cycle,SM_integration_priority].membership_new] > 0
+            /\ SM_num_unstable_cycles = num_unstable_cycles
+            
+            /\ SM_state' = SM_UNSYNC
+            /\ SM_local_timer' = sm_restart_timeout
+            /\ SM_local_clock' = 0
+            /\ SM_local_integration_cycle' = 0
+            /\ message_out' = [ch \in TYPE_CM_ids |-> empty_message] 
+            /\ SM_num_stable_cycles' = 0
+            /\ SM_num_unstable_cycles' = 0  
+            
+            /\ UNCHANGED << 
+                message_in, 
+                best_in_message, 
+                SM_current_priority, 
+                sm_poweron_timeout, 
+                sm_sleep_timeout, 
+                flood_receive,
+                SM_default_priority,
+                master_id              
+                >>                
+        
+        
+SM_Trans_SYNC_6 ==
+            /\ SM_state = SM_SYNC
+            /\ sm_sleep_timeout = FALSE
+            /\ SM_local_clock = sm_receive_int
+            /\ (cs_ignore_states_ignore = TRUE \/ (cs_ignore_states_in /\
+                    (mem2nat[max_message[message_in, SM_local_integration_cycle,SM_integration_priority].membership_new] = 0 \/ best_in_message.msg_type /= integration))) 
+            /\ SM_num_unstable_cycles = num_unstable_cycles
+            
+            /\ SM_state' = SM_INTEGRATE
+            /\ SM_local_timer' = sm_restart_timeout
+            /\ SM_local_clock' = 0
+            /\ SM_local_integration_cycle' = 0
+            /\ message_out' = [ch \in TYPE_CM_ids |-> empty_message] 
+            /\ SM_num_stable_cycles' = 0
+            /\ SM_num_unstable_cycles' = 0
+            
+            /\ UNCHANGED << 
+                message_in, 
+                best_in_message, 
+                SM_current_priority, 
+                sm_poweron_timeout, 
+                sm_sleep_timeout, 
+                flood_receive,
+                SM_default_priority,
+                master_id              
+                >>              
+        
+        
+SM_Trans_SYNC_7 ==
+            /\ SM_state = SM_SYNC
+            /\ sm_sleep_timeout = FALSE
+            /\ SM_local_clock = sm_receive_int
+            /\ (cs_ignore_states_ignore \/ 
+                    (cs_ignore_states_in /\
+                        (mem2nat[max_message[message_in, SM_local_integration_cycle,SM_integration_priority].membership_new] < sm_sync_to_sync_threshold \/ best_in_message.msg_type /= integration)))  
+            /\ SM_num_unstable_cycles < num_unstable_cycles
+    
+            /\ SM_state' = SM_SYNC
+            /\ SM_local_timer' = 0
+            /\ SM_local_clock' = inctime[SM_local_clock]
+            /\ message_out' = [ch \in TYPE_CM_ids |-> empty_message]
+            /\ SM_num_unstable_cycles' = IF SM_num_unstable_cycles=max_integration_cycle THEN 0 ELSE SM_num_unstable_cycles+1
+
+            /\ UNCHANGED << 
+                message_in, 
+                best_in_message, 
+                SM_current_priority, 
+                sm_poweron_timeout, 
+                sm_sleep_timeout, 
+                SM_num_stable_cycles,
+                flood_receive,
+                SM_default_priority,
+                master_id              
+                >> 
+
+
+SM_Trans_SYNC_8 ==
+            /\ SM_state = SM_SYNC
+            /\ sm_sleep_timeout = FALSE
+            /\ (cs_ignore_states_ignore = TRUE \/ cs_ignore_states_in = TRUE)
+            /\ mem2nat[SM_local_async_membership] < sm_sync_to_unsync_threshold_async
+            /\ mem2nat[SM_local_async_membership] < mem2nat[SM_local_sync_membership]
+    
+            /\ SM_state' = SM_SYNC
+            /\ SM_local_clock' = inctime[SM_local_clock]
+            /\ SM_local_integration_cycle' = inc_integration_cycle[SM_local_integration_cycle]
+            /\ SM_local_async_membership' = [id \in TYPE_SM_ids |-> current_async[id] = TRUE]
+            /\ message_out' = [ch \in TYPE_CM_ids |-> [
+                                            priority |-> SM_default_priority,
+                                            msg_type |-> integration,
+                                            integration_cycle |-> inc_integration_cycle[SM_local_integration_cycle],
+                                            membership_new |-> [member_id \in TYPE_SM_ids |-> member_id = master_id] \* ********
+                                            ]
+                                   ]   
+                                   
+            /\ UNCHANGED << 
+                message_in, 
+                best_in_message, 
+                SM_current_priority, 
+                sm_poweron_timeout, 
+                sm_sleep_timeout, 
+                SM_state,
+                SM_local_sync_membership,
+                SM_local_timer,
+                flood_receive,
+                SM_default_priority,
+                master_id              
+                >>                                                           
+
+
+SM_Trans_SYNC_9 ==
+            /\ SM_state = SM_SYNC
+            /\ sm_sleep_timeout = FALSE
+            /\ (cs_ignore_states_ignore = TRUE \/ cs_ignore_states_in = TRUE)
+            /\ inctime[SM_local_clock] = sm_dispatch_int
+            /\ (mem2nat[SM_local_async_membership] >= sm_sync_to_unsync_threshold_async \/
+                    mem2nat[SM_local_async_membership] >= mem2nat[SM_local_sync_membership])
+            
+            /\ SM_state' = SM_UNSYNC
+            /\ SM_local_timer' = sm_listen_timeout
+            /\ SM_local_clock' = 0
+            /\ SM_local_integration_cycle' = 0
+            /\ message_out' = [ch \in TYPE_CM_ids |-> empty_message]
+            /\ SM_num_stable_cycles' = 0
+            /\ SM_num_unstable_cycles' = 0
+            
+            /\ UNCHANGED << 
+                message_in, 
+                best_in_message, 
+                SM_current_priority, 
+                sm_poweron_timeout, 
+                sm_sleep_timeout, 
+                SM_local_async_membership,
+                SM_local_sync_membership,
+                flood_receive,
+                SM_default_priority,
+                master_id              
+                >>                 
+            
+        
+SM_Trans_SYNC_10 ==
+            /\ SM_state = SM_SYNC
+            /\ sm_sleep_timeout = FALSE
+            /\ (cs_ignore_states_ignore = TRUE \/ cs_ignore_states_in = TRUE)
+            /\ (inctime[SM_local_clock] /= sm_dispatch_int) /\ (SM_local_clock /= sm_receive_int)
+            
+            /\ SM_state' = SM_SYNC
+            /\ SM_local_timer' = 0
+            /\ SM_local_clock' = inctime[SM_local_clock]
+            /\ SM_local_async_membership'  = [id \in TYPE_SM_ids |-> SM_local_async_membership[id] = TRUE \/ current_async[id] = TRUE]
+            /\ message_out' = [ch \in TYPE_CM_ids |-> empty_message] 
+            
+            /\ UNCHANGED << 
+                message_in, 
+                best_in_message, 
+                SM_current_priority, 
+                sm_poweron_timeout, 
+                sm_sleep_timeout, 
+                SM_local_integration_cycle,
+                SM_local_sync_membership,
+                SM_num_stable_cycles,
+                SM_num_unstable_cycles,
+                flood_receive,
+                SM_default_priority,
+                master_id              
+                >>                     
+            
+       
+   
+\*----------------------------------------------------------------------------------------------------------------------------------------------
+\* SM_STABLE state
+\*----------------------------------------------------------------------------------------------------------------------------------------------
+
+   
+SM_Trans_STABLE_1 ==
+            /\ SM_state = SM_STABLE
+            /\ sm_sleep_timeout = TRUE
+            
+            /\ SM_state' = SM_POWER_UP
+            /\ SM_local_timer' = 0
+            /\ SM_local_clock' = 0
+            /\ SM_local_integration_cycle' = 0
+            /\ SM_local_sync_membership' = empty_membership
+            /\ SM_local_async_membership' = empty_membership
+            /\ message_out' = [ch \in TYPE_CM_ids |-> empty_message] 
+            /\ flood_receive' = FALSE
+            /\ SM_num_stable_cycles' = 0  
+            
+            /\ UNCHANGED << 
+                message_in, 
+                best_in_message, 
+                SM_current_priority, 
+                sm_poweron_timeout, 
+                sm_sleep_timeout, 
+                SM_num_unstable_cycles,
+                SM_default_priority,
+                master_id              
+                >>                  
+            
+        
+SM_Trans_STABLE_2 ==     
+            /\ SM_state = SM_STABLE
+            /\ sm_sleep_timeout = FALSE
+            /\ inctime[SM_local_clock] = sm_dispatch_int
+            /\ mem2nat[SM_local_async_membership] < sm_stable_to_unsync_threshold_async
+            /\ mem2nat[SM_local_async_membership] < mem2nat[SM_local_sync_membership]
+       
+            /\ SM_state' = SM_STABLE
+            /\ SM_local_clock' = inctime[SM_local_clock]
+            /\ SM_local_integration_cycle' = inc_integration_cycle[SM_local_integration_cycle]
+            /\ SM_local_async_membership'  = [id \in TYPE_SM_ids |-> current_async[id] = TRUE]
+            /\ SM_num_stable_cycles' = 0                    
+            /\ message_out' = [ch \in TYPE_CM_ids |-> [
+                                            priority |-> SM_default_priority,
+                                            msg_type |-> integration,
+                                            integration_cycle |-> inc_integration_cycle[SM_local_integration_cycle],
+                                            membership_new |-> [member_id \in TYPE_SM_ids |-> member_id = master_id] \* ********
+                                            ]
+                                   ]  
+                                   
+            /\ UNCHANGED << 
+                message_in, 
+                best_in_message, 
+                SM_current_priority, 
+                sm_poweron_timeout, 
+                sm_sleep_timeout, 
+                SM_local_sync_membership,
+                SM_local_timer,
+                SM_num_unstable_cycles,
+                flood_receive,
+                SM_default_priority,
+                master_id              
+                >>                                        
+                                   
+                               
+SM_Trans_STABLE_3 ==
+            /\ SM_state = SM_STABLE
+            /\ sm_sleep_timeout = FALSE
+            /\ inctime[SM_local_clock] = sm_dispatch_int
+            /\ (mem2nat[SM_local_async_membership] >= sm_stable_to_unsync_threshold_async \/
+                    mem2nat[SM_local_async_membership] >= mem2nat[SM_local_sync_membership])
+                    
+            /\ SM_state' = SM_INTEGRATE
+            /\ SM_local_timer' = sm_listen_timeout
+            /\ SM_local_clock' = 0
+            /\ SM_local_integration_cycle' = 0
+            /\ SM_num_stable_cycles' = 0
+            /\ message_out' = [ch \in TYPE_CM_ids |-> empty_message] 
+            
+            /\ UNCHANGED << 
+                message_in, 
+                best_in_message, 
+                SM_current_priority, 
+                sm_poweron_timeout, 
+                sm_sleep_timeout, 
+                SM_local_async_membership,
+                SM_local_sync_membership,
+                SM_num_unstable_cycles,
+                flood_receive,
+                SM_default_priority,
+                master_id              
+                >>                 
+            
+        
+SM_Trans_STABLE_4 ==
+            /\ SM_state = SM_STABLE
+            /\ sm_sleep_timeout = FALSE
+            /\ inctime[SM_local_clock] /= sm_dispatch_int
+            /\ SM_local_clock /= sm_receive_int
+            
+            /\ SM_local_timer' = 0
+            /\ SM_local_clock' = inctime[SM_local_clock]
+            /\ SM_local_async_membership' = [id \in TYPE_SM_ids |-> SM_local_async_membership[id] = TRUE \/ current_async[id] = TRUE]
+            /\ SM_num_stable_cycles' = 0
+            /\ message_out' = [ch \in TYPE_CM_ids |-> empty_message] 
+            
+            /\ UNCHANGED << 
+                message_in, 
+                best_in_message, 
+                SM_current_priority, 
+                sm_poweron_timeout, 
+                sm_sleep_timeout, 
+                SM_state,
+                SM_local_integration_cycle,
+                SM_local_sync_membership,
+                SM_num_unstable_cycles,
+                flood_receive,
+                SM_default_priority,
+                master_id              
+                >>                 
+            
+            
+        
+SM_Trans_STABLE_5 ==
+            /\ SM_state = SM_STABLE
+            /\ sm_sleep_timeout = FALSE
+            /\ SM_local_clock = sm_receive_int
+            /\ best_in_message.msg_type = integration
+            /\ mem2nat[max_message[message_in, SM_local_integration_cycle,SM_integration_priority].membership_new] >= sm_stable_to_sync_threshold
+            
+            /\ SM_state' = SM_STABLE
+            /\ SM_local_timer' = 0
+            /\ SM_local_clock' = inctime[SM_local_clock]
+            /\ SM_local_sync_membership' = max_message[message_in, SM_local_integration_cycle,SM_integration_priority].membership_new
+            /\ SM_local_async_membership' = [id \in TYPE_SM_ids |-> SM_local_async_membership[id] = TRUE \/ current_async[id] = TRUE]
+            /\ message_out' = [ch \in TYPE_CM_ids |-> empty_message] 
+            /\ SM_num_stable_cycles' = 0       
+            
+            /\ UNCHANGED << 
+                message_in, 
+                best_in_message, 
+                SM_current_priority, 
+                sm_poweron_timeout, 
+                sm_sleep_timeout, 
+                SM_local_integration_cycle,
+                SM_num_unstable_cycles,
+                flood_receive,
+                SM_default_priority,
+                master_id              
+                >>                 
+            
+        
+SM_Trans_STABLE_6 ==
+            /\ SM_state = SM_STABLE
+            /\ sm_sleep_timeout = FALSE
+            /\ SM_local_clock = sm_receive_int
+            /\ SM_num_unstable_cycles = num_unstable_cycles
+            /\ (mem2nat[max_message[message_in, SM_local_integration_cycle,SM_integration_priority].membership_new] < sm_stable_to_sync_threshold \/ 
+                    best_in_message.msg_type /= integration \/
+                    cs_ignore_states_ignore \/
+                    (coldstart_ack_pending /\ SM_coldstart_ack_priority>SM_integration_priority))   
+        
+            /\ SM_state' = SM_INTEGRATE
+            /\ SM_local_timer' = sm_listen_timeout
+            /\ SM_local_clock' = 0
+            /\ SM_local_integration_cycle' = 0
+            /\ SM_local_sync_membership' = empty_membership
+            /\ SM_local_async_membership' = empty_membership
+            /\ message_out' = [ch \in TYPE_CM_ids |-> empty_message] 
+            /\ SM_num_stable_cycles' = 0
+            
+            /\ UNCHANGED << 
+                message_in, 
+                best_in_message, 
+                SM_current_priority, 
+                sm_poweron_timeout, 
+                sm_sleep_timeout, 
+                SM_num_unstable_cycles,
+                flood_receive,
+                SM_default_priority,
+                master_id              
+                >>                 
+        
+        
+        
+SM_Trans_STABLE_7 ==       
+            /\ SM_state = SM_STABLE
+            /\ sm_sleep_timeout = FALSE
+            /\ SM_local_clock = sm_receive_int
+            /\ SM_num_unstable_cycles < num_unstable_cycles
+            /\ (mem2nat[max_message[message_in, SM_local_integration_cycle,SM_integration_priority].membership_new] < sm_stable_to_sync_threshold \/ 
+                    best_in_message.msg_type /= integration \/
+                    cs_ignore_states_ignore \/
+                    (coldstart_ack_pending /\ SM_coldstart_ack_priority>SM_integration_priority))
+            
+            /\ SM_state' = SM_STABLE
+            /\ SM_local_timer' = 0
+            /\ SM_local_clock' = inctime[SM_local_clock]
+            /\ message_out' = [ch \in TYPE_CM_ids |-> empty_message] 
+            /\ SM_num_unstable_cycles' = IF SM_num_unstable_cycles=max_integration_cycle THEN 0 ELSE SM_num_unstable_cycles+1
+            
+            /\ UNCHANGED << 
+                message_in, 
+                best_in_message, 
+                SM_current_priority, 
+                sm_poweron_timeout, 
+                sm_sleep_timeout, 
+                SM_local_integration_cycle,
+                SM_local_async_membership,
+                SM_local_sync_membership,
+                SM_num_stable_cycles,
+                flood_receive,
+                SM_default_priority,
+                master_id              
+                >>                 
+           
+       
+SM_Trans_ELSE ==
+            /\ SM_state' = SM_state
+            /\ message_out' = [ch \in TYPE_CM_ids |-> empty_message] 
+            
+            /\ UNCHANGED << 
+                message_in, 
+                best_in_message, 
+                SM_current_priority, 
+                sm_poweron_timeout, 
+                sm_sleep_timeout, 
+                SM_local_clock,
+                SM_local_integration_cycle,
+                SM_local_async_membership,
+                SM_local_sync_membership,
+                SM_local_timer,
+                SM_num_stable_cycles,
+                SM_num_unstable_cycles,
+                flood_receive,
+                SM_default_priority,
+                master_id              
+                >>                 
+            
 
 \* -----
 
@@ -1235,7 +2294,37 @@ SM_Next_State ==
             \/ SM_Trans_UNSYNC_5
             \/ SM_Trans_UNSYNC_6
             \/ SM_Trans_UNSYNC_7
-            \* ... (Add on to this later)
+            \/ SM_Trans_FLOOD_1
+            \/ SM_Trans_FLOOD_2
+            \/ SM_Trans_FLOOD_3
+            \/ SM_Trans_FLOOD_4
+            \/ SM_Trans_FLOOD_5
+            \/ SM_Trans_FLOOD_6
+            \/ SM_Trans_FLOOD_7
+            \/ SM_Trans_TENTATIVE_SYNC_1
+            \/ SM_Trans_TENTATIVE_SYNC_2
+            \/ SM_Trans_TENTATIVE_SYNC_3
+            \/ SM_Trans_TENTATIVE_SYNC_4
+            \/ SM_Trans_TENTATIVE_SYNC_5
+            \/ SM_Trans_TENTATIVE_SYNC_6
+            \/ SM_Trans_SYNC_1
+            \/ SM_Trans_SYNC_2
+            \/ SM_Trans_SYNC_3
+            \/ SM_Trans_SYNC_4
+            \/ SM_Trans_SYNC_5
+            \/ SM_Trans_SYNC_6
+            \/ SM_Trans_SYNC_7
+            \/ SM_Trans_SYNC_8
+            \/ SM_Trans_SYNC_9
+            \/ SM_Trans_SYNC_10
+            \/ SM_Trans_STABLE_1
+            \/ SM_Trans_STABLE_2
+            \/ SM_Trans_STABLE_3
+            \/ SM_Trans_STABLE_4
+            \/ SM_Trans_STABLE_5
+            \/ SM_Trans_STABLE_6
+            \/ SM_Trans_STABLE_7
+            \/ SM_Trans_ELSE
 
 
 
@@ -1279,7 +2368,7 @@ TypeOK ==   /\ max_SM \in 0..6
 
 =============================================================================
 \* Modification History
-\* Last modified Tue Mar 17 03:49:27 MDT 2026 by chase
+\* Last modified Thu Mar 19 01:49:56 MDT 2026 by chase
 \* Created Mon Mar 02 19:42:40 MST 2026 by chase
 
 
