@@ -42,8 +42,8 @@ cm_best_integration_message[
     THEN next_cm_message_out[idx]
     ELSE
       LET 
-            curr == TYPE_message = next_cm_message_out[idx]
-            rest == TYPE_message = cm_best_integration_message[next_cm_message_out, idx+1]
+            curr == next_cm_message_out[idx]
+            rest == cm_best_integration_message[next_cm_message_out, idx+1]
           IN
             IF mem2nat[curr.membership_new] > mem2nat[rest.membership_new]
             THEN curr
@@ -91,7 +91,7 @@ CM_local_async_membership
 >>
 
 
-
+VARIABLE all_SM_vars
 
 
 
@@ -210,14 +210,13 @@ CM_Trans_POWER_UP_1 ==
         /\ UNCHANGED <<
             cm_master_id,
             cm_my_priority,
-            cm_message_in,
-            cm_poweron_timeout,
             cm_message_out,
             CM_local_sync_membership,
             CM_local_timer,
             CM_local_clock,
             CM_local_integration_cycle,
-            CM_local_async_membership
+            CM_local_async_membership,
+            all_SM_vars
             >>
         
 CM_Trans_POWER_UP_2 ==
@@ -230,13 +229,12 @@ CM_Trans_POWER_UP_2 ==
         /\ UNCHANGED <<
             cm_master_id,
             cm_my_priority,
-            cm_message_in,
-            cm_poweron_timeout,
             cm_message_out,
             CM_local_sync_membership,
             CM_local_clock,
             CM_local_integration_cycle,
-            CM_local_async_membership
+            CM_local_async_membership,
+            all_SM_vars
             >>           
 
 \*----------------------------------------------------------------------------------------------------------------------------------------------
@@ -259,9 +257,7 @@ CM_Trans_INTEGRATE_1 ==
         /\ UNCHANGED <<
             cm_master_id,
             cm_my_priority,
-            cm_message_in,
-            cm_poweron_timeout,
-            cm_message_out
+            all_SM_vars
             >>        
 
 CM_Trans_INTEGRATE_2 ==
@@ -280,8 +276,7 @@ CM_Trans_INTEGRATE_2 ==
         /\ UNCHANGED <<
             cm_master_id,
             cm_my_priority,
-            cm_message_in,
-            cm_poweron_timeout
+            all_SM_vars
             >>         
         
 CM_Trans_INTEGRATE_3 ==
@@ -299,8 +294,7 @@ CM_Trans_INTEGRATE_3 ==
         /\ UNCHANGED <<
             cm_master_id,
             cm_my_priority,
-            cm_message_in,
-            cm_poweron_timeout
+            all_SM_vars
             >>         
   
   
@@ -324,8 +318,7 @@ CM_Trans_UNSYNC_1 ==
         /\ UNCHANGED <<
             cm_master_id,
             cm_my_priority,
-            cm_message_in,
-            cm_poweron_timeout
+            all_SM_vars
             >>         
         
         
@@ -344,8 +337,7 @@ CM_Trans_UNSYNC_2 ==
         /\ UNCHANGED <<
             cm_master_id,
             cm_my_priority,
-            cm_message_in,
-            cm_poweron_timeout
+            all_SM_vars
             >>         
      
         
@@ -364,9 +356,7 @@ CM_Trans_UNSYNC_3 ==
         /\ UNCHANGED <<
             cm_master_id,
             cm_my_priority,
-            cm_message_in,
-            cm_poweron_timeout,
-            cm_message_out
+            all_SM_vars
             >>              
   
         
@@ -390,8 +380,8 @@ CM_Trans_TENTATIVE_SYNC_1 ==
         /\ UNCHANGED <<
             cm_master_id,
             cm_my_priority,
-            cm_message_in,
-            cm_poweron_timeout
+            CM_local_sync_membership,
+            all_SM_vars
             >>         
 
 
@@ -417,8 +407,7 @@ CM_Trans_TENTATIVE_SYNC_2 ==
         /\ UNCHANGED <<
             cm_master_id,
             cm_my_priority,
-            cm_message_in,
-            cm_poweron_timeout
+            all_SM_vars
             >>             
      
      
@@ -444,8 +433,8 @@ CM_Trans_SYNC_1 ==
         /\ UNCHANGED <<
             cm_master_id,
             cm_my_priority,
-            cm_message_in,
-            cm_poweron_timeout
+            CM_local_sync_membership,
+            all_SM_vars
             >>         
         
      
@@ -469,8 +458,7 @@ CM_Trans_SYNC_2 ==
         /\ UNCHANGED <<
             cm_master_id,
             cm_my_priority,
-            cm_message_in,
-            cm_poweron_timeout
+            all_SM_vars
             >>               
      
 CM_Trans_ELSE ==
@@ -479,14 +467,13 @@ CM_Trans_ELSE ==
         /\ UNCHANGED <<
             cm_master_id,
             cm_my_priority,
-            cm_message_in,
-            cm_poweron_timeout,
-            cm_message_out,
             CM_local_async_membership,
             CM_local_sync_membership,
             CM_local_timer,
             CM_local_clock,
-            CM_local_integration_cycle
+            CM_local_integration_cycle,
+            cm_message_out,
+            all_SM_vars
             >>         
      
        
@@ -512,5 +499,5 @@ CM_Next_State ==
 
 =============================================================================
 \* Modification History
-\* Last modified Thu Mar 26 00:44:43 MDT 2026 by chase
+\* Last modified Thu Mar 26 04:34:24 MDT 2026 by chase
 \* Created Wed Mar 25 20:50:50 MDT 2026 by chase

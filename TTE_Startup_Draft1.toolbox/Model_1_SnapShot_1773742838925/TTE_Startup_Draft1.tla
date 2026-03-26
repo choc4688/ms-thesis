@@ -1,17 +1,11 @@
 ------------------------- MODULE TTE_Startup_Draft1 -------------------------
 
-EXTENDS Integers, SM, CM
+EXTENDS Integers, Utility
 
 
-\* Try one instance SM and one instance CM
-\* Assign the message out of one to the message in of the other and vice versa
-
-\*VARIABLES sm_to_cm_links, cm_to_sm_links
 
 \*VARIABLES SM_messages_out, CM_messages_out, SM_messages_in, CM_messages_in
 
-
-\* cm_to_sm_links[1], the [1] indicates it's SM ID 1
 
 
 
@@ -39,9 +33,9 @@ TYPE_CM_messages_out == [TYPE_CM_ids -> [TYPE_SM_ids -> [TYPE_transparent_messag
 \*        
         
         
-   
+CONSTANT cm_poweron_timeout   
     
-Test_Setup == cm_poweron_timeout = TRUE      
+     
        
 \* Initialize all messages to empty_message
 \*Top_Init ==
@@ -62,12 +56,132 @@ Test_Setup == cm_poweron_timeout = TRUE
 \*         
     
     
-VARIABLES SM_1_messages_out, CM_2_messages_out, SM_1_messages_in, CM_2_messages_in        
+VARIABLES SM_1_messages_out, CM_2_messages_out, SM_1_messages_in, CM_2_messages_in  
+VARIABLES SM_1_current_priority, SM_1_priority_timer, SM_1_state, SM_1_local_clock, SM_1_local_integration_cycle, SM_1_local_async_membership, SM_1_local_sync_membership, SM_1_local_timer, SM_1_num_stable_cycles, SM_1_num_unstable_cycles, flood_receive_1 
 
 
-SM_1 == INSTANCE SM WITH sm_master_id <- 1, sm_message_in <- SM_1_messages_in, sm_message_out <- SM_1_messages_out
-CM_2 == INSTANCE CM WITH cm_master_id <- 2, cm_message_in <- CM_2_messages_in, cm_message_out <- CM_2_messages_out
+\* SM Constants
+CONSTANTS start_SM_INTEGRATE, start_SM_UNSYNC, start_SM_FLOOD, start_SM_WAIT_4_CYCLE_START_CS, start_SM_TENTATIVE_SYNC, start_SM_SYNC, start_SM_STABLE 
+CONSTANTS SM_POWER_UP, SM_INTEGRATE, SM_UNSYNC, SM_FLOOD, SM_WAIT_4_CYCLE_START_CS, SM_TENTATIVE_SYNC, SM_SYNC, SM_STABLE
+CONSTANT sm_integrate_to_sync_threshold
+CONSTANT sm_unsync_to_sync_threshold
+CONSTANT sm_tentative_to_sync_threshold
+CONSTANT sm_sync_to_unsync_threshold_async
+CONSTANT sm_sync_to_sync_threshold
+CONSTANT sm_stable_to_unsync_threshold_async
+CONSTANT sm_stable_to_sync_threshold 
+CONSTANT sm_cs_offset_timeout 
+CONSTANT sm_ca_offset_timeout 
+CONSTANT num_stable_cycles
+CONSTANT num_unstable_cycles 
+CONSTANT sm_poweron_timeout
+CONSTANT sm_sleep_timeout
+
+\* CM Constants
+CONSTANTS CM_POWER_UP, CM_INTEGRATE, CM_UNSYNC, CM_TENTATIVE_SYNC, CM_SYNC
+
+
+
+
+\* Use this for the index setup later to reduce overall code******************
+\*VARIABLE TOP_sm_message_in
+\*VARIABLE TOP_sm_message_out
+\*VARIABLE TOP_SM_current_priority
+\*VARIABLE TOP_SM_state
+\*VARIABLE TOP_SM_local_clock
+\*VARIABLE TOP_SM_local_integration_cycle
+\*VARIABLE TOP_SM_local_async_membership
+\*VARIABLE TOP_SM_local_sync_membership
+\*VARIABLE TOP_SM_local_timer
+\*VARIABLE TOP_SM_num_stable_cycles
+\*VARIABLE TOP_SM_num_unstable_cycles
+\*VARIABLE TOP_flood_receive
+\*VARIABLE TOP_SM_priority_timer
+
+
+
+VARIABLES CM_2_local_sync_membership, CM_2_local_async_membership, CM_2_local_timer, CM_2_local_clock, CM_2_state, CM_2_local_integration_cycle
+ 
+\*\* TESTING PARAMETERIZABILITY***********
+\*VARIABLES TOP_SM_messages_out, TOP_CM_messages_out, TOP_SM_messages_in, TOP_CM_messages_in  
+\*VARIABLES TOP_SM_current_priority, TOP_SM_priority_timer, TOP_SM_state, TOP_SM_local_clock, TOP_SM_local_integration_cycle, TOP_SM_local_async_membership, TOP_SM_local_sync_membership, TOP_SM_local_timer, TOP_SM_num_stable_cycles, TOP_SM_num_unstable_cycles, TOP_flood_receive 
+\*VARIABLES TOP_CM_local_sync_membership, TOP_CM_local_async_membership, TOP_CM_local_timer, TOP_CM_local_clock, TOP_CM_state, TOP_CM_local_integration_cycle
+
+
+
+
+SM_1 == INSTANCE SM WITH 
+        \* Variables
+        sm_master_id <- 1, 
+        SM_default_priority <- 1,
+        sm_message_in <- SM_1_messages_in, 
+        sm_message_out <- SM_1_messages_out,
+        SM_current_priority <- SM_1_current_priority,
+        SM_state <- SM_1_state,
+        SM_local_clock <- SM_1_local_clock,
+        SM_local_integration_cycle <- SM_1_local_integration_cycle,
+        SM_local_async_membership <- SM_1_local_async_membership,
+        SM_local_sync_membership <- SM_1_local_sync_membership,
+        SM_local_timer <- SM_1_local_timer,
+        SM_num_stable_cycles <- SM_1_num_stable_cycles,
+        SM_num_unstable_cycles <- SM_1_num_unstable_cycles,
+        flood_receive <- flood_receive_1,
+        SM_priority_timer <- SM_1_priority_timer,
+        all_CM_vars <- <<CM_2_messages_out, CM_2_local_sync_membership, CM_2_local_async_membership, CM_2_local_timer, CM_2_local_clock, CM_2_state, CM_2_local_integration_cycle>>
+    
+    
+\*SM_1 == INSTANCE SM WITH 
+\*        \* Variables
+\*        sm_master_id <- 1, 
+\*        SM_default_priority <- 1,
+\*        sm_message_in <- TOP_SM_messages_in[1], 
+\*        sm_message_out <- TOP_SM_messages_out[1],
+\*        SM_current_priority <- TOP_SM_current_priority[1],
+\*        SM_state <- TOP_SM_state[1],
+\*        SM_local_clock <- TOP_SM_local_clock[1],
+\*        SM_local_integration_cycle <- TOP_SM_local_integration_cycle[1],
+\*        SM_local_async_membership <- TOP_SM_local_async_membership[1],
+\*        SM_local_sync_membership <- TOP_SM_local_sync_membership[1],
+\*        SM_local_timer <- TOP_SM_local_timer[1],
+\*        SM_num_stable_cycles <- TOP_SM_num_stable_cycles[1],
+\*        SM_num_unstable_cycles <- TOP_SM_num_unstable_cycles[1],
+\*        flood_receive <- TOP_flood_receive[1],
+\*        SM_priority_timer <- TOP_SM_priority_timer[1],
+\*        all_CM_vars <- <<TOP_CM_messages_out, TOP_CM_local_sync_membership, TOP_CM_local_async_membership, TOP_CM_local_timer, TOP_CM_local_clock, TOP_CM_state, TOP_CM_local_integration_cycle>>
+\*          
         
+
+   
+
+CM_2 == INSTANCE CM WITH 
+        cm_master_id <- 2, 
+        cm_my_priority <- 1, \**************
+        cm_message_in <- CM_2_messages_in, 
+        cm_message_out <- CM_2_messages_out,
+        CM_local_sync_membership <- CM_2_local_sync_membership,
+        CM_local_async_membership <- CM_2_local_async_membership,
+        CM_local_timer <- CM_2_local_timer,
+        CM_local_clock <- CM_2_local_clock,
+        CM_state <- CM_2_state,
+        CM_local_integration_cycle <- CM_2_local_integration_cycle,
+        all_SM_vars <- <<SM_1_messages_out, SM_1_current_priority, SM_1_priority_timer, SM_1_state, SM_1_local_clock, SM_1_local_integration_cycle, SM_1_local_async_membership, SM_1_local_sync_membership, SM_1_local_timer, SM_1_num_stable_cycles, SM_1_num_unstable_cycles, flood_receive_1>>
+
+\*CM_2 == INSTANCE CM WITH 
+\*        cm_master_id <- 2, 
+\*        cm_my_priority <- 1, \**************
+\*        cm_message_in <- TOP_CM_messages_in[2], 
+\*        cm_message_out <- TOP_CM_messages_out[2],
+\*        CM_local_sync_membership <- TOP_CM_local_sync_membership[2],
+\*        CM_local_async_membership <- TOP_CM_local_async_membership[2],
+\*        CM_local_timer <- TOP_CM_local_timer[2],
+\*        CM_local_clock <- TOP_CM_local_clock[2],
+\*        CM_state <- TOP_CM_state[2],
+\*        CM_local_integration_cycle <- TOP_CM_local_integration_cycle[2],
+\*        all_SM_vars <- <<TOP_SM_messages_out, TOP_SM_current_priority, TOP_SM_priority_timer, TOP_SM_state, TOP_SM_local_clock, TOP_SM_local_integration_cycle, TOP_SM_local_async_membership, TOP_SM_local_sync_membership, TOP_SM_local_timer, TOP_SM_num_stable_cycles, TOP_SM_num_unstable_cycles, TOP_flood_receive >>
+\*        
+    
+  
+    
         
         
 \*Top_Init ==
@@ -83,31 +197,40 @@ CM_2 == INSTANCE CM WITH cm_master_id <- 2, cm_message_in <- CM_2_messages_in, c
 \*        /\ CM_Init
   
   
+\*Top_Init ==
+\*        /\ TOP_CM_messages_in[2] = [i \in TYPE_SM_ids |-> empty_message]
+\*        /\ TOP_SM_messages_in[1] = [j \in TYPE_CM_ids |-> [z \in TYPE_transparent_messages |-> empty_message]]
+\*
+\*        /\ TOP_CM_messages_out[2] = [id \in TYPE_SM_ids |-> [tm \in TYPE_transparent_messages |-> empty_message]]
+\*        /\ TOP_SM_messages_out[1] = [ch \in TYPE_CM_ids |-> empty_message]
+\*        
+\*        /\ SM_1!SM_Init
+\*        /\ CM_2!CM_Init
+        
 Top_Init ==
-        /\ Test_Setup
-
         /\ CM_2_messages_in = [i \in TYPE_SM_ids |-> empty_message]
         /\ SM_1_messages_in = [j \in TYPE_CM_ids |-> [z \in TYPE_transparent_messages |-> empty_message]]
 
         /\ CM_2_messages_out = [id \in TYPE_SM_ids |-> [tm \in TYPE_transparent_messages |-> empty_message]]
         /\ SM_1_messages_out = [ch \in TYPE_CM_ids |-> empty_message]
         
-        /\ SM_Init
-        /\ CM_Init
+        /\ SM_1!SM_Init
+        /\ CM_2!CM_Init
           
-                
+   
+           
         
 Top_Next == 
-        /\ CM_2_messages_in' = SM_1_messages_out[2]
-
-
+        /\ CM_2_messages_in' = <<SM_1_messages_out[1], empty_message, empty_message, empty_message, empty_message, empty_message>>
         /\ SM_1_messages_in' = 
-                [z \in TYPE_transparent_messages |->
+                [j \in TYPE_CM_ids |-> [z \in TYPE_transparent_messages |->
                         CM_2_messages_out[1][z]
-                ]
+                ]]
                 
-        /\ UNCHANGED <<SM_1_messages_out, CM_2_messages_out>>
-        
+        /\  (
+                \/ SM_1!SM_Next_State
+                \/ CM_2!CM_Next_State
+            )    
               
         
             
@@ -197,7 +320,7 @@ Top_Next ==
 
 =============================================================================
 \* Modification History
-\* Last modified Thu Mar 26 00:49:21 MDT 2026 by chase
+\* Last modified Thu Mar 26 05:10:03 MDT 2026 by chase
 \* Created Mon Mar 02 19:42:40 MST 2026 by chase
 
 

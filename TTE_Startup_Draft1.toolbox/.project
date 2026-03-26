@@ -31,6 +31,11 @@
 			<locationURI>PARENT-1-PROJECT_LOC/TTE_Startup_Draft1.tla</locationURI>
 		</link>
 		<link>
+			<name>Test_Generator.tla</name>
+			<type>1</type>
+			<locationURI>PARENT-1-PROJECT_LOC/Test_Generator.tla</locationURI>
+		</link>
+		<link>
 			<name>Utility.tla</name>
 			<type>1</type>
 			<locationURI>PARENT-1-PROJECT_LOC/Utility.tla</locationURI>
