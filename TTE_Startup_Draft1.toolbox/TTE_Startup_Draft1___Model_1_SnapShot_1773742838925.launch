@@ -7,21 +7,21 @@
     <intAttribute key="dfidDepth" value="100"/>
     <booleanAttribute key="dfidMode" value="false"/>
     <intAttribute key="distributedFPSetCount" value="0"/>
-    <stringAttribute key="distributedNetworkInterface" value="10.0.0.131"/>
+    <stringAttribute key="distributedNetworkInterface" value="10.232.133.197"/>
     <intAttribute key="distributedNodesCount" value="1"/>
     <stringAttribute key="distributedTLC" value="off"/>
     <stringAttribute key="distributedTLCVMArgs" value=""/>
     <intAttribute key="fpBits" value="1"/>
-    <intAttribute key="fpIndex" value="8"/>
+    <intAttribute key="fpIndex" value="124"/>
     <booleanAttribute key="fpIndexRandom" value="true"/>
     <intAttribute key="maxHeapSize" value="50"/>
     <intAttribute key="maxSetSize" value="1000000"/>
     <booleanAttribute key="mcMode" value="true"/>
-    <stringAttribute key="modelBehaviorInit" value="SM_Init"/>
-    <stringAttribute key="modelBehaviorNext" value="SM_Priority_Next /\ SM_Next_State"/>
+    <stringAttribute key="modelBehaviorInit" value="/\ Top_Init"/>
+    <stringAttribute key="modelBehaviorNext" value="/\ Top_Next&#13;&#10;/\ SM_Next_State&#13;&#10;/\ SM_Priority_Next &#13;&#10;/\ CM_Next_State"/>
     <stringAttribute key="modelBehaviorSpec" value=""/>
     <intAttribute key="modelBehaviorSpecType" value="2"/>
-    <stringAttribute key="modelBehaviorVars" value="flood_receive, SM_local_timer, sm_sleep_timeout, SM_local_sync_membership, message_out, SM_current_priority, SM_num_stable_cycles, SM_default_priority, message_in, SM_state, SM_local_clock, SM_num_unstable_cycles, sm_poweron_timeout, SM_local_integration_cycle, SM_local_async_membership, master_id, SM_priority_timer"/>
+    <stringAttribute key="modelBehaviorVars" value="sm_sleep_timeout, SM_messages_in, CM_local_integration_cycle, sm_message_in, SM_local_clock, CM_messages_in, CM_state, CM_messages_out, SM_current_priority, SM_state, CM_local_clock, SM_local_timer, sm_message_out, flood_receive, SM_messages_out, CM_local_timer, cm_message_out, sm_poweron_timeout, SM_local_integration_cycle, cm_message_in, CM_local_sync_membership, cm_poweron_timeout, SM_local_async_membership, SM_num_stable_cycles, SM_priority_timer, SM_local_sync_membership, CM_local_async_membership, SM_num_unstable_cycles"/>
     <stringAttribute key="modelComments" value=""/>
     <booleanAttribute key="modelCorrectnessCheckDeadlock" value="true"/>
     <listAttribute key="modelCorrectnessInvariants"/>
@@ -67,6 +67,15 @@
         <listEntry value="coldstart_ack;;coldstart_ack;1;0"/>
         <listEntry value="SM_INTEGRATE;;SM_INTEGRATE;1;0"/>
         <listEntry value="SM_UNSYNC;;SM_UNSYNC;1;0"/>
+        <listEntry value="CM_INTEGRATE;;CM_INTEGRATE;1;0"/>
+        <listEntry value="CM_UNSYNC;;CM_UNSYNC;1;0"/>
+        <listEntry value="CM_POWER_UP;;CM_POWER_UP;1;0"/>
+        <listEntry value="CM_SYNC;;CM_SYNC;1;0"/>
+        <listEntry value="CM_TENTATIVE_SYNC;;CM_TENTATIVE_SYNC;1;0"/>
+        <listEntry value="cm_my_priority;;1;0;0"/>
+        <listEntry value="cm_master_id;;0;0;0"/>
+        <listEntry value="SM_default_priority;;1;0;0"/>
+        <listEntry value="sm_master_id;;0;0;0"/>
     </listAttribute>
     <intAttribute key="modelVersion" value="20191005"/>
     <intAttribute key="numberOfWorkers" value="8"/>

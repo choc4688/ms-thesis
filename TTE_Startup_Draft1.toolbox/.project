@@ -16,9 +16,24 @@
 	</natures>
 	<linkedResources>
 		<link>
+			<name>CM.tla</name>
+			<type>1</type>
+			<locationURI>PARENT-1-PROJECT_LOC/CM.tla</locationURI>
+		</link>
+		<link>
+			<name>SM.tla</name>
+			<type>1</type>
+			<locationURI>PARENT-1-PROJECT_LOC/SM.tla</locationURI>
+		</link>
+		<link>
 			<name>TTE_Startup_Draft1.tla</name>
 			<type>1</type>
 			<locationURI>PARENT-1-PROJECT_LOC/TTE_Startup_Draft1.tla</locationURI>
+		</link>
+		<link>
+			<name>Utility.tla</name>
+			<type>1</type>
+			<locationURI>PARENT-1-PROJECT_LOC/Utility.tla</locationURI>
 		</link>
 	</linkedResources>
 </projectDescription>
