@@ -324,7 +324,8 @@ CM_Trans_UNSYNC_1 ==
         
 CM_Trans_UNSYNC_2 ==
         /\ CM_state = CM_UNSYNC       
-        /\ ~(cm_best_in_message.msg_type = integration /\ mem2nat[cm_best_in_message.membership_new] >= cm_unsync_to_sync_threshold)       
+        /\ ~(cm_best_in_message.msg_type = integration /\ mem2nat[cm_best_in_message.membership_new] >= cm_unsync_to_sync_threshold)  
+        /\ (cm_best_in_message.msg_type = integration /\ mem2nat[cm_best_in_message.membership_new] >= cm_unsync_to_tentative_threshold)    
         
         /\ CM_state' = CM_TENTATIVE_SYNC
         /\ CM_local_timer' = 0
@@ -499,5 +500,5 @@ CM_Next_State ==
 
 =============================================================================
 \* Modification History
-\* Last modified Thu Mar 26 04:34:24 MDT 2026 by chase
+\* Last modified Fri Mar 27 01:08:02 MDT 2026 by chase
 \* Created Wed Mar 25 20:50:50 MDT 2026 by chase

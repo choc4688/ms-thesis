@@ -111,7 +111,6 @@ CONSTANT sm_receive_int \* Time when integration message will be received by SM
 
 
 \*SM FUNCTIONS
-
 \*----------------------------------------------------------------------------------------------------------------------------------------------
 \* Functions to compute the number of SMs in agreement in a membership vector
 
@@ -143,5 +142,5 @@ mem2nat[
 
 =============================================================================
 \* Modification History
-\* Last modified Thu Mar 26 04:56:59 MDT 2026 by chase
+\* Last modified Fri Mar 27 02:10:30 MDT 2026 by chase
 \* Created Wed Mar 25 21:05:02 MDT 2026 by chase
