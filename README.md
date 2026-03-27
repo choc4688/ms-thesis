@@ -3,7 +3,7 @@ CU Boulder ECE Master's Thesis Model Repository
 
 ## Current State
 
-- Fully implemented model based on [Model-Based Analysis of Timed-Triggered Ethernet](https://ieeexplore.ieee.org/document/6382445) 2012 Paper + related SAL model.
+- Fully implemented model based on [Model-Based Analysis of Timed-Triggered Ethernet](https://ieeexplore.ieee.org/document/6382445) 2012 Paper + related SAL model, excluding fault tolerance for now.
 
 - Model used is "Model-1-Snapshot", not "Model-1"
     - Contains properties to verify, assignment of top-level constants, solver settings, and identification of specific Init and Next predicates.
@@ -32,6 +32,7 @@ CU Boulder ECE Master's Thesis Model Repository
 
 ## In-Progress + Near Future Development
 
+- Fault Tolerance Implementation + Fault Cases
 - Apalache symbolic model checker setup for TLA+
 - Analysis of Apalache vs TLC performance
 - Implementation of Calendar Automata for TTE Sync. Variation of basic setup used in 1sm-1cm and 6sm-6cm case.
