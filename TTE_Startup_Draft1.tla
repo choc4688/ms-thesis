@@ -4,7 +4,7 @@ EXTENDS Integers, Utility
 
 
 \* @typeAlias: TYPE_MESSAGE = { priority: Int, msg_type: MSG_TYPE, integration_cycle: Int, membership_new: Int -> Bool };
-\* @typeAlias: TYPE_CONNECTION = <<TYPE_MESSAGE, TYPE_MESSAGE, TYPE_MESSAGE, TYPE_MESSAGE, TYPE_MESSAGE, TYPE_MESSAGE>>
+\* @typeAlias: TYPE_CONNECTION = <<TYPE_MESSAGE, TYPE_MESSAGE, TYPE_MESSAGE, TYPE_MESSAGE, TYPE_MESSAGE, TYPE_MESSAGE>>;
 
 
 TYPE_SM_messages_out == [TYPE_SM_ids -> [TYPE_CM_ids -> TYPE_message]]
@@ -285,7 +285,7 @@ Top_Next ==
 
 =============================================================================
 \* Modification History
-\* Last modified Sun Apr 05 00:27:40 MDT 2026 by chase
+\* Last modified Sun Apr 05 00:50:08 MDT 2026 by chase
 \* Created Mon Mar 02 19:42:40 MST 2026 by chase
 
 

@@ -77,16 +77,86 @@ cm_listen_timeout == integration_cycle_duration \* Timeout for CM_INTEGRATE stat
 
 
 
-RECURSIVE cm_best_integration_message(_, _)
-\*@type: (Int -> TYPE_MESSAGE, Int) => TYPE_MESSAGE;
+(* Helper operator: pick the message with bigger membership *)
+(* @type: (TYPE_MESSAGE, TYPE_MESSAGE) => TYPE_MESSAGE; *)
+BetterMsg(msg1, msg2) ==
+    IF mem2nat[msg1.membership_new] >= mem2nat[msg2.membership_new] THEN msg1 ELSE msg2
+    
+(* Non-recursive version starting at idx *)
+(* @type: (Int -> TYPE_MESSAGE, Int) => TYPE_MESSAGE; *)
 cm_best_integration_message(local_next_cm_message_out, idx) ==
-    IF idx = max_integration_cycle - 1
-    THEN local_next_cm_message_out[idx]
-    ELSE 
-        IF mem2nat[local_next_cm_message_out[idx].membership_new] >
-           mem2nat[cm_best_integration_message(local_next_cm_message_out, idx + 1).membership_new]
-        THEN local_next_cm_message_out[idx]
-        ELSE cm_best_integration_message(local_next_cm_message_out, idx + 1)
+    IF idx = 1 THEN
+        LET
+            m1 == local_next_cm_message_out[1]
+            m2 == BetterMsg(m1, local_next_cm_message_out[2])
+            m3 == BetterMsg(m2, local_next_cm_message_out[3])
+            m4 == BetterMsg(m3, local_next_cm_message_out[4])
+            m5 == BetterMsg(m4, local_next_cm_message_out[5])
+            m6 == BetterMsg(m5, local_next_cm_message_out[6])
+            m7 == BetterMsg(m6, local_next_cm_message_out[7])
+            m8 == BetterMsg(m7, local_next_cm_message_out[8])
+        IN m8
+    ELSE IF idx = 2 THEN
+        LET
+            m2 == local_next_cm_message_out[2]
+            m3 == BetterMsg(m2, local_next_cm_message_out[3])
+            m4 == BetterMsg(m3, local_next_cm_message_out[4])
+            m5 == BetterMsg(m4, local_next_cm_message_out[5])
+            m6 == BetterMsg(m5, local_next_cm_message_out[6])
+            m7 == BetterMsg(m6, local_next_cm_message_out[7])
+            m8 == BetterMsg(m7, local_next_cm_message_out[8])
+        IN m8
+    ELSE IF idx = 3 THEN
+        LET
+            m3 == local_next_cm_message_out[3]
+            m4 == BetterMsg(m3, local_next_cm_message_out[4])
+            m5 == BetterMsg(m4, local_next_cm_message_out[5])
+            m6 == BetterMsg(m5, local_next_cm_message_out[6])
+            m7 == BetterMsg(m6, local_next_cm_message_out[7])
+            m8 == BetterMsg(m7, local_next_cm_message_out[8])
+        IN m8
+    ELSE IF idx = 4 THEN
+        LET
+            m4 == local_next_cm_message_out[4]
+            m5 == BetterMsg(m4, local_next_cm_message_out[5])
+            m6 == BetterMsg(m5, local_next_cm_message_out[6])
+            m7 == BetterMsg(m6, local_next_cm_message_out[7])
+            m8 == BetterMsg(m7, local_next_cm_message_out[8])
+        IN m8
+    ELSE IF idx = 5 THEN
+        LET
+            m5 == local_next_cm_message_out[5]
+            m6 == BetterMsg(m5, local_next_cm_message_out[6])
+            m7 == BetterMsg(m6, local_next_cm_message_out[7])
+            m8 == BetterMsg(m7, local_next_cm_message_out[8])
+        IN m8
+    ELSE IF idx = 6 THEN
+        LET
+            m6 == local_next_cm_message_out[6]
+            m7 == BetterMsg(m6, local_next_cm_message_out[7])
+            m8 == BetterMsg(m7, local_next_cm_message_out[8])
+        IN m8
+    ELSE IF idx = 7 THEN
+        LET
+            m7 == local_next_cm_message_out[7]
+            m8 == BetterMsg(m7, local_next_cm_message_out[8])
+        IN m8
+    ELSE
+        local_next_cm_message_out[8]
+
+
+
+
+\*RECURSIVE cm_best_integration_message(_, _)
+\*\*@type: (Int -> TYPE_MESSAGE, Int) => TYPE_MESSAGE;
+\*cm_best_integration_message(local_next_cm_message_out, idx) ==
+\*    IF idx = max_integration_cycle - 1
+\*    THEN local_next_cm_message_out[idx]
+\*    ELSE 
+\*        IF mem2nat[local_next_cm_message_out[idx].membership_new] >
+\*           mem2nat[cm_best_integration_message(local_next_cm_message_out, idx + 1).membership_new]
+\*        THEN local_next_cm_message_out[idx]
+\*        ELSE cm_best_integration_message(local_next_cm_message_out, idx + 1)
 
 
 \*===============================================================================
@@ -582,5 +652,5 @@ CM_Next_State ==
 
 =============================================================================
 \* Modification History
-\* Last modified Sun Apr 05 00:03:27 MDT 2026 by chase
+\* Last modified Sun Apr 05 01:43:07 MDT 2026 by chase
 \* Created Wed Mar 25 20:50:50 MDT 2026 by chase

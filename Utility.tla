@@ -1,6 +1,6 @@
 ------------------------------ MODULE Utility ------------------------------
 
-EXTENDS Integers, Apalache
+EXTENDS Integers\*, Apalache
 
 CONSTANTS 
     \* @type: Int;
@@ -141,17 +141,30 @@ CONSTANT
 \* Functions to compute the number of SMs in agreement in a membership vector
 
 
-
-RECURSIVE mem2natWithIndex(_, _)
-\* @type: (Int -> Bool, Int) => Int;
+(* @type: (Int -> Bool, Int) => Int; *)
 mem2natWithIndex(a_membership, idx) ==
-    IF idx = max_SM THEN  
-        IF a_membership[idx] THEN 1 ELSE 0
-    ELSE
-      LET
-        count == mem2natWithIndex(a_membership, idx+1)
-      IN
-        IF a_membership[idx] THEN 1+count ELSE count
+    LET
+        b1 == IF idx <= 1 /\ a_membership[1] THEN 1 ELSE 0
+        b2 == IF idx <= 2 /\ a_membership[2] THEN 1 ELSE 0
+        b3 == IF idx <= 3 /\ a_membership[3] THEN 1 ELSE 0
+        b4 == IF idx <= 4 /\ a_membership[4] THEN 1 ELSE 0
+        b5 == IF idx <= 5 /\ a_membership[5] THEN 1 ELSE 0
+        b6 == IF idx <= 6 /\ a_membership[6] THEN 1 ELSE 0
+    IN
+        b1 + b2 + b3 + b4 + b5 + b6
+
+
+
+\*RECURSIVE mem2natWithIndex(_, _)
+\* -----: (Int -> Bool, Int) => Int;
+\*mem2natWithIndex(a_membership, idx) ==
+\*    IF idx = max_SM THEN  
+\*        IF a_membership[idx] THEN 1 ELSE 0
+\*    ELSE
+\*      LET
+\*        count == mem2natWithIndex(a_membership, idx+1)
+\*      IN
+\*        IF a_membership[idx] THEN 1+count ELSE count
 
 \*mem2natWithIndex [
 \*    a_membership \in TYPE_membership,
@@ -182,5 +195,5 @@ mem2nat[
 
 =============================================================================
 \* Modification History
-\* Last modified Sun Apr 05 00:20:02 MDT 2026 by chase
+\* Last modified Sun Apr 05 02:54:06 MDT 2026 by chase
 \* Created Wed Mar 25 21:05:02 MDT 2026 by chase

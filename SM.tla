@@ -168,16 +168,83 @@ max_message(msg_in, idx, integration_priority) ==
 
 
 
-RECURSIVE best_integration_message(_, _, _)
-\* @type: ((Int -> (Int -> TYPE_MESSAGE)), Int, Int) => TYPE_MESSAGE; 
+\*RECURSIVE best_integration_message(_, _, _)
+\*\* -------: ((Int -> (Int -> TYPE_MESSAGE)), Int, Int) => TYPE_MESSAGE; 
+\*best_integration_message(msg_in, idx, integration_priority) ==
+\*    IF idx = max_integration_cycle - 1 
+\*    THEN max_message(msg_in, idx, integration_priority)
+\*    ELSE
+\*        IF mem2nat[max_message(msg_in, idx, integration_priority).membership_new] >
+\*           mem2nat[best_integration_message(msg_in, idx + 1, integration_priority).membership_new] 
+\*        THEN max_message(msg_in, idx, integration_priority)
+\*        ELSE best_integration_message(msg_in, idx + 1, integration_priority)
+
+
+(* @type: (TYPE_MESSAGE, TYPE_MESSAGE) => TYPE_MESSAGE; *)
+SMBetterMsg(msg1, msg2) ==
+    IF mem2nat[msg1.membership_new] >= mem2nat[msg2.membership_new] THEN msg1 ELSE msg2
+
+
+(* @type: ((Int -> (Int -> TYPE_MESSAGE)), Int, Int) => TYPE_MESSAGE; *)
 best_integration_message(msg_in, idx, integration_priority) ==
-    IF idx = max_integration_cycle - 1 
-    THEN max_message(msg_in, idx, integration_priority)
+    IF idx = 1 THEN
+        LET
+            m1 == max_message(msg_in, 1, integration_priority)
+            m2 == SMBetterMsg(m1, max_message(msg_in, 2, integration_priority))
+            m3 == SMBetterMsg(m2, max_message(msg_in, 3, integration_priority))
+            m4 == SMBetterMsg(m3, max_message(msg_in, 4, integration_priority))
+            m5 == SMBetterMsg(m4, max_message(msg_in, 5, integration_priority))
+            m6 == SMBetterMsg(m5, max_message(msg_in, 6, integration_priority))
+            m7 == SMBetterMsg(m6, max_message(msg_in, 7, integration_priority))
+            m8 == SMBetterMsg(m7, max_message(msg_in, 8, integration_priority))
+        IN m8
+    ELSE IF idx = 2 THEN
+        LET
+            m2 == max_message(msg_in, 2, integration_priority)
+            m3 == SMBetterMsg(m2, max_message(msg_in, 3, integration_priority))
+            m4 == SMBetterMsg(m3, max_message(msg_in, 4, integration_priority))
+            m5 == SMBetterMsg(m4, max_message(msg_in, 5, integration_priority))
+            m6 == SMBetterMsg(m5, max_message(msg_in, 6, integration_priority))
+            m7 == SMBetterMsg(m6, max_message(msg_in, 7, integration_priority))
+            m8 == SMBetterMsg(m7, max_message(msg_in, 8, integration_priority))
+        IN m8
+    ELSE IF idx = 3 THEN
+        LET
+            m3 == max_message(msg_in, 3, integration_priority)
+            m4 == SMBetterMsg(m3, max_message(msg_in, 4, integration_priority))
+            m5 == SMBetterMsg(m4, max_message(msg_in, 5, integration_priority))
+            m6 == SMBetterMsg(m5, max_message(msg_in, 6, integration_priority))
+            m7 == SMBetterMsg(m6, max_message(msg_in, 7, integration_priority))
+            m8 == SMBetterMsg(m7, max_message(msg_in, 8, integration_priority))
+        IN m8
+    ELSE IF idx = 4 THEN
+        LET
+            m4 == max_message(msg_in, 4, integration_priority)
+            m5 == SMBetterMsg(m4, max_message(msg_in, 5, integration_priority))
+            m6 == SMBetterMsg(m5, max_message(msg_in, 6, integration_priority))
+            m7 == SMBetterMsg(m6, max_message(msg_in, 7, integration_priority))
+            m8 == SMBetterMsg(m7, max_message(msg_in, 8, integration_priority))
+        IN m8
+    ELSE IF idx = 5 THEN
+        LET
+            m5 == max_message(msg_in, 5, integration_priority)
+            m6 == SMBetterMsg(m5, max_message(msg_in, 6, integration_priority))
+            m7 == SMBetterMsg(m6, max_message(msg_in, 7, integration_priority))
+            m8 == SMBetterMsg(m7, max_message(msg_in, 8, integration_priority))
+        IN m8
+    ELSE IF idx = 6 THEN
+        LET
+            m6 == max_message(msg_in, 6, integration_priority)
+            m7 == SMBetterMsg(m6, max_message(msg_in, 7, integration_priority))
+            m8 == SMBetterMsg(m7, max_message(msg_in, 8, integration_priority))
+        IN m8
+    ELSE IF idx = 7 THEN
+        LET
+            m7 == max_message(msg_in, 7, integration_priority)
+            m8 == SMBetterMsg(m7, max_message(msg_in, 8, integration_priority))
+        IN m8
     ELSE
-        IF mem2nat[max_message(msg_in, idx, integration_priority).membership_new] >
-           mem2nat[best_integration_message(msg_in, idx + 1, integration_priority).membership_new] 
-        THEN max_message(msg_in, idx, integration_priority)
-        ELSE best_integration_message(msg_in, idx + 1, integration_priority)
+        max_message(msg_in, 8, integration_priority)
 
 
 
@@ -222,19 +289,85 @@ max_priority(msg_in, idx) ==
 
 
 
-\* Function to compute highest priority among all incoming integration messages and over all integration cycles              
-RECURSIVE max_integration_priority(_, _)
-\* @type: ((Int -> (Int -> TYPE_MESSAGE)), Int) => Int;
+\*\* Function to compute highest priority among all incoming integration messages and over all integration cycles              
+\*RECURSIVE max_integration_priority(_, _)
+\*\* ----: ((Int -> (Int -> TYPE_MESSAGE)), Int) => Int;
+\*max_integration_priority(msg_in, idx) ==
+\*    IF idx = (max_integration_cycle - 1)
+\*    THEN
+\*        max_priority(msg_in, idx)
+\*    ELSE
+\*        LET
+\*            curr == max_priority(msg_in, idx)
+\*            rest == max_integration_priority(msg_in, idx + 1)
+\*        IN
+\*            IF curr >= rest THEN curr ELSE rest
+            
+            
+(* @type: (Int, Int) => Int; *)
+BetterPriority(p1, p2) == IF p1 >= p2 THEN p1 ELSE p2   
+
+(* @type: ((Int -> (Int -> TYPE_MESSAGE)), Int) => Int; *)
 max_integration_priority(msg_in, idx) ==
-    IF idx = (max_integration_cycle - 1)
-    THEN
-        max_priority(msg_in, idx)
-    ELSE
+    IF idx = 1 THEN
         LET
-            curr == max_priority(msg_in, idx)
-            rest == max_integration_priority(msg_in, idx + 1)
-        IN
-            IF curr >= rest THEN curr ELSE rest
+            p1 == max_priority(msg_in, 1)
+            p2 == BetterPriority(p1, max_priority(msg_in, 2))
+            p3 == BetterPriority(p2, max_priority(msg_in, 3))
+            p4 == BetterPriority(p3, max_priority(msg_in, 4))
+            p5 == BetterPriority(p4, max_priority(msg_in, 5))
+            p6 == BetterPriority(p5, max_priority(msg_in, 6))
+            p7 == BetterPriority(p6, max_priority(msg_in, 7))
+            p8 == BetterPriority(p7, max_priority(msg_in, 8))
+        IN p8
+    ELSE IF idx = 2 THEN
+        LET
+            p2 == max_priority(msg_in, 2)
+            p3 == BetterPriority(p2, max_priority(msg_in, 3))
+            p4 == BetterPriority(p3, max_priority(msg_in, 4))
+            p5 == BetterPriority(p4, max_priority(msg_in, 5))
+            p6 == BetterPriority(p5, max_priority(msg_in, 6))
+            p7 == BetterPriority(p6, max_priority(msg_in, 7))
+            p8 == BetterPriority(p7, max_priority(msg_in, 8))
+        IN p8
+    ELSE IF idx = 3 THEN
+        LET
+            p3 == max_priority(msg_in, 3)
+            p4 == BetterPriority(p3, max_priority(msg_in, 4))
+            p5 == BetterPriority(p4, max_priority(msg_in, 5))
+            p6 == BetterPriority(p5, max_priority(msg_in, 6))
+            p7 == BetterPriority(p6, max_priority(msg_in, 7))
+            p8 == BetterPriority(p7, max_priority(msg_in, 8))
+        IN p8
+    ELSE IF idx = 4 THEN
+        LET
+            p4 == max_priority(msg_in, 4)
+            p5 == BetterPriority(p4, max_priority(msg_in, 5))
+            p6 == BetterPriority(p5, max_priority(msg_in, 6))
+            p7 == BetterPriority(p6, max_priority(msg_in, 7))
+            p8 == BetterPriority(p7, max_priority(msg_in, 8))
+        IN p8
+    ELSE IF idx = 5 THEN
+        LET
+            p5 == max_priority(msg_in, 5)
+            p6 == BetterPriority(p5, max_priority(msg_in, 6))
+            p7 == BetterPriority(p6, max_priority(msg_in, 7))
+            p8 == BetterPriority(p7, max_priority(msg_in, 8))
+        IN p8
+    ELSE IF idx = 6 THEN
+        LET
+            p6 == max_priority(msg_in, 6)
+            p7 == BetterPriority(p6, max_priority(msg_in, 7))
+            p8 == BetterPriority(p7, max_priority(msg_in, 8))
+        IN p8
+    ELSE IF idx = 7 THEN
+        LET
+            p7 == max_priority(msg_in, 7)
+            p8 == BetterPriority(p7, max_priority(msg_in, 8))
+        IN p8
+    ELSE
+        max_priority(msg_in, 8)         
+            
 
 
 \*===============================================================================
@@ -2147,5 +2280,5 @@ TypeOK ==   /\ max_SM \in 0..6
 
 =============================================================================
 \* Modification History
-\* Last modified Sat Apr 04 23:45:51 MDT 2026 by chase
+\* Last modified Sun Apr 05 01:55:31 MDT 2026 by chase
 \* Created Wed Mar 25 20:53:10 MDT 2026 by chase
