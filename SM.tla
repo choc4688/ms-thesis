@@ -4,37 +4,90 @@ EXTENDS Utility
 
 \* SM Definitions
 
-CONSTANTS start_SM_INTEGRATE, start_SM_UNSYNC, start_SM_FLOOD, start_SM_WAIT_4_CYCLE_START_CS, start_SM_TENTATIVE_SYNC, start_SM_SYNC, start_SM_STABLE 
+CONSTANTS 
+\* @type: Bool;
+start_SM_INTEGRATE, 
+\* @type: Bool;
+start_SM_UNSYNC, 
+\* @type: Bool;
+start_SM_FLOOD, 
+\* @type: Bool;
+start_SM_WAIT_4_CYCLE_START_CS, 
+\* @type: Bool;
+start_SM_TENTATIVE_SYNC, 
+\* @type: Bool;
+start_SM_SYNC, 
+\* @type: Bool;
+start_SM_STABLE 
 
 
 
 \* SM threshold values (High Integrity and 2 Fault Tolerance case)
-CONSTANT sm_integrate_to_sync_threshold
+CONSTANT 
+    \* @type: Int;
+    sm_integrate_to_sync_threshold
 sm_integrate_to_wait_threshold == max_SM
-CONSTANT sm_unsync_to_sync_threshold
+CONSTANT 
+    \* @type: Int;
+    sm_unsync_to_sync_threshold
 sm_unsync_to_tentative_threshold == max_SM
-CONSTANT sm_tentative_to_sync_threshold
-CONSTANT sm_sync_to_unsync_threshold_async
-CONSTANT sm_sync_to_sync_threshold
-CONSTANT sm_stable_to_unsync_threshold_async
-CONSTANT sm_stable_to_sync_threshold 
+CONSTANT 
+    \* @type: Int;
+    sm_tentative_to_sync_threshold
+CONSTANT 
+    \* @type: Int;
+    sm_sync_to_unsync_threshold_async
+CONSTANT
+    \* @type: Int;
+    sm_sync_to_sync_threshold
+CONSTANT 
+    \* @type: Int;
+    sm_stable_to_unsync_threshold_async
+CONSTANT 
+    \* @type: Int;
+    sm_stable_to_sync_threshold 
 
 
 
-CONSTANT num_stable_cycles \* Number of stable integration cycles required for transition to SM_STABLE state
-CONSTANT num_unstable_cycles \* Number of unstable integration cycles required, before transition to SM_UNSYNC or SM_INTEGRATE state
+CONSTANT 
+    \* @type: Int;
+    num_stable_cycles \* Number of stable integration cycles required for transition to SM_STABLE state
+CONSTANT 
+    \* @type: Int;
+    num_unstable_cycles \* Number of unstable integration cycles required, before transition to SM_UNSYNC or SM_INTEGRATE state
 
 
 sm_listen_timeout == 2 * integration_cycle_duration \* Timeout for SM_INTEGRATE state
 sm_restart_timeout == 2 * integration_cycle_duration \* Timeout for SM_UNSYNC and SM_INTEGRATE states
 sm_coldstart_timeout == 4 * integration_cycle_duration \* Timeout for SM_UNSYNC state
 sm_priority_timeout == integration_cycle_duration - 1 \* Timeout for SM priority filter. The -1 ensures that SM priority is updated at completion of one integration cycle.
-CONSTANT sm_cs_offset_timeout \* Timeout for SM_FLOOD state
-CONSTANT sm_ca_offset_timeout \* Timeout for SM_WAIT_4_CYCLE_START_CS state
+CONSTANT 
+    \* @type: Int;
+    sm_cs_offset_timeout \* Timeout for SM_FLOOD state
+CONSTANT 
+    \* @type: Int;
+sm_ca_offset_timeout \* Timeout for SM_WAIT_4_CYCLE_START_CS state
 
 
 
-CONSTANTS SM_POWER_UP, SM_INTEGRATE, SM_UNSYNC, SM_FLOOD, SM_WAIT_4_CYCLE_START_CS, SM_TENTATIVE_SYNC, SM_SYNC, SM_STABLE
+CONSTANTS 
+\* @type: SM_STATE;
+SM_POWER_UP, 
+\* @type: SM_STATE;
+SM_INTEGRATE, 
+\* @type: SM_STATE;
+SM_UNSYNC,
+\* @type: SM_STATE;
+SM_FLOOD, 
+\* @type: SM_STATE;
+SM_WAIT_4_CYCLE_START_CS, 
+\* @type: SM_STATE;
+SM_TENTATIVE_SYNC, 
+\* @type: SM_STATE;
+SM_SYNC, 
+\* @type: SM_STATE;
+SM_STABLE
+
 TYPE_SM_states == {SM_POWER_UP, SM_INTEGRATE, SM_UNSYNC, SM_FLOOD, SM_WAIT_4_CYCLE_START_CS, SM_TENTATIVE_SYNC, SM_SYNC, SM_STABLE}
 
 
@@ -44,11 +97,9 @@ TYPE_SM_states == {SM_POWER_UP, SM_INTEGRATE, SM_UNSYNC, SM_FLOOD, SM_WAIT_4_CYC
 \*----------------------------------------------------------------------------------------------------------------------------------------------
 \* Functions to identify the highest priority integration message that has the largest membership vector, among all incoming messages
  
-max_message[
-    msg_in \in [TYPE_CM_ids -> [TYPE_transparent_messages -> TYPE_message]],
-    idx \in TYPE_integration_cycles,
-    integration_priority \in TYPE_SM_priority
-] ==
+
+\* @type: (Int -> (Int -> TYPE_MESSAGE), Int, Int) => TYPE_MESSAGE;
+max_message(msg_in, idx, integration_priority) ==
     IF msg_in[1][idx].priority = integration_priority /\
         (mem2nat[msg_in[1][idx].membership_new] >= mem2nat[msg_in[2][idx].membership_new] \/
          msg_in[2][idx].priority < integration_priority) /\
@@ -117,32 +168,25 @@ max_message[
 
 
 
-best_integration_message [
-    msg_in \in [TYPE_CM_ids -> [TYPE_transparent_messages -> TYPE_message]],
-    idx \in TYPE_integration_cycles,
-    integration_priority \in TYPE_SM_priority
-] ==
-    IF idx = max_integration_cycle-1 
-    THEN max_message[msg_in, idx, integration_priority]
+RECURSIVE best_integration_message(_, _, _)
+\* @type: ((Int -> (Int -> TYPE_MESSAGE)), Int, Int) => TYPE_MESSAGE; 
+best_integration_message(msg_in, idx, integration_priority) ==
+    IF idx = max_integration_cycle - 1 
+    THEN max_message(msg_in, idx, integration_priority)
     ELSE
-      LET
-        curr == max_message[msg_in, idx, integration_priority]
-        rest == best_integration_message[msg_in, idx+1, integration_priority]
-      IN
-        IF mem2nat[curr.membership_new] > mem2nat[rest.membership_new] THEN curr ELSE rest
-
-
-
+        IF mem2nat[max_message(msg_in, idx, integration_priority).membership_new] >
+           mem2nat[best_integration_message(msg_in, idx + 1, integration_priority).membership_new] 
+        THEN max_message(msg_in, idx, integration_priority)
+        ELSE best_integration_message(msg_in, idx + 1, integration_priority)
 
 
 
 
 \* Function to compute highest priority among all incoming coldstart_ack messages
 \* ****The original is flattened. Can I do some indexing instead to parameterize it?
-max_priority[
-    msg_in \in [TYPE_CM_ids -> [TYPE_transparent_messages -> TYPE_message]],
-    idx \in TYPE_transparent_messages
-] ==
+
+\* @type: ((Int -> (Int -> TYPE_MESSAGE)), Int) => Int; 
+max_priority(msg_in, idx) ==
     IF msg_in[1][idx].priority >= msg_in[2][idx].priority /\
         msg_in[1][idx].priority >= msg_in[3][idx].priority /\
         msg_in[1][idx].priority >= msg_in[4][idx].priority /\
@@ -178,49 +222,80 @@ max_priority[
 
 
 
-\* Function to compute highest priority among all incoming integration messages and over all integration cycles
-max_integration_priority[
-    msg_in \in [TYPE_CM_ids -> [TYPE_transparent_messages -> TYPE_message]], 
-    idx \in TYPE_integration_cycles
-] ==
+\* Function to compute highest priority among all incoming integration messages and over all integration cycles              
+RECURSIVE max_integration_priority(_, _)
+\* @type: ((Int -> (Int -> TYPE_MESSAGE)), Int) => Int;
+max_integration_priority(msg_in, idx) ==
     IF idx = (max_integration_cycle - 1)
     THEN
-        max_priority[msg_in, idx]
+        max_priority(msg_in, idx)
     ELSE
         LET
-            curr == max_priority[msg_in, idx]
-            rest == max_integration_priority[msg_in, idx + 1]
+            curr == max_priority(msg_in, idx)
+            rest == max_integration_priority(msg_in, idx + 1)
         IN
             IF curr >= rest THEN curr ELSE rest
 
 
 \*===============================================================================
-CONSTANT sm_master_id
-CONSTANT SM_default_priority
+CONSTANT 
+    \* @type: Int;
+    sm_master_id
+CONSTANT 
+    \* @type: Int;
+    SM_default_priority
 
 
-VARIABLE sm_message_in \* Incoming messages from CM
-VARIABLE sm_message_out \* Outgoing message to CM
+\* @typeAlias: TYPE_MESSAGE = { priority: Int, msg_type: MSG_TYPE, integration_cycle: Int, membership_new: Int -> Bool };
+
+VARIABLE 
+    \* @type: Int -> (Int -> TYPE_MESSAGE);
+    sm_message_in \* Incoming messages from CM
+VARIABLE 
+    \* @type: Int -> TYPE_MESSAGE;
+    sm_message_out \* Outgoing message to CM
 
 
 \*INPUTS
 \*VARIABLE SM_current_priority \* Current priority value from priority filter
-VARIABLE sm_poweron_timeout \* Input from test_generator module. If true, then SM will poweron
-VARIABLE sm_sleep_timeout \* Input from test_generator module. If true, then SM will go to sleep
+VARIABLE 
+    \* @type: Bool;
+    sm_poweron_timeout \* Input from test_generator module. If true, then SM will poweron
+VARIABLE 
+    \* @type: Bool;
+    sm_sleep_timeout \* Input from test_generator module. If true, then SM will go to sleep
 
 \*OUTPUTS
-VARIABLE SM_state
-VARIABLE SM_local_clock
-VARIABLE SM_local_integration_cycle
-VARIABLE SM_local_async_membership \* SMs not in sync with myself
-VARIABLE SM_local_sync_membership \*SMs in sync with myself
+VARIABLE 
+    \* @type: SM_STATE;
+    SM_state
+VARIABLE 
+    \* @type: Int;
+    SM_local_clock
+VARIABLE 
+    \* @type: Int;
+    SM_local_integration_cycle
+VARIABLE 
+    \* @type: Int -> Bool;
+    SM_local_async_membership \* SMs not in sync with myself
+VARIABLE 
+    \* @type: Int -> Bool;
+    SM_local_sync_membership \*SMs in sync with myself
 
 
 \*LOCAL
-VARIABLE SM_local_timer
-VARIABLE SM_num_stable_cycles \* Number of stable cycles encountered
-VARIABLE SM_num_unstable_cycles \* Number of unstable cycles encountered
-VARIABLE flood_receive 
+VARIABLE 
+    \* @type: Int;
+    SM_local_timer
+VARIABLE 
+    \* @type: Int;
+    SM_num_stable_cycles \* Number of stable cycles encountered
+VARIABLE 
+    \* @type: Int;
+    SM_num_unstable_cycles \* Number of unstable cycles encountered
+VARIABLE 
+    \* @type: Bool;
+    flood_receive 
 \* ^ Actual variables used in state transitions
 
 
@@ -228,9 +303,9 @@ VARIABLE flood_receive
 \* Function has a specified domain like [x \in S] == ...
 
 
-SM_integration_priority == max_integration_priority[sm_message_in, 0] \* Highest priority among all incoming integration messages
-SM_coldstart_priority == max_priority[sm_message_in, coldstart_index] \* Highest priority among all incoming coldstart messages
-SM_coldstart_ack_priority == max_priority[sm_message_in, coldstart_ack_index] \* Highest priority among all incoming coldstart_ack messages
+SM_integration_priority == max_integration_priority(sm_message_in, 0) \* Highest priority among all incoming integration messages
+SM_coldstart_priority == max_priority(sm_message_in, coldstart_index) \* Highest priority among all incoming coldstart messages
+SM_coldstart_ack_priority == max_priority(sm_message_in, coldstart_ack_index) \* Highest priority among all incoming coldstart_ack messages
 
 
 SM_new_priority == \* New priority to which current priority should be updated
@@ -248,8 +323,12 @@ SM_new_priority == \* New priority to which current priority should be updated
 \*===============================================================================
 
 
-VARIABLE SM_current_priority \* Current priority value for the SM
-VARIABLE SM_priority_timer
+VARIABLE 
+    \* @type: Int;
+    SM_current_priority \* Current priority value for the SM
+VARIABLE 
+    \* @type: Int;
+    SM_priority_timer
 
 SM_Priority_Init ==
 \*        /\ sm_master_id = 1
@@ -305,7 +384,7 @@ SM_Priority_Next ==
         
 best_in_message == \* Highest priority integration message with the largest membership vector
             IF SM_integration_priority >= SM_current_priority
-            THEN best_integration_message[sm_message_in, 0, SM_integration_priority] 
+            THEN best_integration_message(sm_message_in, 0, SM_integration_priority)
             ELSE empty_message
                 
 
@@ -390,7 +469,26 @@ all_SM_vars ==
                 sm_master_id              
                 >>    
                 
-VARIABLE all_CM_vars
+VARIABLE 
+\* @type: <<
+\*Int,
+\*Int,
+\*Int -> TYPE_MESSAGE,
+\*Bool,
+\*Int -> (Int -> TYPE_MESSAGE),
+\*Int -> Bool,
+\*Int,
+\*Int,
+\*SM_STATE,
+\*Int,
+\*Int -> Bool
+\*>>;
+all_CM_vars
+
+
+
+
+
 
   
 
@@ -1406,7 +1504,7 @@ SM_Trans_TENTATIVE_SYNC_5 ==
 
             /\ SM_local_clock' = inctime[SM_local_clock]
             /\ SM_local_sync_membership' = IF best_in_message.msg_type = integration 
-                                            THEN max_message[sm_message_in, SM_local_integration_cycle,SM_integration_priority].membership_new 
+                                            THEN max_message(sm_message_in, SM_local_integration_cycle,SM_integration_priority).membership_new 
                                             ELSE empty_membership
             /\ SM_local_timer' = IF mem2nat[SM_local_sync_membership'] >= sm_tentative_to_sync_threshold 
                                      THEN 0 
@@ -1537,12 +1635,12 @@ SM_Trans_SYNC_4 ==
             /\ cs_ignore_states_in = TRUE
             /\ SM_local_clock = sm_receive_int
             /\ best_in_message.msg_type = integration
-            /\ mem2nat[max_message[sm_message_in, SM_local_integration_cycle,SM_integration_priority].membership_new] >= sm_sync_to_sync_threshold 
+            /\ mem2nat[max_message(sm_message_in, SM_local_integration_cycle,SM_integration_priority).membership_new] >= sm_sync_to_sync_threshold 
           
             /\ SM_state' = IF SM_num_stable_cycles >= num_stable_cycles THEN SM_STABLE ELSE SM_SYNC
             /\ SM_local_timer' = 0
             /\ SM_local_clock' = inctime[SM_local_clock]
-            /\ SM_local_sync_membership' = max_message[sm_message_in, SM_local_integration_cycle,SM_integration_priority].membership_new
+            /\ SM_local_sync_membership' = max_message(sm_message_in, SM_local_integration_cycle,SM_integration_priority).membership_new
             /\ SM_local_async_membership'  = [id \in TYPE_SM_ids |-> SM_local_async_membership[id] = TRUE \/ current_async[id] = TRUE]
             /\ sm_message_out' = [ch \in TYPE_CM_ids |-> empty_message] 
             /\ SM_num_stable_cycles' = IF SM_num_stable_cycles=max_integration_cycle THEN 0 ELSE SM_num_stable_cycles+1
@@ -1563,8 +1661,8 @@ SM_Trans_SYNC_5 ==
             /\ cs_ignore_states_in = TRUE
             /\ SM_local_clock = sm_receive_int
             /\ best_in_message.msg_type = integration
-            /\ mem2nat[max_message[sm_message_in, SM_local_integration_cycle,SM_integration_priority].membership_new] < sm_sync_to_sync_threshold
-            /\ mem2nat[max_message[sm_message_in, SM_local_integration_cycle,SM_integration_priority].membership_new] > 0
+            /\ mem2nat[max_message(sm_message_in, SM_local_integration_cycle,SM_integration_priority).membership_new] < sm_sync_to_sync_threshold
+            /\ mem2nat[max_message(sm_message_in, SM_local_integration_cycle,SM_integration_priority).membership_new] > 0
             /\ SM_num_unstable_cycles = num_unstable_cycles
             
             /\ SM_state' = SM_UNSYNC
@@ -1591,7 +1689,7 @@ SM_Trans_SYNC_6 ==
             /\ sm_sleep_timeout = FALSE
             /\ SM_local_clock = sm_receive_int
             /\ (cs_ignore_states_ignore = TRUE \/ (cs_ignore_states_in /\
-                    (mem2nat[max_message[sm_message_in, SM_local_integration_cycle,SM_integration_priority].membership_new] = 0 \/ best_in_message.msg_type /= integration))) 
+                    (mem2nat[max_message(sm_message_in, SM_local_integration_cycle,SM_integration_priority).membership_new] = 0 \/ best_in_message.msg_type /= integration))) 
             /\ SM_num_unstable_cycles = num_unstable_cycles
             
             /\ SM_state' = SM_INTEGRATE
@@ -1619,7 +1717,7 @@ SM_Trans_SYNC_7 ==
             /\ SM_local_clock = sm_receive_int
             /\ (cs_ignore_states_ignore \/ 
                     (cs_ignore_states_in /\
-                        (mem2nat[max_message[sm_message_in, SM_local_integration_cycle,SM_integration_priority].membership_new] < sm_sync_to_sync_threshold \/ best_in_message.msg_type /= integration)))  
+                        (mem2nat[max_message(sm_message_in, SM_local_integration_cycle,SM_integration_priority).membership_new] < sm_sync_to_sync_threshold \/ best_in_message.msg_type /= integration)))  
             /\ SM_num_unstable_cycles < num_unstable_cycles
     
             /\ SM_state' = SM_SYNC
@@ -1841,12 +1939,12 @@ SM_Trans_STABLE_5 ==
             /\ sm_sleep_timeout = FALSE
             /\ SM_local_clock = sm_receive_int
             /\ best_in_message.msg_type = integration
-            /\ mem2nat[max_message[sm_message_in, SM_local_integration_cycle,SM_integration_priority].membership_new] >= sm_stable_to_sync_threshold
+            /\ mem2nat[max_message(sm_message_in, SM_local_integration_cycle,SM_integration_priority).membership_new] >= sm_stable_to_sync_threshold
             
             /\ SM_state' = SM_STABLE
             /\ SM_local_timer' = 0
             /\ SM_local_clock' = inctime[SM_local_clock]
-            /\ SM_local_sync_membership' = max_message[sm_message_in, SM_local_integration_cycle,SM_integration_priority].membership_new
+            /\ SM_local_sync_membership' = max_message(sm_message_in, SM_local_integration_cycle,SM_integration_priority).membership_new
             /\ SM_local_async_membership' = [id \in TYPE_SM_ids |-> SM_local_async_membership[id] = TRUE \/ current_async[id] = TRUE]
             /\ sm_message_out' = [ch \in TYPE_CM_ids |-> empty_message] 
             /\ SM_num_stable_cycles' = 0       
@@ -1867,7 +1965,7 @@ SM_Trans_STABLE_6 ==
             /\ sm_sleep_timeout = FALSE
             /\ SM_local_clock = sm_receive_int
             /\ SM_num_unstable_cycles = num_unstable_cycles
-            /\ (mem2nat[max_message[sm_message_in, SM_local_integration_cycle,SM_integration_priority].membership_new] < sm_stable_to_sync_threshold \/ 
+            /\ (mem2nat[max_message(sm_message_in, SM_local_integration_cycle,SM_integration_priority).membership_new] < sm_stable_to_sync_threshold \/ 
                     best_in_message.msg_type /= integration \/
                     cs_ignore_states_ignore \/
                     (coldstart_ack_pending /\ SM_coldstart_ack_priority>SM_integration_priority))   
@@ -1897,7 +1995,7 @@ SM_Trans_STABLE_7 ==
             /\ sm_sleep_timeout = FALSE
             /\ SM_local_clock = sm_receive_int
             /\ SM_num_unstable_cycles < num_unstable_cycles
-            /\ (mem2nat[max_message[sm_message_in, SM_local_integration_cycle,SM_integration_priority].membership_new] < sm_stable_to_sync_threshold \/ 
+            /\ (mem2nat[max_message(sm_message_in, SM_local_integration_cycle,SM_integration_priority).membership_new] < sm_stable_to_sync_threshold \/ 
                     best_in_message.msg_type /= integration \/
                     cs_ignore_states_ignore \/
                     (coldstart_ack_pending /\ SM_coldstart_ack_priority>SM_integration_priority))
@@ -2049,5 +2147,5 @@ TypeOK ==   /\ max_SM \in 0..6
 
 =============================================================================
 \* Modification History
-\* Last modified Fri Mar 27 02:14:50 MDT 2026 by chase
+\* Last modified Sat Apr 04 23:45:51 MDT 2026 by chase
 \* Created Wed Mar 25 20:53:10 MDT 2026 by chase

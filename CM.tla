@@ -5,24 +5,48 @@
 EXTENDS Integers, Utility
 
 
-CONSTANTS CM_POWER_UP, CM_INTEGRATE, CM_UNSYNC, CM_TENTATIVE_SYNC, CM_SYNC
+CONSTANTS 
+\* @type: CM_STATE;
+CM_POWER_UP, 
+\* @type: CM_STATE;
+CM_INTEGRATE, 
+\* @type: CM_STATE;
+CM_UNSYNC, 
+\* @type: CM_STATE;
+CM_TENTATIVE_SYNC, 
+\* @type: CM_STATE;
+CM_SYNC
+
+
 TYPE_CM_states == {CM_POWER_UP, CM_INTEGRATE, CM_UNSYNC, CM_TENTATIVE_SYNC, CM_SYNC}
 
 
 \* CM threshold values (High Integrity and 2 Fault Tolerance case)
+
+\* @type: Int;
  cm_integrate_to_sync_threshold == 3
+ \* @type: Int;
  cm_integrate_to_wait_threshold == 2
+ \* @type: Int;
  cm_unsync_to_sync_threshold == 3
+ \* @type: Int;
  cm_unsync_to_tentative_threshold == 2
+ \* @type: Int;
  cm_tentative_to_unsync_threshold_async == 2
+ \* @type: Int;
  cm_tentative_to_unsync_threshold_sync == 2
+ \* @type: Int;
  cm_tentative_to_sync_threshold == 3
+ \* @type: Int;
  cm_sync_to_unsync_threshold == 2
+ \* @type: Int;
  cm_sync_to_sync_threshold == 3
 
+\* @type: Int;
 cm_compress_int == 0 \* Time when integration messages will be compressed by CM
 
 \* CM timeouts
+\* @type: Int;
 cm_listen_timeout == integration_cycle_duration \* Timeout for CM_INTEGRATE state
 
 
@@ -32,23 +56,37 @@ cm_listen_timeout == integration_cycle_duration \* Timeout for CM_INTEGRATE stat
 \*===============================================================================
  
 \* Compression Master function cm_best_integration_message
-cm_best_integration_message[
-    next_cm_message_out \in [TYPE_transparent_messages -> TYPE_message],
-    idx \in TYPE_integration_cycles
-] ==
-    
-    
-    IF idx = max_integration_cycle-1
-    THEN next_cm_message_out[idx]
-    ELSE
-      LET 
-            curr == next_cm_message_out[idx]
-            rest == cm_best_integration_message[next_cm_message_out, idx+1]
-          IN
-            IF mem2nat[curr.membership_new] > mem2nat[rest.membership_new]
-            THEN curr
-            ELSE rest
 
+
+\* @typeAlias: TYPE_MESSAGE = { priority: Int, msg_type: MSG_TYPE, integration_cycle: Int, membership_new: Int -> Bool };
+
+
+\*cm_best_integration_message[
+\*args \in [TYPE_transparent_messages -> TYPE_message] \X TYPE_integration_cycles
+\*] ==
+\*    LET
+\*        local_next_cm_message_out == args[1] 
+\*        idx == args[2]
+\*        IN
+\*            IF idx = max_integration_cycle-1
+\*            THEN local_next_cm_message_out[idx]
+\*            ELSE 
+\*                IF mem2nat[local_next_cm_message_out[idx].membership_new] > mem2nat[cm_best_integration_message[<<local_next_cm_message_out, idx+1>>].membership_new]
+\*                THEN local_next_cm_message_out[idx]
+\*                ELSE cm_best_integration_message[<<local_next_cm_message_out, idx+1>>]
+
+
+
+RECURSIVE cm_best_integration_message(_, _)
+\*@type: (Int -> TYPE_MESSAGE, Int) => TYPE_MESSAGE;
+cm_best_integration_message(local_next_cm_message_out, idx) ==
+    IF idx = max_integration_cycle - 1
+    THEN local_next_cm_message_out[idx]
+    ELSE 
+        IF mem2nat[local_next_cm_message_out[idx].membership_new] >
+           mem2nat[cm_best_integration_message(local_next_cm_message_out, idx + 1).membership_new]
+        THEN local_next_cm_message_out[idx]
+        ELSE cm_best_integration_message(local_next_cm_message_out, idx + 1)
 
 
 \*===============================================================================
@@ -56,24 +94,49 @@ cm_best_integration_message[
 \*===============================================================================
 
 
-CONSTANT cm_master_id
-CONSTANT cm_my_priority
+CONSTANT 
+    \* @type: Int;
+    cm_master_id
+CONSTANT 
+    \* @type: Int;
+    cm_my_priority
+
 
 \* INPUT
-VARIABLE cm_message_in \* Incoming messages from SMs
-VARIABLE cm_poweron_timeout \* Input from test_generator module. If true, then CM will poweron
+VARIABLE 
+    \* @type: Int -> TYPE_MESSAGE;
+    cm_message_in \* Incoming messages from SMs
+VARIABLE 
+    \* @type: Bool;
+    cm_poweron_timeout \* Input from test_generator module. If true, then CM will poweron
+
 
 \* OUTPUT
-VARIABLE cm_message_out \* Outgoing messages to SMs
-VARIABLE CM_local_sync_membership \* SMs in sync with myself
+VARIABLE 
+    \* @type: Int -> (Int -> TYPE_MESSAGE);
+    cm_message_out \* Outgoing messages to SMs
+    
+VARIABLE 
+    \* @type: Int -> Bool;
+    CM_local_sync_membership \* SMs in sync with myself
 
 
 \* LOCAL
-VARIABLE CM_local_timer
-VARIABLE CM_local_clock
-VARIABLE CM_state
-VARIABLE CM_local_integration_cycle
-VARIABLE CM_local_async_membership \* SMs not in sync. with myself
+VARIABLE 
+    \* @type: Int;
+    CM_local_timer
+VARIABLE 
+    \* @type: Int;
+    CM_local_clock
+VARIABLE 
+    \* @type: CM_STATE;
+    CM_state
+VARIABLE 
+    \* @type: Int;
+    CM_local_integration_cycle
+VARIABLE 
+    \* @type: Int -> Bool;
+    CM_local_async_membership \* SMs not in sync. with myself
 
 
 all_cm_vars == <<
@@ -90,8 +153,27 @@ CM_local_integration_cycle,
 CM_local_async_membership
 >>
 
+VARIABLE 
+\* @type: <<
+\*    Int -> (Int -> TYPE_MESSAGE),
+\*    Int -> TYPE_MESSAGE,
+\*    Int,
+\*    Int,
+\*    Int,
+\*    SM_STATE,
+\*    Int,
+\*    Int,
+\*    Int -> Bool,
+\*    Int -> Bool,
+\*    Int,
+\*    Int,
+\*    Int,
+\*    Bool,
+\*    Int,
+\*    Int
+\*    >>;
+all_SM_vars
 
-VARIABLE all_SM_vars
 
 
 
@@ -174,7 +256,7 @@ next_cm_message_out_block_cs == \* Outgoing message from CM, excluding coldstart
 
     ]]
 
-cm_best_in_message == cm_best_integration_message[next_cm_message_out[1], 0] \* Maximum membership integration message from among all outgoing integration messages
+cm_best_in_message == cm_best_integration_message(next_cm_message_out[1], 0) \* Maximum membership integration message from among all outgoing integration messages
 
 
 cm_current_async == \* SMs not in sync with myself
@@ -500,5 +582,5 @@ CM_Next_State ==
 
 =============================================================================
 \* Modification History
-\* Last modified Fri Mar 27 01:08:02 MDT 2026 by chase
+\* Last modified Sun Apr 05 00:03:27 MDT 2026 by chase
 \* Created Wed Mar 25 20:50:50 MDT 2026 by chase
