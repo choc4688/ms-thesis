@@ -3,7 +3,8 @@
 EXTENDS Integers, Utility
 
 
-
+\* @typeAlias: TYPE_MESSAGE = { priority: Int, msg_type: MSG_TYPE, integration_cycle: Int, membership_new: Int -> Bool };
+\* @typeAlias: TYPE_CONNECTION = <<TYPE_MESSAGE, TYPE_MESSAGE, TYPE_MESSAGE, TYPE_MESSAGE, TYPE_MESSAGE, TYPE_MESSAGE>>
 
 
 TYPE_SM_messages_out == [TYPE_SM_ids -> [TYPE_CM_ids -> TYPE_message]]
@@ -12,41 +13,154 @@ TYPE_CM_messages_out == [TYPE_CM_ids -> [TYPE_SM_ids -> [TYPE_transparent_messag
        
         
         
-CONSTANT cm_poweron_timeout   
+CONSTANT 
+\* @type: Bool;
+cm_poweron_timeout   
     
      
        
     
     
-VARIABLES SM_1_messages_out, CM_2_messages_out, SM_1_messages_in, CM_2_messages_in  
-VARIABLES SM_1_current_priority, SM_1_priority_timer, SM_1_state, SM_1_local_clock, SM_1_local_integration_cycle, SM_1_local_async_membership, SM_1_local_sync_membership, SM_1_local_timer, SM_1_num_stable_cycles, SM_1_num_unstable_cycles, flood_receive_1 
+VARIABLES 
+\* @type: Int -> TYPE_MESSAGE;
+SM_1_messages_out, 
+\* @type: Int -> (Int -> TYPE_MESSAGE);
+CM_2_messages_out, 
+\* @type: Int -> (Int -> TYPE_MESSAGE);
+SM_1_messages_in, 
+\* @type: Int -> TYPE_MESSAGE;
+CM_2_messages_in 
+ 
+VARIABLES 
+\* @type: Int;
+SM_1_current_priority, 
+\* @type: Int;
+SM_1_priority_timer, 
+\* @type: SM_STATE;
+SM_1_state, 
+\* @type: Int;
+SM_1_local_clock, 
+\* @type: Int;
+SM_1_local_integration_cycle, 
+\* @type: Int -> Bool;
+SM_1_local_async_membership, 
+\* @type: Int -> Bool;
+SM_1_local_sync_membership, 
+\* @type: Int;
+SM_1_local_timer, 
+\* @type: Int;
+SM_1_num_stable_cycles, 
+\* @type: Int;
+SM_1_num_unstable_cycles, 
+\* @type: Bool;
+flood_receive_1 
 
 
 
 
 
 \* SM Constants
-CONSTANTS start_SM_INTEGRATE, start_SM_UNSYNC, start_SM_FLOOD, start_SM_WAIT_4_CYCLE_START_CS, start_SM_TENTATIVE_SYNC, start_SM_SYNC, start_SM_STABLE 
-CONSTANTS SM_POWER_UP, SM_INTEGRATE, SM_UNSYNC, SM_FLOOD, SM_WAIT_4_CYCLE_START_CS, SM_TENTATIVE_SYNC, SM_SYNC, SM_STABLE
-CONSTANT sm_integrate_to_sync_threshold
-CONSTANT sm_unsync_to_sync_threshold
-CONSTANT sm_tentative_to_sync_threshold
-CONSTANT sm_sync_to_unsync_threshold_async
-CONSTANT sm_sync_to_sync_threshold
-CONSTANT sm_stable_to_unsync_threshold_async
-CONSTANT sm_stable_to_sync_threshold 
-CONSTANT sm_cs_offset_timeout 
-CONSTANT sm_ca_offset_timeout 
-CONSTANT num_stable_cycles
-CONSTANT num_unstable_cycles 
-CONSTANT sm_poweron_timeout
-CONSTANT sm_sleep_timeout
+CONSTANTS 
+\* @type: Bool;
+start_SM_INTEGRATE, 
+\* @type: Bool;
+start_SM_UNSYNC, 
+\* @type: Bool;
+start_SM_FLOOD, 
+\* @type: Bool;
+start_SM_WAIT_4_CYCLE_START_CS, 
+\* @type: Bool;
+start_SM_TENTATIVE_SYNC, 
+\* @type: Bool;
+start_SM_SYNC, 
+\* @type: Bool;
+start_SM_STABLE 
+
+CONSTANTS 
+\* @type: SM_STATE;
+SM_POWER_UP, 
+\* @type: SM_STATE;
+SM_INTEGRATE, 
+\* @type: SM_STATE;
+SM_UNSYNC, 
+\* @type: SM_STATE;
+SM_FLOOD, 
+\* @type: SM_STATE;
+SM_WAIT_4_CYCLE_START_CS, 
+\* @type: SM_STATE;
+SM_TENTATIVE_SYNC, 
+\* @type: SM_STATE;
+SM_SYNC, 
+\* @type: SM_STATE;
+SM_STABLE
+
+CONSTANT 
+\* @type: Int;
+sm_integrate_to_sync_threshold
+CONSTANT 
+\* @type: Int;
+sm_unsync_to_sync_threshold
+CONSTANT 
+\* @type: Int;
+sm_tentative_to_sync_threshold
+CONSTANT 
+\* @type: Int;
+sm_sync_to_unsync_threshold_async
+CONSTANT 
+\* @type: Int;
+sm_sync_to_sync_threshold
+CONSTANT 
+\* @type: Int;
+sm_stable_to_unsync_threshold_async
+CONSTANT 
+\* @type: Int;
+sm_stable_to_sync_threshold 
+CONSTANT 
+\* @type: Int;
+sm_cs_offset_timeout 
+CONSTANT 
+\* @type: Int;
+sm_ca_offset_timeout 
+CONSTANT 
+\* @type: Int;
+num_stable_cycles
+CONSTANT 
+\* @type: Int;
+num_unstable_cycles 
+CONSTANT 
+\* @type: Bool;
+sm_poweron_timeout
+CONSTANT 
+\* @type: Bool;
+sm_sleep_timeout
 
 \* CM Constants
-CONSTANTS CM_POWER_UP, CM_INTEGRATE, CM_UNSYNC, CM_TENTATIVE_SYNC, CM_SYNC
+CONSTANTS 
+\* @type: CM_STATE;
+CM_POWER_UP,
+\* @type: CM_STATE;
+CM_INTEGRATE, 
+\* @type: CM_STATE;
+CM_UNSYNC, 
+\* @type: CM_STATE;
+CM_TENTATIVE_SYNC, 
+\* @type: CM_STATE;
+CM_SYNC
 
 
-VARIABLES CM_2_local_sync_membership, CM_2_local_async_membership, CM_2_local_timer, CM_2_local_clock, CM_2_state, CM_2_local_integration_cycle
+VARIABLES 
+\* @type: Int -> Bool;
+CM_2_local_sync_membership, 
+\* @type: Int -> Bool;
+CM_2_local_async_membership, 
+\* @type: Int;
+CM_2_local_timer, 
+\* @type: Int;
+CM_2_local_clock, 
+\* @type: CM_STATE;
+CM_2_state, 
+\* @type: Int;
+CM_2_local_integration_cycle
 
 
 
@@ -92,6 +206,7 @@ CM_2 == INSTANCE CM WITH
 
 
 
+
 \* --------------------------------------------------------------------------
 
         
@@ -108,10 +223,15 @@ Top_Init ==
           
    
            
-\* ACTUAL CONNECTIONS ARE SPECIFIED HERE*******************************     
+\* ACTUAL CONNECTIONS ARE SPECIFIED HERE*******************************  
+
+
+
+\* @type: Bool;
 Top_Next == 
         \* SM1 CONNECTIONS
-        /\ CM_2_messages_in' = <<SM_1_messages_out[2], empty_message, empty_message, empty_message, empty_message, empty_message>>
+        
+        /\ CM_2_messages_in' = [i \in 1..6 |-> IF i = 1 THEN SM_1_messages_out[2] ELSE empty_message]
         /\ SM_1_messages_in' = 
                 [j \in TYPE_CM_ids |-> [z \in TYPE_transparent_messages |->
                         CM_2_messages_out[1][z]
@@ -165,7 +285,7 @@ Top_Next ==
 
 =============================================================================
 \* Modification History
-\* Last modified Fri Mar 27 02:59:23 MDT 2026 by chase
+\* Last modified Sun Apr 05 00:27:40 MDT 2026 by chase
 \* Created Mon Mar 02 19:42:40 MST 2026 by chase
 
 
