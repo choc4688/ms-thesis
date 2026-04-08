@@ -1,12 +1,8 @@
 ------------------------------ MODULE Utility ------------------------------
 
-EXTENDS Integers, Apalache
+EXTENDS Integers
 
-CONSTANTS 
-    \* @type: Int;
-    max_SM, 
-    \* @type: Int;
-    max_channels
+CONSTANTS max_SM, max_channels
 TYPE_CM_ids == 1..max_channels
 TYPE_CM_priority == 1..2
 
@@ -17,13 +13,9 @@ TYPE_SM_priority == 0..2 \* 0 is a special priority, used to denote absence of a
 
 
 
-CONSTANT 
-    \* @type: Int;
-    integration_cycle_duration
+CONSTANT integration_cycle_duration
 max_timer == 25 * integration_cycle_duration
-CONSTANT 
-    \* @type: Int;
-    max_integration_cycle
+CONSTANT max_integration_cycle
 
 
 TYPE_time == 0..(integration_cycle_duration-1)
@@ -61,16 +53,7 @@ empty_membership == [member_id \in TYPE_SM_ids |-> FALSE]
 full_membership == [member_id \in TYPE_SM_ids |-> TRUE]
 
 
-CONSTANTS 
-\* @type: MSG_TYPE;
-quiet, 
-\* @type: MSG_TYPE;
-coldstart, 
-\* @type: MSG_TYPE;
-coldstart_ack, 
-\* @type: MSG_TYPE;
-integration
-
+CONSTANTS quiet, coldstart, coldstart_ack, integration
 TYPE_message_type == {quiet, coldstart, coldstart_ack, integration}
 
 \* [h1: S1, ..., hn: Sn]: Set of all records with hi fields in Si
@@ -110,15 +93,10 @@ coldstart_ack_message[
     membership_new |-> empty_membership
 ]
 
-\* @typeAlias: TYPE_MESSAGE = { priority: Int, msg_type: MSG_TYPE, integration_cycle: Int, membership_new: Int -> Bool };
 
-\* @type: Int;
 max_transparent_messages == max_integration_cycle + 2
-
 TYPE_transparent_messages == 0..max_transparent_messages - 1
-\* @type: Int;
 coldstart_index == max_transparent_messages - 2
-\* @type: Int;
 coldstart_ack_index == max_transparent_messages - 1
 
 
@@ -126,12 +104,8 @@ coldstart_ack_index == max_transparent_messages - 1
 
 \* SM Module-------------------------------------------------
 
-CONSTANT 
-\* @type: Int;
-sm_dispatch_int \* Time when integration message will be dispatched by SM
-CONSTANT 
-    \* @type: Int;
-    sm_receive_int \* Time when integration message will be received by SM
+CONSTANT sm_dispatch_int \* Time when integration message will be dispatched by SM
+CONSTANT sm_receive_int \* Time when integration message will be received by SM
 
         
 
@@ -140,38 +114,24 @@ CONSTANT
 \*----------------------------------------------------------------------------------------------------------------------------------------------
 \* Functions to compute the number of SMs in agreement in a membership vector
 
-
-
-RECURSIVE mem2natWithIndex(_, _)
-\* @type: (Int -> Bool, Int) => Int;
-mem2natWithIndex(a_membership, idx) ==
+mem2natWithIndex [
+    a_membership \in TYPE_membership,
+    idx \in TYPE_SM_ids
+] ==
     IF idx = max_SM THEN  
-        IF a_membership[idx] THEN 1 ELSE 0
+      IF a_membership[idx] THEN 1 ELSE 0
     ELSE
       LET
-        count == mem2natWithIndex(a_membership, idx+1)
+        count == mem2natWithIndex[a_membership, idx+1]
       IN
         IF a_membership[idx] THEN 1+count ELSE count
 
-\*mem2natWithIndex [
-\*    a_membership \in TYPE_membership,
-\*    idx \in TYPE_SM_ids
-\*] ==
-\*    IF idx = max_SM THEN  
-\*      IF a_membership[idx] THEN 1 ELSE 0
-\*    ELSE
-\*      LET
-\*        count == mem2natWithIndex[a_membership, idx+1]
-\*      IN
-\*        IF a_membership[idx] THEN 1+count ELSE count
 
-        
-        
 mem2nat[
     a_membership \in TYPE_membership
 ] ==
     LET
-        count == mem2natWithIndex(a_membership, 2)
+        count == mem2natWithIndex[a_membership, 2]
     IN
         IF a_membership[1] 
         THEN 1+count 
@@ -182,5 +142,5 @@ mem2nat[
 
 =============================================================================
 \* Modification History
-\* Last modified Sun Apr 05 00:20:02 MDT 2026 by chase
+\* Last modified Tue Apr 07 22:01:44 MDT 2026 by chase
 \* Created Wed Mar 25 21:05:02 MDT 2026 by chase
