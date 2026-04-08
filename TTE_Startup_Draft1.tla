@@ -3,7 +3,7 @@
 EXTENDS Integers, Utility
 
 
-\* @typeAlias: TYPE_MESSAGE = { priority: Int, msg_type: MSG_TYPE, integration_cycle: Int, membership_new: Int -> Bool };
+\* @typeAlias: TYPE_MESSAGE = { priority: Int, msg_type: Str, integration_cycle: Int, membership_new: Int -> Bool };
 \* @typeAlias: TYPE_CONNECTION = <<TYPE_MESSAGE, TYPE_MESSAGE, TYPE_MESSAGE, TYPE_MESSAGE, TYPE_MESSAGE, TYPE_MESSAGE>>;
 
 
@@ -36,7 +36,7 @@ VARIABLES
 SM_1_current_priority, 
 \* @type: Int;
 SM_1_priority_timer, 
-\* @type: SM_STATE;
+\* @type: Str;
 SM_1_state, 
 \* @type: Int;
 SM_1_local_clock, 
@@ -77,21 +77,21 @@ start_SM_SYNC,
 start_SM_STABLE 
 
 CONSTANTS 
-\* @type: SM_STATE;
+\* @type: Str;
 SM_POWER_UP, 
-\* @type: SM_STATE;
+\* @type: Str;
 SM_INTEGRATE, 
-\* @type: SM_STATE;
+\* @type: Str;
 SM_UNSYNC, 
-\* @type: SM_STATE;
+\* @type: Str;
 SM_FLOOD, 
-\* @type: SM_STATE;
+\* @type: Str;
 SM_WAIT_4_CYCLE_START_CS, 
-\* @type: SM_STATE;
+\* @type: Str;
 SM_TENTATIVE_SYNC, 
-\* @type: SM_STATE;
+\* @type: Str;
 SM_SYNC, 
-\* @type: SM_STATE;
+\* @type: Str;
 SM_STABLE
 
 CONSTANT 
@@ -136,15 +136,15 @@ sm_sleep_timeout
 
 \* CM Constants
 CONSTANTS 
-\* @type: CM_STATE;
+\* @type: Str;
 CM_POWER_UP,
-\* @type: CM_STATE;
+\* @type: Str;
 CM_INTEGRATE, 
-\* @type: CM_STATE;
+\* @type: Str;
 CM_UNSYNC, 
-\* @type: CM_STATE;
+\* @type: Str;
 CM_TENTATIVE_SYNC, 
-\* @type: CM_STATE;
+\* @type: Str;
 CM_SYNC
 
 
@@ -157,7 +157,7 @@ CM_2_local_async_membership,
 CM_2_local_timer, 
 \* @type: Int;
 CM_2_local_clock, 
-\* @type: CM_STATE;
+\* @type: Str;
 CM_2_state, 
 \* @type: Int;
 CM_2_local_integration_cycle
@@ -208,6 +208,11 @@ CM_2 == INSTANCE CM WITH
 
 
 \* --------------------------------------------------------------------------
+
+
+
+
+
 
         
 Top_Init ==
@@ -285,7 +290,7 @@ Top_Next ==
 
 =============================================================================
 \* Modification History
-\* Last modified Sun Apr 05 00:50:08 MDT 2026 by chase
+\* Last modified Tue Apr 07 21:53:59 MDT 2026 by chase
 \* Created Mon Mar 02 19:42:40 MST 2026 by chase
 
 

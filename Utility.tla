@@ -1,6 +1,6 @@
 ------------------------------ MODULE Utility ------------------------------
 
-EXTENDS Integers\*, Apalache
+EXTENDS Integers, FiniteSets, Apalache
 
 CONSTANTS 
     \* @type: Int;
@@ -62,13 +62,13 @@ full_membership == [member_id \in TYPE_SM_ids |-> TRUE]
 
 
 CONSTANTS 
-\* @type: MSG_TYPE;
+\* @type: Str;
 quiet, 
-\* @type: MSG_TYPE;
+\* @type: Str;
 coldstart, 
-\* @type: MSG_TYPE;
+\* @type: Str;
 coldstart_ack, 
-\* @type: MSG_TYPE;
+\* @type: Str;
 integration
 
 TYPE_message_type == {quiet, coldstart, coldstart_ack, integration}
@@ -110,7 +110,7 @@ coldstart_ack_message[
     membership_new |-> empty_membership
 ]
 
-\* @typeAlias: TYPE_MESSAGE = { priority: Int, msg_type: MSG_TYPE, integration_cycle: Int, membership_new: Int -> Bool };
+\* @typeAlias: TYPE_MESSAGE = { priority: Int, msg_type: Str, integration_cycle: Int, membership_new: Int -> Bool };
 
 \* @type: Int;
 max_transparent_messages == max_integration_cycle + 2
@@ -141,30 +141,29 @@ CONSTANT
 \* Functions to compute the number of SMs in agreement in a membership vector
 
 
-(* @type: (Int -> Bool, Int) => Int; *)
-mem2natWithIndex(a_membership, idx) ==
-    LET
-        b1 == IF idx <= 1 /\ a_membership[1] THEN 1 ELSE 0
-        b2 == IF idx <= 2 /\ a_membership[2] THEN 1 ELSE 0
-        b3 == IF idx <= 3 /\ a_membership[3] THEN 1 ELSE 0
-        b4 == IF idx <= 4 /\ a_membership[4] THEN 1 ELSE 0
-        b5 == IF idx <= 5 /\ a_membership[5] THEN 1 ELSE 0
-        b6 == IF idx <= 6 /\ a_membership[6] THEN 1 ELSE 0
-    IN
-        b1 + b2 + b3 + b4 + b5 + b6
+\*(* ------: (Int -> Bool, Int) => Int; *)
+\*mem2natWithIndex [
+\*    a_membership \in TYPE_membership,
+\*    idx \in TYPE_SM_ids
+\*] ==
+\*    LET
+\*        b1 == IF idx <= 1 /\ a_membership[1] THEN 1 ELSE 0
+\*        b2 == IF idx <= 2 /\ a_membership[2] THEN 1 ELSE 0
+\*        b3 == IF idx <= 3 /\ a_membership[3] THEN 1 ELSE 0
+\*        b4 == IF idx <= 4 /\ a_membership[4] THEN 1 ELSE 0
+\*        b5 == IF idx <= 5 /\ a_membership[5] THEN 1 ELSE 0
+\*        b6 == IF idx <= 6 /\ a_membership[6] THEN 1 ELSE 0
+\*    IN
+\*        b1 + b2 + b3 + b4 + b5 + b6
 
 
+mem2natWithIndex [
+    a_membership \in TYPE_membership,
+    idx \in TYPE_SM_ids
+] ==
+  Cardinality({ i \in idx..max_SM : a_membership[i] })
 
-\*RECURSIVE mem2natWithIndex(_, _)
-\* -----: (Int -> Bool, Int) => Int;
-\*mem2natWithIndex(a_membership, idx) ==
-\*    IF idx = max_SM THEN  
-\*        IF a_membership[idx] THEN 1 ELSE 0
-\*    ELSE
-\*      LET
-\*        count == mem2natWithIndex(a_membership, idx+1)
-\*      IN
-\*        IF a_membership[idx] THEN 1+count ELSE count
+
 
 \*mem2natWithIndex [
 \*    a_membership \in TYPE_membership,
@@ -184,7 +183,7 @@ mem2nat[
     a_membership \in TYPE_membership
 ] ==
     LET
-        count == mem2natWithIndex(a_membership, 2)
+        count == mem2natWithIndex[a_membership, 2]
     IN
         IF a_membership[1] 
         THEN 1+count 
@@ -195,5 +194,5 @@ mem2nat[
 
 =============================================================================
 \* Modification History
-\* Last modified Sun Apr 05 02:54:06 MDT 2026 by chase
+\* Last modified Tue Apr 07 01:38:05 MDT 2026 by chase
 \* Created Wed Mar 25 21:05:02 MDT 2026 by chase

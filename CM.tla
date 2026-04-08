@@ -6,16 +6,17 @@ EXTENDS Integers, Utility
 
 
 CONSTANTS 
-\* @type: CM_STATE;
-CM_POWER_UP, 
-\* @type: CM_STATE;
-CM_INTEGRATE, 
-\* @type: CM_STATE;
+\* @type: Str;
+CM_POWER_UP,  
+\* @type: Str;
+CM_INTEGRATE,
+\* @type: Str; 
 CM_UNSYNC, 
-\* @type: CM_STATE;
+\* @type: Str;
 CM_TENTATIVE_SYNC, 
-\* @type: CM_STATE;
+\* @type: Str;
 CM_SYNC
+
 
 
 TYPE_CM_states == {CM_POWER_UP, CM_INTEGRATE, CM_UNSYNC, CM_TENTATIVE_SYNC, CM_SYNC}
@@ -58,105 +59,120 @@ cm_listen_timeout == integration_cycle_duration \* Timeout for CM_INTEGRATE stat
 \* Compression Master function cm_best_integration_message
 
 
-\* @typeAlias: TYPE_MESSAGE = { priority: Int, msg_type: MSG_TYPE, integration_cycle: Int, membership_new: Int -> Bool };
+\* @typeAlias: TYPE_MESSAGE = { priority: Int, msg_type: Str, integration_cycle: Int, membership_new: Int -> Bool };
+
+
 
 
 \*cm_best_integration_message[
-\*args \in [TYPE_transparent_messages -> TYPE_message] \X TYPE_integration_cycles
+\*    next_cm_message_out \in [TYPE_transparent_messages -> TYPE_message],
+\*    idx \in TYPE_integration_cycles
 \*] ==
-\*    LET
-\*        local_next_cm_message_out == args[1] 
-\*        idx == args[2]
-\*        IN
-\*            IF idx = max_integration_cycle-1
-\*            THEN local_next_cm_message_out[idx]
-\*            ELSE 
-\*                IF mem2nat[local_next_cm_message_out[idx].membership_new] > mem2nat[cm_best_integration_message[<<local_next_cm_message_out, idx+1>>].membership_new]
-\*                THEN local_next_cm_message_out[idx]
-\*                ELSE cm_best_integration_message[<<local_next_cm_message_out, idx+1>>]
+\*    IF idx = max_integration_cycle-1
+\*    THEN next_cm_message_out[idx]
+\*    ELSE
+\*      LET 
+\*            curr == next_cm_message_out[idx]
+\*            rest == cm_best_integration_message[next_cm_message_out, idx+1]
+\*          IN
+\*            IF mem2nat[curr.membership_new] > mem2nat[rest.membership_new]
+\*            THEN curr
+\*            ELSE rest
+
+
+cm_best_integration_message[
+    local_next_cm_message_out \in [TYPE_transparent_messages -> TYPE_message],
+    idx \in TYPE_integration_cycles
+] ==
+  LET
+    candidates ==
+      { local_next_cm_message_out[i] :
+            i \in idx..max_integration_cycle-1 }
+  IN
+    CHOOSE m \in candidates :
+      \A m2 \in candidates :
+        mem2nat[m.membership_new] >= mem2nat[m2.membership_new]
 
 
 
-(* Helper operator: pick the message with bigger membership *)
-(* @type: (TYPE_MESSAGE, TYPE_MESSAGE) => TYPE_MESSAGE; *)
-BetterMsg(msg1, msg2) ==
-    IF mem2nat[msg1.membership_new] >= mem2nat[msg2.membership_new] THEN msg1 ELSE msg2
-    
-(* Non-recursive version starting at idx *)
-(* @type: (Int -> TYPE_MESSAGE, Int) => TYPE_MESSAGE; *)
-cm_best_integration_message(local_next_cm_message_out, idx) ==
-    IF idx = 1 THEN
-        LET
-            m1 == local_next_cm_message_out[1]
-            m2 == BetterMsg(m1, local_next_cm_message_out[2])
-            m3 == BetterMsg(m2, local_next_cm_message_out[3])
-            m4 == BetterMsg(m3, local_next_cm_message_out[4])
-            m5 == BetterMsg(m4, local_next_cm_message_out[5])
-            m6 == BetterMsg(m5, local_next_cm_message_out[6])
-            m7 == BetterMsg(m6, local_next_cm_message_out[7])
-            m8 == BetterMsg(m7, local_next_cm_message_out[8])
-        IN m8
-    ELSE IF idx = 2 THEN
-        LET
-            m2 == local_next_cm_message_out[2]
-            m3 == BetterMsg(m2, local_next_cm_message_out[3])
-            m4 == BetterMsg(m3, local_next_cm_message_out[4])
-            m5 == BetterMsg(m4, local_next_cm_message_out[5])
-            m6 == BetterMsg(m5, local_next_cm_message_out[6])
-            m7 == BetterMsg(m6, local_next_cm_message_out[7])
-            m8 == BetterMsg(m7, local_next_cm_message_out[8])
-        IN m8
-    ELSE IF idx = 3 THEN
-        LET
-            m3 == local_next_cm_message_out[3]
-            m4 == BetterMsg(m3, local_next_cm_message_out[4])
-            m5 == BetterMsg(m4, local_next_cm_message_out[5])
-            m6 == BetterMsg(m5, local_next_cm_message_out[6])
-            m7 == BetterMsg(m6, local_next_cm_message_out[7])
-            m8 == BetterMsg(m7, local_next_cm_message_out[8])
-        IN m8
-    ELSE IF idx = 4 THEN
-        LET
-            m4 == local_next_cm_message_out[4]
-            m5 == BetterMsg(m4, local_next_cm_message_out[5])
-            m6 == BetterMsg(m5, local_next_cm_message_out[6])
-            m7 == BetterMsg(m6, local_next_cm_message_out[7])
-            m8 == BetterMsg(m7, local_next_cm_message_out[8])
-        IN m8
-    ELSE IF idx = 5 THEN
-        LET
-            m5 == local_next_cm_message_out[5]
-            m6 == BetterMsg(m5, local_next_cm_message_out[6])
-            m7 == BetterMsg(m6, local_next_cm_message_out[7])
-            m8 == BetterMsg(m7, local_next_cm_message_out[8])
-        IN m8
-    ELSE IF idx = 6 THEN
-        LET
-            m6 == local_next_cm_message_out[6]
-            m7 == BetterMsg(m6, local_next_cm_message_out[7])
-            m8 == BetterMsg(m7, local_next_cm_message_out[8])
-        IN m8
-    ELSE IF idx = 7 THEN
-        LET
-            m7 == local_next_cm_message_out[7]
-            m8 == BetterMsg(m7, local_next_cm_message_out[8])
-        IN m8
-    ELSE
-        local_next_cm_message_out[8]
+\*(* Helper operator: pick the message with bigger membership *)
+\*(* -------: (TYPE_MESSAGE, TYPE_MESSAGE) => TYPE_MESSAGE; *)
+\*BetterMsg [
+\*    msg1 \in TYPE_message,
+\*    msg2 \in TYPE_message
+\*] ==
+\*\*BetterMsg[msg1, msg2) ==
+\*    IF mem2nat[msg1.membership_new] >= mem2nat[msg2.membership_new] THEN msg1 ELSE msg2
+\*    
+\*(* Non-recursive version starting at idx *)
+\*(* ------: (Int -> TYPE_MESSAGE, Int) => TYPE_MESSAGE; *)
+\*\*cm_best_integration_message(local_next_cm_message_out, idx) 
+\*
+\*cm_best_integration_message[
+\*    local_next_cm_message_out \in [TYPE_transparent_messages -> TYPE_message],
+\*    idx \in TYPE_integration_cycles
+\*] ==
+\*    IF idx = 1 THEN
+\*        LET
+\*            m1 == local_next_cm_message_out[1]
+\*            m2 == BetterMsg[m1, local_next_cm_message_out[2]]
+\*            m3 == BetterMsg[m2, local_next_cm_message_out[3]]
+\*            m4 == BetterMsg[m3, local_next_cm_message_out[4]]
+\*            m5 == BetterMsg[m4, local_next_cm_message_out[5]]
+\*            m6 == BetterMsg[m5, local_next_cm_message_out[6]]
+\*            m7 == BetterMsg[m6, local_next_cm_message_out[7]]
+\*            m8 == BetterMsg[m7, local_next_cm_message_out[8]]
+\*        IN m8
+\*    ELSE IF idx = 2 THEN
+\*        LET
+\*            m2 == local_next_cm_message_out[2]
+\*            m3 == BetterMsg[m2, local_next_cm_message_out[3]]
+\*            m4 == BetterMsg[m3, local_next_cm_message_out[4]]
+\*            m5 == BetterMsg[m4, local_next_cm_message_out[5]]
+\*            m6 == BetterMsg[m5, local_next_cm_message_out[6]]
+\*            m7 == BetterMsg[m6, local_next_cm_message_out[7]]
+\*            m8 == BetterMsg[m7, local_next_cm_message_out[8]]
+\*        IN m8
+\*    ELSE IF idx = 3 THEN
+\*        LET
+\*            m3 == local_next_cm_message_out[3]
+\*            m4 == BetterMsg[m3, local_next_cm_message_out[4]]
+\*            m5 == BetterMsg[m4, local_next_cm_message_out[5]]
+\*            m6 == BetterMsg[m5, local_next_cm_message_out[6]]
+\*            m7 == BetterMsg[m6, local_next_cm_message_out[7]]
+\*            m8 == BetterMsg[m7, local_next_cm_message_out[8]]
+\*        IN m8
+\*    ELSE IF idx = 4 THEN
+\*        LET
+\*            m4 == local_next_cm_message_out[4]
+\*            m5 == BetterMsg[m4, local_next_cm_message_out[5]]
+\*            m6 == BetterMsg[m5, local_next_cm_message_out[6]]
+\*            m7 == BetterMsg[m6, local_next_cm_message_out[7]]
+\*            m8 == BetterMsg[m7, local_next_cm_message_out[8]]
+\*        IN m8
+\*    ELSE IF idx = 5 THEN
+\*        LET
+\*            m5 == local_next_cm_message_out[5]
+\*            m6 == BetterMsg[m5, local_next_cm_message_out[6]]
+\*            m7 == BetterMsg[m6, local_next_cm_message_out[7]]
+\*            m8 == BetterMsg[m7, local_next_cm_message_out[8]]
+\*        IN m8
+\*    ELSE IF idx = 6 THEN
+\*        LET
+\*            m6 == local_next_cm_message_out[6]
+\*            m7 == BetterMsg[m6, local_next_cm_message_out[7]]
+\*            m8 == BetterMsg[m7, local_next_cm_message_out[8]]
+\*        IN m8
+\*    ELSE IF idx = 7 THEN
+\*        LET
+\*            m7 == local_next_cm_message_out[7]
+\*            m8 == BetterMsg[m7, local_next_cm_message_out[8]]
+\*        IN m8
+\*    ELSE
+\*        local_next_cm_message_out[8]
 
 
 
-
-\*RECURSIVE cm_best_integration_message(_, _)
-\*\*@type: (Int -> TYPE_MESSAGE, Int) => TYPE_MESSAGE;
-\*cm_best_integration_message(local_next_cm_message_out, idx) ==
-\*    IF idx = max_integration_cycle - 1
-\*    THEN local_next_cm_message_out[idx]
-\*    ELSE 
-\*        IF mem2nat[local_next_cm_message_out[idx].membership_new] >
-\*           mem2nat[cm_best_integration_message(local_next_cm_message_out, idx + 1).membership_new]
-\*        THEN local_next_cm_message_out[idx]
-\*        ELSE cm_best_integration_message(local_next_cm_message_out, idx + 1)
 
 
 \*===============================================================================
@@ -199,7 +215,7 @@ VARIABLE
     \* @type: Int;
     CM_local_clock
 VARIABLE 
-    \* @type: CM_STATE;
+    \* @type: Str;
     CM_state
 VARIABLE 
     \* @type: Int;
@@ -326,7 +342,7 @@ next_cm_message_out_block_cs == \* Outgoing message from CM, excluding coldstart
 
     ]]
 
-cm_best_in_message == cm_best_integration_message(next_cm_message_out[1], 0) \* Maximum membership integration message from among all outgoing integration messages
+cm_best_in_message == cm_best_integration_message[next_cm_message_out[1], 0] \* Maximum membership integration message from among all outgoing integration messages
 
 
 cm_current_async == \* SMs not in sync with myself
@@ -652,5 +668,5 @@ CM_Next_State ==
 
 =============================================================================
 \* Modification History
-\* Last modified Sun Apr 05 01:43:07 MDT 2026 by chase
+\* Last modified Mon Apr 06 02:10:24 MDT 2026 by chase
 \* Created Wed Mar 25 20:50:50 MDT 2026 by chase

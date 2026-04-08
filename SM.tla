@@ -71,21 +71,21 @@ sm_ca_offset_timeout \* Timeout for SM_WAIT_4_CYCLE_START_CS state
 
 
 CONSTANTS 
-\* @type: SM_STATE;
+\* @type: Str;
 SM_POWER_UP, 
-\* @type: SM_STATE;
+\* @type: Str;
 SM_INTEGRATE, 
-\* @type: SM_STATE;
+\* @type: Str;
 SM_UNSYNC,
-\* @type: SM_STATE;
+\* @type: Str;
 SM_FLOOD, 
-\* @type: SM_STATE;
+\* @type: Str;
 SM_WAIT_4_CYCLE_START_CS, 
-\* @type: SM_STATE;
+\* @type: Str;
 SM_TENTATIVE_SYNC, 
-\* @type: SM_STATE;
+\* @type: Str;
 SM_SYNC, 
-\* @type: SM_STATE;
+\* @type: Str;
 SM_STABLE
 
 TYPE_SM_states == {SM_POWER_UP, SM_INTEGRATE, SM_UNSYNC, SM_FLOOD, SM_WAIT_4_CYCLE_START_CS, SM_TENTATIVE_SYNC, SM_SYNC, SM_STABLE}
@@ -98,153 +98,209 @@ TYPE_SM_states == {SM_POWER_UP, SM_INTEGRATE, SM_UNSYNC, SM_FLOOD, SM_WAIT_4_CYC
 \* Functions to identify the highest priority integration message that has the largest membership vector, among all incoming messages
  
 
+\* ------: (Int -> (Int -> TYPE_MESSAGE), Int, Int) => TYPE_MESSAGE;
+\*max_message[msg_in, idx, integration_priority) ==
+\*max_message[
+\*    msg_in \in [TYPE_CM_ids -> [TYPE_transparent_messages -> TYPE_message]],
+\*    idx \in TYPE_integration_cycles,
+\*    integration_priority \in TYPE_SM_priority
+\*] ==
+\*    IF msg_in[1][idx].priority = integration_priority /\
+\*        (mem2nat[msg_in[1][idx].membership_new] >= mem2nat[msg_in[2][idx].membership_new] \/
+\*         msg_in[2][idx].priority < integration_priority) /\
+\*        (mem2nat[msg_in[1][idx].membership_new] >= mem2nat[msg_in[3][idx].membership_new] \/
+\*         msg_in[3][idx].priority < integration_priority) /\
+\*        (mem2nat[msg_in[1][idx].membership_new] >= mem2nat[msg_in[4][idx].membership_new] \/
+\*         msg_in[4][idx].priority < integration_priority) /\
+\*        (mem2nat[msg_in[1][idx].membership_new] >= mem2nat[msg_in[5][idx].membership_new] \/
+\*         msg_in[5][idx].priority < integration_priority) /\
+\*        (mem2nat[msg_in[1][idx].membership_new] >= mem2nat[msg_in[6][idx].membership_new] \/
+\*         msg_in[6][idx].priority < integration_priority)
+\*    THEN msg_in[1][idx]
+\*    ELSE IF msg_in[2][idx].priority = integration_priority /\
+\*             (mem2nat[msg_in[2][idx].membership_new] >= mem2nat[msg_in[1][idx].membership_new] \/
+\*              msg_in[1][idx].priority < integration_priority) /\
+\*             (mem2nat[msg_in[2][idx].membership_new] >= mem2nat[msg_in[3][idx].membership_new] \/
+\*              msg_in[3][idx].priority < integration_priority) /\
+\*             (mem2nat[msg_in[2][idx].membership_new] >= mem2nat[msg_in[4][idx].membership_new] \/
+\*              msg_in[4][idx].priority < integration_priority) /\
+\*             (mem2nat[msg_in[2][idx].membership_new] >= mem2nat[msg_in[5][idx].membership_new] \/
+\*              msg_in[5][idx].priority < integration_priority) /\
+\*             (mem2nat[msg_in[2][idx].membership_new] >= mem2nat[msg_in[6][idx].membership_new] \/
+\*              msg_in[6][idx].priority < integration_priority)
+\*    THEN msg_in[2][idx]
+\*    ELSE IF msg_in[3][idx].priority = integration_priority /\
+\*             (mem2nat[msg_in[3][idx].membership_new] >= mem2nat[msg_in[1][idx].membership_new] \/
+\*              msg_in[1][idx].priority < integration_priority) /\
+\*             (mem2nat[msg_in[3][idx].membership_new] >= mem2nat[msg_in[2][idx].membership_new] \/
+\*              msg_in[2][idx].priority < integration_priority) /\
+\*             (mem2nat[msg_in[3][idx].membership_new] >= mem2nat[msg_in[4][idx].membership_new] \/
+\*              msg_in[4][idx].priority < integration_priority) /\
+\*             (mem2nat[msg_in[3][idx].membership_new] >= mem2nat[msg_in[5][idx].membership_new] \/
+\*              msg_in[5][idx].priority < integration_priority) /\
+\*             (mem2nat[msg_in[3][idx].membership_new] >= mem2nat[msg_in[6][idx].membership_new] \/
+\*              msg_in[6][idx].priority < integration_priority)
+\*    THEN msg_in[3][idx]
+\*    ELSE IF msg_in[4][idx].priority = integration_priority /\
+\*         (mem2nat[msg_in[4][idx].membership_new] >= mem2nat[msg_in[1][idx].membership_new] \/
+\*          msg_in[1][idx].priority < integration_priority) /\
+\*         (mem2nat[msg_in[4][idx].membership_new] >= mem2nat[msg_in[2][idx].membership_new] \/
+\*          msg_in[2][idx].priority < integration_priority) /\
+\*         (mem2nat[msg_in[4][idx].membership_new] >= mem2nat[msg_in[3][idx].membership_new] \/
+\*          msg_in[3][idx].priority < integration_priority) /\
+\*         (mem2nat[msg_in[4][idx].membership_new] >= mem2nat[msg_in[5][idx].membership_new] \/
+\*          msg_in[5][idx].priority < integration_priority) /\
+\*         (mem2nat[msg_in[4][idx].membership_new] >= mem2nat[msg_in[6][idx].membership_new] \/
+\*          msg_in[6][idx].priority < integration_priority)
+\*    THEN msg_in[4][idx]
+\*    ELSE IF msg_in[5][idx].priority = integration_priority /\
+\*         (mem2nat[msg_in[5][idx].membership_new] >= mem2nat[msg_in[1][idx].membership_new] \/
+\*          msg_in[1][idx].priority < integration_priority) /\
+\*         (mem2nat[msg_in[5][idx].membership_new] >= mem2nat[msg_in[2][idx].membership_new] \/
+\*          msg_in[2][idx].priority < integration_priority) /\
+\*         (mem2nat[msg_in[5][idx].membership_new] >= mem2nat[msg_in[3][idx].membership_new] \/
+\*          msg_in[3][idx].priority < integration_priority) /\
+\*         (mem2nat[msg_in[5][idx].membership_new] >= mem2nat[msg_in[4][idx].membership_new] \/
+\*          msg_in[4][idx].priority < integration_priority) /\
+\*         (mem2nat[msg_in[5][idx].membership_new] >= mem2nat[msg_in[6][idx].membership_new] \/
+\*          msg_in[6][idx].priority < integration_priority)
+\*    THEN msg_in[5][idx]
+\*    ELSE IF msg_in[6][idx].priority = integration_priority
+\*    THEN msg_in[6][idx]
+\*    ELSE empty_message
+
+\*max_message[
+\*    msg_in \in [TYPE_CM_ids -> [TYPE_transparent_messages -> TYPE_message]],
+\*    idx \in TYPE_integration_cycles,
+\*    integration_priority \in TYPE_SM_priority
+\*] ==
+
 \* @type: (Int -> (Int -> TYPE_MESSAGE), Int, Int) => TYPE_MESSAGE;
 max_message(msg_in, idx, integration_priority) ==
-    IF msg_in[1][idx].priority = integration_priority /\
-        (mem2nat[msg_in[1][idx].membership_new] >= mem2nat[msg_in[2][idx].membership_new] \/
-         msg_in[2][idx].priority < integration_priority) /\
-        (mem2nat[msg_in[1][idx].membership_new] >= mem2nat[msg_in[3][idx].membership_new] \/
-         msg_in[3][idx].priority < integration_priority) /\
-        (mem2nat[msg_in[1][idx].membership_new] >= mem2nat[msg_in[4][idx].membership_new] \/
-         msg_in[4][idx].priority < integration_priority) /\
-        (mem2nat[msg_in[1][idx].membership_new] >= mem2nat[msg_in[5][idx].membership_new] \/
-         msg_in[5][idx].priority < integration_priority) /\
-        (mem2nat[msg_in[1][idx].membership_new] >= mem2nat[msg_in[6][idx].membership_new] \/
-         msg_in[6][idx].priority < integration_priority)
-    THEN msg_in[1][idx]
-    ELSE IF msg_in[2][idx].priority = integration_priority /\
-             (mem2nat[msg_in[2][idx].membership_new] >= mem2nat[msg_in[1][idx].membership_new] \/
-              msg_in[1][idx].priority < integration_priority) /\
-             (mem2nat[msg_in[2][idx].membership_new] >= mem2nat[msg_in[3][idx].membership_new] \/
-              msg_in[3][idx].priority < integration_priority) /\
-             (mem2nat[msg_in[2][idx].membership_new] >= mem2nat[msg_in[4][idx].membership_new] \/
-              msg_in[4][idx].priority < integration_priority) /\
-             (mem2nat[msg_in[2][idx].membership_new] >= mem2nat[msg_in[5][idx].membership_new] \/
-              msg_in[5][idx].priority < integration_priority) /\
-             (mem2nat[msg_in[2][idx].membership_new] >= mem2nat[msg_in[6][idx].membership_new] \/
-              msg_in[6][idx].priority < integration_priority)
-    THEN msg_in[2][idx]
-    ELSE IF msg_in[3][idx].priority = integration_priority /\
-             (mem2nat[msg_in[3][idx].membership_new] >= mem2nat[msg_in[1][idx].membership_new] \/
-              msg_in[1][idx].priority < integration_priority) /\
-             (mem2nat[msg_in[3][idx].membership_new] >= mem2nat[msg_in[2][idx].membership_new] \/
-              msg_in[2][idx].priority < integration_priority) /\
-             (mem2nat[msg_in[3][idx].membership_new] >= mem2nat[msg_in[4][idx].membership_new] \/
-              msg_in[4][idx].priority < integration_priority) /\
-             (mem2nat[msg_in[3][idx].membership_new] >= mem2nat[msg_in[5][idx].membership_new] \/
-              msg_in[5][idx].priority < integration_priority) /\
-             (mem2nat[msg_in[3][idx].membership_new] >= mem2nat[msg_in[6][idx].membership_new] \/
-              msg_in[6][idx].priority < integration_priority)
-    THEN msg_in[3][idx]
-    ELSE IF msg_in[4][idx].priority = integration_priority /\
-         (mem2nat[msg_in[4][idx].membership_new] >= mem2nat[msg_in[1][idx].membership_new] \/
-          msg_in[1][idx].priority < integration_priority) /\
-         (mem2nat[msg_in[4][idx].membership_new] >= mem2nat[msg_in[2][idx].membership_new] \/
-          msg_in[2][idx].priority < integration_priority) /\
-         (mem2nat[msg_in[4][idx].membership_new] >= mem2nat[msg_in[3][idx].membership_new] \/
-          msg_in[3][idx].priority < integration_priority) /\
-         (mem2nat[msg_in[4][idx].membership_new] >= mem2nat[msg_in[5][idx].membership_new] \/
-          msg_in[5][idx].priority < integration_priority) /\
-         (mem2nat[msg_in[4][idx].membership_new] >= mem2nat[msg_in[6][idx].membership_new] \/
-          msg_in[6][idx].priority < integration_priority)
-    THEN msg_in[4][idx]
-    ELSE IF msg_in[5][idx].priority = integration_priority /\
-         (mem2nat[msg_in[5][idx].membership_new] >= mem2nat[msg_in[1][idx].membership_new] \/
-          msg_in[1][idx].priority < integration_priority) /\
-         (mem2nat[msg_in[5][idx].membership_new] >= mem2nat[msg_in[2][idx].membership_new] \/
-          msg_in[2][idx].priority < integration_priority) /\
-         (mem2nat[msg_in[5][idx].membership_new] >= mem2nat[msg_in[3][idx].membership_new] \/
-          msg_in[3][idx].priority < integration_priority) /\
-         (mem2nat[msg_in[5][idx].membership_new] >= mem2nat[msg_in[4][idx].membership_new] \/
-          msg_in[4][idx].priority < integration_priority) /\
-         (mem2nat[msg_in[5][idx].membership_new] >= mem2nat[msg_in[6][idx].membership_new] \/
-          msg_in[6][idx].priority < integration_priority)
-    THEN msg_in[5][idx]
-    ELSE IF msg_in[6][idx].priority = integration_priority
-    THEN msg_in[6][idx]
-    ELSE empty_message
+  LET
+    \* Extract concrete values before CHOOSE sees them
+    scored ==
+      { [cm |-> cm,
+         msg |-> msg_in[cm][idx],
+         score |-> mem2nat[msg_in[cm][idx].membership_new]] :
+            cm \in { c \in TYPE_CM_ids :
+                       msg_in[c][idx].priority = integration_priority } }
+  IN
+    IF scored = {} THEN empty_message
+    ELSE
+      (CHOOSE x \in scored : \A y \in scored :
+        x.score > y.score \/ (x.score = y.score /\ x.cm <= y.cm)).msg
 
 
 
-
-
-\*RECURSIVE best_integration_message(_, _, _)
-\*\* -------: ((Int -> (Int -> TYPE_MESSAGE)), Int, Int) => TYPE_MESSAGE; 
-\*best_integration_message(msg_in, idx, integration_priority) ==
-\*    IF idx = max_integration_cycle - 1 
-\*    THEN max_message(msg_in, idx, integration_priority)
+\*best_integration_message [
+\*    msg_in \in [TYPE_CM_ids -> [TYPE_transparent_messages -> TYPE_message]],
+\*    idx \in TYPE_integration_cycles,
+\*    integration_priority \in TYPE_SM_priority
+\*] ==
+\*    IF idx = max_integration_cycle-1 
+\*    THEN max_message[msg_in, idx, integration_priority]
 \*    ELSE
-\*        IF mem2nat[max_message(msg_in, idx, integration_priority).membership_new] >
-\*           mem2nat[best_integration_message(msg_in, idx + 1, integration_priority).membership_new] 
-\*        THEN max_message(msg_in, idx, integration_priority)
-\*        ELSE best_integration_message(msg_in, idx + 1, integration_priority)
+\*      LET
+\*        curr == max_message[msg_in, idx, integration_priority]
+\*        rest == best_integration_message[msg_in, idx+1, integration_priority]
+\*      IN
+\*        IF mem2nat[curr.membership_new] > mem2nat[rest.membership_new] THEN curr ELSE rest
 
-
-(* @type: (TYPE_MESSAGE, TYPE_MESSAGE) => TYPE_MESSAGE; *)
-SMBetterMsg(msg1, msg2) ==
-    IF mem2nat[msg1.membership_new] >= mem2nat[msg2.membership_new] THEN msg1 ELSE msg2
 
 
 (* @type: ((Int -> (Int -> TYPE_MESSAGE)), Int, Int) => TYPE_MESSAGE; *)
 best_integration_message(msg_in, idx, integration_priority) ==
-    IF idx = 1 THEN
-        LET
-            m1 == max_message(msg_in, 1, integration_priority)
-            m2 == SMBetterMsg(m1, max_message(msg_in, 2, integration_priority))
-            m3 == SMBetterMsg(m2, max_message(msg_in, 3, integration_priority))
-            m4 == SMBetterMsg(m3, max_message(msg_in, 4, integration_priority))
-            m5 == SMBetterMsg(m4, max_message(msg_in, 5, integration_priority))
-            m6 == SMBetterMsg(m5, max_message(msg_in, 6, integration_priority))
-            m7 == SMBetterMsg(m6, max_message(msg_in, 7, integration_priority))
-            m8 == SMBetterMsg(m7, max_message(msg_in, 8, integration_priority))
-        IN m8
-    ELSE IF idx = 2 THEN
-        LET
-            m2 == max_message(msg_in, 2, integration_priority)
-            m3 == SMBetterMsg(m2, max_message(msg_in, 3, integration_priority))
-            m4 == SMBetterMsg(m3, max_message(msg_in, 4, integration_priority))
-            m5 == SMBetterMsg(m4, max_message(msg_in, 5, integration_priority))
-            m6 == SMBetterMsg(m5, max_message(msg_in, 6, integration_priority))
-            m7 == SMBetterMsg(m6, max_message(msg_in, 7, integration_priority))
-            m8 == SMBetterMsg(m7, max_message(msg_in, 8, integration_priority))
-        IN m8
-    ELSE IF idx = 3 THEN
-        LET
-            m3 == max_message(msg_in, 3, integration_priority)
-            m4 == SMBetterMsg(m3, max_message(msg_in, 4, integration_priority))
-            m5 == SMBetterMsg(m4, max_message(msg_in, 5, integration_priority))
-            m6 == SMBetterMsg(m5, max_message(msg_in, 6, integration_priority))
-            m7 == SMBetterMsg(m6, max_message(msg_in, 7, integration_priority))
-            m8 == SMBetterMsg(m7, max_message(msg_in, 8, integration_priority))
-        IN m8
-    ELSE IF idx = 4 THEN
-        LET
-            m4 == max_message(msg_in, 4, integration_priority)
-            m5 == SMBetterMsg(m4, max_message(msg_in, 5, integration_priority))
-            m6 == SMBetterMsg(m5, max_message(msg_in, 6, integration_priority))
-            m7 == SMBetterMsg(m6, max_message(msg_in, 7, integration_priority))
-            m8 == SMBetterMsg(m7, max_message(msg_in, 8, integration_priority))
-        IN m8
-    ELSE IF idx = 5 THEN
-        LET
-            m5 == max_message(msg_in, 5, integration_priority)
-            m6 == SMBetterMsg(m5, max_message(msg_in, 6, integration_priority))
-            m7 == SMBetterMsg(m6, max_message(msg_in, 7, integration_priority))
-            m8 == SMBetterMsg(m7, max_message(msg_in, 8, integration_priority))
-        IN m8
-    ELSE IF idx = 6 THEN
-        LET
-            m6 == max_message(msg_in, 6, integration_priority)
-            m7 == SMBetterMsg(m6, max_message(msg_in, 7, integration_priority))
-            m8 == SMBetterMsg(m7, max_message(msg_in, 8, integration_priority))
-        IN m8
-    ELSE IF idx = 7 THEN
-        LET
-            m7 == max_message(msg_in, 7, integration_priority)
-            m8 == SMBetterMsg(m7, max_message(msg_in, 8, integration_priority))
-        IN m8
-    ELSE
-        max_message(msg_in, 8, integration_priority)
+  LET
+    best_i ==
+      CHOOSE i \in TYPE_integration_cycles :
+        \A j \in TYPE_integration_cycles :
+          LET
+            mi == max_message(msg_in, i, integration_priority)
+            mj == max_message(msg_in, j, integration_priority)
+          IN
+            (mem2nat[mi.membership_new] > mem2nat[mj.membership_new]) \/
+            (mem2nat[mi.membership_new] = mem2nat[mj.membership_new] /\ i <= j)
+  IN
+    max_message(msg_in, best_i, integration_priority)
+
+
+
+\*
+\*(* -----: (TYPE_MESSAGE, TYPE_MESSAGE) => TYPE_MESSAGE; *)
+\*SMBetterMsg [
+\*    msg1 \in TYPE_message,
+\*    msg2 \in TYPE_message
+\*] ==
+\*\*BetterMsg[msg1, msg2) ==
+\*    IF mem2nat[msg1.membership_new] >= mem2nat[msg2.membership_new] THEN msg1 ELSE msg2
+\*
+\*
+\*(* ----: ((Int -> (Int -> TYPE_MESSAGE)), Int, Int) => TYPE_MESSAGE; *)
+\*\*best_integration_message(msg_in, idx, integration_priority) ==
+\*best_integration_message [
+\*    msg_in \in [TYPE_CM_ids -> [TYPE_transparent_messages -> TYPE_message]],
+\*    idx \in TYPE_integration_cycles,
+\*    integration_priority \in TYPE_SM_priority
+\*] ==
+\*    IF idx = 1 THEN
+\*        LET
+\*            m1 == max_message[msg_in, 1, integration_priority]
+\*            m2 == SMBetterMsg[m1, max_message[msg_in, 2, integration_priority]]
+\*            m3 == SMBetterMsg[m2, max_message[msg_in, 3, integration_priority]]
+\*            m4 == SMBetterMsg[m3, max_message[msg_in, 4, integration_priority]]
+\*            m5 == SMBetterMsg[m4, max_message[msg_in, 5, integration_priority]]
+\*            m6 == SMBetterMsg[m5, max_message[msg_in, 6, integration_priority]]
+\*            m7 == SMBetterMsg[m6, max_message[msg_in, 7, integration_priority]]
+\*            m8 == SMBetterMsg[m7, max_message[msg_in, 8, integration_priority]]
+\*        IN m8
+\*    ELSE IF idx = 2 THEN
+\*        LET
+\*            m2 == max_message[msg_in, 2, integration_priority]
+\*            m3 == SMBetterMsg[m2, max_message[msg_in, 3, integration_priority]]
+\*            m4 == SMBetterMsg[m3, max_message[msg_in, 4, integration_priority]]
+\*            m5 == SMBetterMsg[m4, max_message[msg_in, 5, integration_priority]]
+\*            m6 == SMBetterMsg[m5, max_message[msg_in, 6, integration_priority]]
+\*            m7 == SMBetterMsg[m6, max_message[msg_in, 7, integration_priority]]
+\*            m8 == SMBetterMsg[m7, max_message[msg_in, 8, integration_priority]]
+\*        IN m8
+\*    ELSE IF idx = 3 THEN
+\*        LET
+\*            m3 == max_message[msg_in, 3, integration_priority]
+\*            m4 == SMBetterMsg[m3, max_message[msg_in, 4, integration_priority]]
+\*            m5 == SMBetterMsg[m4, max_message[msg_in, 5, integration_priority]]
+\*            m6 == SMBetterMsg[m5, max_message[msg_in, 6, integration_priority]]
+\*            m7 == SMBetterMsg[m6, max_message[msg_in, 7, integration_priority]]
+\*            m8 == SMBetterMsg[m7, max_message[msg_in, 8, integration_priority]]
+\*        IN m8
+\*    ELSE IF idx = 4 THEN
+\*        LET
+\*            m4 == max_message[msg_in, 4, integration_priority]
+\*            m5 == SMBetterMsg[m4, max_message[msg_in, 5, integration_priority]]
+\*            m6 == SMBetterMsg[m5, max_message[msg_in, 6, integration_priority]]
+\*            m7 == SMBetterMsg[m6, max_message[msg_in, 7, integration_priority]]
+\*            m8 == SMBetterMsg[m7, max_message[msg_in, 8, integration_priority]]
+\*        IN m8
+\*    ELSE IF idx = 5 THEN
+\*        LET
+\*            m5 == max_message[msg_in, 5, integration_priority]
+\*            m6 == SMBetterMsg[m5, max_message[msg_in, 6, integration_priority]]
+\*            m7 == SMBetterMsg[m6, max_message[msg_in, 7, integration_priority]]
+\*            m8 == SMBetterMsg[m7, max_message[msg_in, 8, integration_priority]]
+\*        IN m8
+\*    ELSE IF idx = 6 THEN
+\*        LET
+\*            m6 == max_message[msg_in, 6, integration_priority]
+\*            m7 == SMBetterMsg[m6, max_message[msg_in, 7, integration_priority]]
+\*            m8 == SMBetterMsg[m7, max_message[msg_in, 8, integration_priority]]
+\*        IN m8
+\*    ELSE IF idx = 7 THEN
+\*        LET
+\*            m7 == max_message[msg_in, 7, integration_priority]
+\*            m8 == SMBetterMsg[m7, max_message[msg_in, 8, integration_priority]]
+\*        IN m8
+\*    ELSE
+\*        max_message[msg_in, 8, integration_priority]
 
 
 
@@ -252,122 +308,169 @@ best_integration_message(msg_in, idx, integration_priority) ==
 \* Function to compute highest priority among all incoming coldstart_ack messages
 \* ****The original is flattened. Can I do some indexing instead to parameterize it?
 
-\* @type: ((Int -> (Int -> TYPE_MESSAGE)), Int) => Int; 
+\* -----: ((Int -> (Int -> TYPE_MESSAGE)), Int) => Int; 
+\*max_priority[msg_in, idx) ==
+\*max_priority[
+\*    msg_in \in [TYPE_CM_ids -> [TYPE_transparent_messages -> TYPE_message]],
+\*    idx \in TYPE_transparent_messages
+\*] ==
+\*    IF msg_in[1][idx].priority >= msg_in[2][idx].priority /\
+\*        msg_in[1][idx].priority >= msg_in[3][idx].priority /\
+\*        msg_in[1][idx].priority >= msg_in[4][idx].priority /\
+\*        msg_in[1][idx].priority >= msg_in[5][idx].priority /\
+\*        msg_in[1][idx].priority >= msg_in[6][idx].priority
+\*    THEN msg_in[1][idx].priority
+\*    ELSE IF msg_in[2][idx].priority >= msg_in[1][idx].priority /\     
+\*             msg_in[2][idx].priority >= msg_in[3][idx].priority /\
+\*             msg_in[2][idx].priority >= msg_in[4][idx].priority /\
+\*             msg_in[2][idx].priority >= msg_in[5][idx].priority /\
+\*             msg_in[2][idx].priority >= msg_in[6][idx].priority
+\*    THEN msg_in[2][idx].priority
+\*    ELSE IF msg_in[3][idx].priority >= msg_in[1][idx].priority /\     
+\*             msg_in[3][idx].priority >= msg_in[2][idx].priority /\
+\*             msg_in[3][idx].priority >= msg_in[4][idx].priority /\
+\*             msg_in[3][idx].priority >= msg_in[5][idx].priority /\
+\*             msg_in[3][idx].priority >= msg_in[6][idx].priority
+\*    THEN msg_in[3][idx].priority
+\*    ELSE IF msg_in[4][idx].priority >= msg_in[1][idx].priority /\     
+\*             msg_in[4][idx].priority >= msg_in[2][idx].priority /\
+\*             msg_in[4][idx].priority >= msg_in[3][idx].priority /\
+\*             msg_in[4][idx].priority >= msg_in[5][idx].priority /\
+\*             msg_in[4][idx].priority >= msg_in[6][idx].priority
+\*    THEN msg_in[4][idx].priority
+\*    ELSE IF msg_in[5][idx].priority >= msg_in[1][idx].priority /\    
+\*             msg_in[5][idx].priority >= msg_in[2][idx].priority /\
+\*             msg_in[5][idx].priority >= msg_in[3][idx].priority /\
+\*             msg_in[5][idx].priority >= msg_in[4][idx].priority /\
+\*             msg_in[5][idx].priority >= msg_in[6][idx].priority
+\*    THEN msg_in[5][idx].priority
+\*    ELSE msg_in[6][idx].priority
+    
+
+\* @type: ((Int -> (Int -> TYPE_MESSAGE)), Int) => Int;    
 max_priority(msg_in, idx) ==
-    IF msg_in[1][idx].priority >= msg_in[2][idx].priority /\
-        msg_in[1][idx].priority >= msg_in[3][idx].priority /\
-        msg_in[1][idx].priority >= msg_in[4][idx].priority /\
-        msg_in[1][idx].priority >= msg_in[5][idx].priority /\
-        msg_in[1][idx].priority >= msg_in[6][idx].priority
-    THEN msg_in[1][idx].priority
-    ELSE IF msg_in[2][idx].priority >= msg_in[1][idx].priority /\     
-             msg_in[2][idx].priority >= msg_in[3][idx].priority /\
-             msg_in[2][idx].priority >= msg_in[4][idx].priority /\
-             msg_in[2][idx].priority >= msg_in[5][idx].priority /\
-             msg_in[2][idx].priority >= msg_in[6][idx].priority
-    THEN msg_in[2][idx].priority
-    ELSE IF msg_in[3][idx].priority >= msg_in[1][idx].priority /\     
-             msg_in[3][idx].priority >= msg_in[2][idx].priority /\
-             msg_in[3][idx].priority >= msg_in[4][idx].priority /\
-             msg_in[3][idx].priority >= msg_in[5][idx].priority /\
-             msg_in[3][idx].priority >= msg_in[6][idx].priority
-    THEN msg_in[3][idx].priority
-    ELSE IF msg_in[4][idx].priority >= msg_in[1][idx].priority /\     
-             msg_in[4][idx].priority >= msg_in[2][idx].priority /\
-             msg_in[4][idx].priority >= msg_in[3][idx].priority /\
-             msg_in[4][idx].priority >= msg_in[5][idx].priority /\
-             msg_in[4][idx].priority >= msg_in[6][idx].priority
-    THEN msg_in[4][idx].priority
-    ELSE IF msg_in[5][idx].priority >= msg_in[1][idx].priority /\    
-             msg_in[5][idx].priority >= msg_in[2][idx].priority /\
-             msg_in[5][idx].priority >= msg_in[3][idx].priority /\
-             msg_in[5][idx].priority >= msg_in[4][idx].priority /\
-             msg_in[5][idx].priority >= msg_in[6][idx].priority
-    THEN msg_in[5][idx].priority
-    ELSE msg_in[6][idx].priority
+  LET
+    candidates ==
+      { [cm |-> cm, p |-> msg_in[cm][idx].priority] :
+            cm \in TYPE_CM_ids }
+    best ==
+      CHOOSE x \in candidates :
+        \A y \in candidates :
+          (x.p > y.p) \/
+          (x.p = y.p /\ x.cm <= y.cm)
+  IN
+    best.p
+
+
 
 
 
 
 \*\* Function to compute highest priority among all incoming integration messages and over all integration cycles              
-\*RECURSIVE max_integration_priority(_, _)
-\*\* ----: ((Int -> (Int -> TYPE_MESSAGE)), Int) => Int;
-\*max_integration_priority(msg_in, idx) ==
+
+\*max_integration_priority[
+\*    msg_in \in [TYPE_CM_ids -> [TYPE_transparent_messages -> TYPE_message]], 
+\*    idx \in TYPE_integration_cycles
+\*] ==
 \*    IF idx = (max_integration_cycle - 1)
 \*    THEN
-\*        max_priority(msg_in, idx)
+\*        max_priority[msg_in, idx]
 \*    ELSE
 \*        LET
-\*            curr == max_priority(msg_in, idx)
-\*            rest == max_integration_priority(msg_in, idx + 1)
+\*            curr == max_priority[msg_in, idx]
+\*            rest == max_integration_priority[msg_in, idx + 1]
 \*        IN
 \*            IF curr >= rest THEN curr ELSE rest
-            
-            
-(* @type: (Int, Int) => Int; *)
-BetterPriority(p1, p2) == IF p1 >= p2 THEN p1 ELSE p2   
 
-(* @type: ((Int -> (Int -> TYPE_MESSAGE)), Int) => Int; *)
+
+\* @type: ((Int -> (Int -> TYPE_MESSAGE)), Int) => Int; 
 max_integration_priority(msg_in, idx) ==
-    IF idx = 1 THEN
-        LET
-            p1 == max_priority(msg_in, 1)
-            p2 == BetterPriority(p1, max_priority(msg_in, 2))
-            p3 == BetterPriority(p2, max_priority(msg_in, 3))
-            p4 == BetterPriority(p3, max_priority(msg_in, 4))
-            p5 == BetterPriority(p4, max_priority(msg_in, 5))
-            p6 == BetterPriority(p5, max_priority(msg_in, 6))
-            p7 == BetterPriority(p6, max_priority(msg_in, 7))
-            p8 == BetterPriority(p7, max_priority(msg_in, 8))
-        IN p8
-    ELSE IF idx = 2 THEN
-        LET
-            p2 == max_priority(msg_in, 2)
-            p3 == BetterPriority(p2, max_priority(msg_in, 3))
-            p4 == BetterPriority(p3, max_priority(msg_in, 4))
-            p5 == BetterPriority(p4, max_priority(msg_in, 5))
-            p6 == BetterPriority(p5, max_priority(msg_in, 6))
-            p7 == BetterPriority(p6, max_priority(msg_in, 7))
-            p8 == BetterPriority(p7, max_priority(msg_in, 8))
-        IN p8
-    ELSE IF idx = 3 THEN
-        LET
-            p3 == max_priority(msg_in, 3)
-            p4 == BetterPriority(p3, max_priority(msg_in, 4))
-            p5 == BetterPriority(p4, max_priority(msg_in, 5))
-            p6 == BetterPriority(p5, max_priority(msg_in, 6))
-            p7 == BetterPriority(p6, max_priority(msg_in, 7))
-            p8 == BetterPriority(p7, max_priority(msg_in, 8))
-        IN p8
-    ELSE IF idx = 4 THEN
-        LET
-            p4 == max_priority(msg_in, 4)
-            p5 == BetterPriority(p4, max_priority(msg_in, 5))
-            p6 == BetterPriority(p5, max_priority(msg_in, 6))
-            p7 == BetterPriority(p6, max_priority(msg_in, 7))
-            p8 == BetterPriority(p7, max_priority(msg_in, 8))
-        IN p8
-    ELSE IF idx = 5 THEN
-        LET
-            p5 == max_priority(msg_in, 5)
-            p6 == BetterPriority(p5, max_priority(msg_in, 6))
-            p7 == BetterPriority(p6, max_priority(msg_in, 7))
-            p8 == BetterPriority(p7, max_priority(msg_in, 8))
-        IN p8
-    ELSE IF idx = 6 THEN
-        LET
-            p6 == max_priority(msg_in, 6)
-            p7 == BetterPriority(p6, max_priority(msg_in, 7))
-            p8 == BetterPriority(p7, max_priority(msg_in, 8))
-        IN p8
-    ELSE IF idx = 7 THEN
-        LET
-            p7 == max_priority(msg_in, 7)
-            p8 == BetterPriority(p7, max_priority(msg_in, 8))
-        IN p8
-    ELSE
-        max_priority(msg_in, 8)         
+  LET
+    candidates ==
+      { [i |-> i, p |-> max_priority(msg_in, i)] :
+            i \in idx..max_integration_cycle }
+    best ==
+      CHOOSE x \in candidates :
+        \A y \in candidates :
+          (x.p > y.p) \/
+          (x.p = y.p /\ x.i <= y.i)
+  IN
+    best.p
             
+\*            
+\*(* ----: (Int, Int) => Int; *)
+\*BetterPriority[
+\*    p1 \in TYPE_SM_priority,
+\*    p2 \in TYPE_SM_priority
+\*]
+\*== IF p1 >= p2 THEN p1 ELSE p2   
+\*
+
+
+
+\*max_integration_priority[
+\*    msg_in \in [TYPE_CM_ids -> [TYPE_transparent_messages -> TYPE_message]], 
+\*    idx \in TYPE_integration_cycles
+\*] ==
+\*    IF idx = 1 THEN
+\*        LET
+\*            p1 == max_priority[msg_in, 1]
+\*            p2 == BetterPriority[p1, max_priority[msg_in, 2]]
+\*            p3 == BetterPriority[p2, max_priority[msg_in, 3]]
+\*            p4 == BetterPriority[p3, max_priority[msg_in, 4]]
+\*            p5 == BetterPriority[p4, max_priority[msg_in, 5]]
+\*            p6 == BetterPriority[p5, max_priority[msg_in, 6]]
+\*            p7 == BetterPriority[p6, max_priority[msg_in, 7]]
+\*            p8 == BetterPriority[p7, max_priority[msg_in, 8]]
+\*        IN p8
+\*    ELSE IF idx = 2 THEN
+\*        LET
+\*            p2 == max_priority[msg_in, 2]
+\*            p3 == BetterPriority[p2, max_priority[msg_in, 3]]
+\*            p4 == BetterPriority[p3, max_priority[msg_in, 4]]
+\*            p5 == BetterPriority[p4, max_priority[msg_in, 5]]
+\*            p6 == BetterPriority[p5, max_priority[msg_in, 6]]
+\*            p7 == BetterPriority[p6, max_priority[msg_in, 7]]
+\*            p8 == BetterPriority[p7, max_priority[msg_in, 8]]
+\*        IN p8
+\*    ELSE IF idx = 3 THEN
+\*        LET
+\*            p3 == max_priority[msg_in, 3]
+\*            p4 == BetterPriority[p3, max_priority[msg_in, 4]]
+\*            p5 == BetterPriority[p4, max_priority[msg_in, 5]]
+\*            p6 == BetterPriority[p5, max_priority[msg_in, 6]]
+\*            p7 == BetterPriority[p6, max_priority[msg_in, 7]]
+\*            p8 == BetterPriority[p7, max_priority[msg_in, 8]]
+\*        IN p8
+\*    ELSE IF idx = 4 THEN
+\*        LET
+\*            p4 == max_priority[msg_in, 4]
+\*            p5 == BetterPriority[p4, max_priority[msg_in, 5]]
+\*            p6 == BetterPriority[p5, max_priority[msg_in, 6]]
+\*            p7 == BetterPriority[p6, max_priority[msg_in, 7]]
+\*            p8 == BetterPriority[p7, max_priority[msg_in, 8]]
+\*        IN p8
+\*    ELSE IF idx = 5 THEN
+\*        LET
+\*            p5 == max_priority[msg_in, 5]
+\*            p6 == BetterPriority[p5, max_priority[msg_in, 6]]
+\*            p7 == BetterPriority[p6, max_priority[msg_in, 7]]
+\*            p8 == BetterPriority[p7, max_priority[msg_in, 8]]
+\*        IN p8
+\*    ELSE IF idx = 6 THEN
+\*        LET
+\*            p6 == max_priority[msg_in, 6]
+\*            p7 == BetterPriority[p6, max_priority[msg_in, 7]]
+\*            p8 == BetterPriority[p7, max_priority[msg_in, 8]]
+\*        IN p8
+\*    ELSE IF idx = 7 THEN
+\*        LET
+\*            p7 == max_priority[msg_in, 7]
+\*            p8 == BetterPriority[p7, max_priority[msg_in, 8]]
+\*        IN p8
+\*    ELSE
+\*        max_priority[msg_in, 8]         
+\*            
 
 
 \*===============================================================================
@@ -379,7 +482,7 @@ CONSTANT
     SM_default_priority
 
 
-\* @typeAlias: TYPE_MESSAGE = { priority: Int, msg_type: MSG_TYPE, integration_cycle: Int, membership_new: Int -> Bool };
+\* @typeAlias: TYPE_MESSAGE = { priority: Int, msg_type: Str, integration_cycle: Int, membership_new: Int -> Bool };
 
 VARIABLE 
     \* @type: Int -> (Int -> TYPE_MESSAGE);
@@ -400,7 +503,7 @@ VARIABLE
 
 \*OUTPUTS
 VARIABLE 
-    \* @type: SM_STATE;
+    \* @type: Str;
     SM_state
 VARIABLE 
     \* @type: Int;
@@ -1285,6 +1388,7 @@ SM_Trans_FLOOD_3 ==
                 SM_num_stable_cycles,
                 SM_num_unstable_cycles,
                 SM_default_priority,
+                flood_receive,
                 sm_master_id,
                 all_CM_vars              
                 >> 
@@ -1783,6 +1887,7 @@ SM_Trans_SYNC_4 ==
                 SM_current_priority, 
                 flood_receive,
                 SM_default_priority,
+                SM_local_integration_cycle,
                 sm_master_id,
                 all_CM_vars              
                 >>           
@@ -1864,6 +1969,7 @@ SM_Trans_SYNC_7 ==
                 SM_num_stable_cycles,
                 flood_receive,
                 SM_default_priority,
+                SM_local_integration_cycle,
                 SM_local_sync_membership,
                 SM_local_async_membership,                
                 sm_master_id,
@@ -1892,10 +1998,11 @@ SM_Trans_SYNC_8 ==
                                    
             /\ UNCHANGED <<   
                 SM_current_priority, 
-                SM_state,
                 SM_local_sync_membership,
                 SM_local_timer,
                 flood_receive,
+                SM_num_unstable_cycles,
+                SM_num_stable_cycles,
                 SM_default_priority,
                 sm_master_id,
                 all_CM_vars              
@@ -2280,5 +2387,5 @@ TypeOK ==   /\ max_SM \in 0..6
 
 =============================================================================
 \* Modification History
-\* Last modified Sun Apr 05 01:55:31 MDT 2026 by chase
+\* Last modified Tue Apr 07 01:37:56 MDT 2026 by chase
 \* Created Wed Mar 25 20:53:10 MDT 2026 by chase
