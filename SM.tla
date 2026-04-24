@@ -106,63 +106,63 @@ TYPE_SM_states == {SM_POWER_UP, SM_INTEGRATE, SM_UNSYNC, SM_FLOOD, SM_WAIT_4_CYC
 \*    integration_priority \in TYPE_SM_priority
 \*] ==
 \*    IF msg_in[1][idx].priority = integration_priority /\
-\*        (mem2nat[msg_in[1][idx].membership_new] >= mem2nat[msg_in[2][idx].membership_new] \/
+\*        (mem2nat(msg_in[1][idx].membership_new] >= mem2nat(msg_in[2][idx].membership_new] \/
 \*         msg_in[2][idx].priority < integration_priority) /\
-\*        (mem2nat[msg_in[1][idx].membership_new] >= mem2nat[msg_in[3][idx].membership_new] \/
+\*        (mem2nat(msg_in[1][idx].membership_new] >= mem2nat(msg_in[3][idx].membership_new] \/
 \*         msg_in[3][idx].priority < integration_priority) /\
-\*        (mem2nat[msg_in[1][idx].membership_new] >= mem2nat[msg_in[4][idx].membership_new] \/
+\*        (mem2nat(msg_in[1][idx].membership_new] >= mem2nat(msg_in[4][idx].membership_new] \/
 \*         msg_in[4][idx].priority < integration_priority) /\
-\*        (mem2nat[msg_in[1][idx].membership_new] >= mem2nat[msg_in[5][idx].membership_new] \/
+\*        (mem2nat(msg_in[1][idx].membership_new] >= mem2nat(msg_in[5][idx].membership_new] \/
 \*         msg_in[5][idx].priority < integration_priority) /\
-\*        (mem2nat[msg_in[1][idx].membership_new] >= mem2nat[msg_in[6][idx].membership_new] \/
+\*        (mem2nat(msg_in[1][idx].membership_new] >= mem2nat(msg_in[6][idx].membership_new] \/
 \*         msg_in[6][idx].priority < integration_priority)
 \*    THEN msg_in[1][idx]
 \*    ELSE IF msg_in[2][idx].priority = integration_priority /\
-\*             (mem2nat[msg_in[2][idx].membership_new] >= mem2nat[msg_in[1][idx].membership_new] \/
+\*             (mem2nat(msg_in[2][idx].membership_new] >= mem2nat(msg_in[1][idx].membership_new] \/
 \*              msg_in[1][idx].priority < integration_priority) /\
-\*             (mem2nat[msg_in[2][idx].membership_new] >= mem2nat[msg_in[3][idx].membership_new] \/
+\*             (mem2nat(msg_in[2][idx].membership_new] >= mem2nat(msg_in[3][idx].membership_new] \/
 \*              msg_in[3][idx].priority < integration_priority) /\
-\*             (mem2nat[msg_in[2][idx].membership_new] >= mem2nat[msg_in[4][idx].membership_new] \/
+\*             (mem2nat(msg_in[2][idx].membership_new] >= mem2nat(msg_in[4][idx].membership_new] \/
 \*              msg_in[4][idx].priority < integration_priority) /\
-\*             (mem2nat[msg_in[2][idx].membership_new] >= mem2nat[msg_in[5][idx].membership_new] \/
+\*             (mem2nat(msg_in[2][idx].membership_new] >= mem2nat(msg_in[5][idx].membership_new] \/
 \*              msg_in[5][idx].priority < integration_priority) /\
-\*             (mem2nat[msg_in[2][idx].membership_new] >= mem2nat[msg_in[6][idx].membership_new] \/
+\*             (mem2nat(msg_in[2][idx].membership_new] >= mem2nat(msg_in[6][idx].membership_new] \/
 \*              msg_in[6][idx].priority < integration_priority)
 \*    THEN msg_in[2][idx]
 \*    ELSE IF msg_in[3][idx].priority = integration_priority /\
-\*             (mem2nat[msg_in[3][idx].membership_new] >= mem2nat[msg_in[1][idx].membership_new] \/
+\*             (mem2nat(msg_in[3][idx].membership_new] >= mem2nat(msg_in[1][idx].membership_new] \/
 \*              msg_in[1][idx].priority < integration_priority) /\
-\*             (mem2nat[msg_in[3][idx].membership_new] >= mem2nat[msg_in[2][idx].membership_new] \/
+\*             (mem2nat(msg_in[3][idx].membership_new] >= mem2nat(msg_in[2][idx].membership_new] \/
 \*              msg_in[2][idx].priority < integration_priority) /\
-\*             (mem2nat[msg_in[3][idx].membership_new] >= mem2nat[msg_in[4][idx].membership_new] \/
+\*             (mem2nat(msg_in[3][idx].membership_new] >= mem2nat(msg_in[4][idx].membership_new] \/
 \*              msg_in[4][idx].priority < integration_priority) /\
-\*             (mem2nat[msg_in[3][idx].membership_new] >= mem2nat[msg_in[5][idx].membership_new] \/
+\*             (mem2nat(msg_in[3][idx].membership_new] >= mem2nat(msg_in[5][idx].membership_new] \/
 \*              msg_in[5][idx].priority < integration_priority) /\
-\*             (mem2nat[msg_in[3][idx].membership_new] >= mem2nat[msg_in[6][idx].membership_new] \/
+\*             (mem2nat(msg_in[3][idx].membership_new] >= mem2nat(msg_in[6][idx].membership_new] \/
 \*              msg_in[6][idx].priority < integration_priority)
 \*    THEN msg_in[3][idx]
 \*    ELSE IF msg_in[4][idx].priority = integration_priority /\
-\*         (mem2nat[msg_in[4][idx].membership_new] >= mem2nat[msg_in[1][idx].membership_new] \/
+\*         (mem2nat(msg_in[4][idx].membership_new] >= mem2nat(msg_in[1][idx].membership_new] \/
 \*          msg_in[1][idx].priority < integration_priority) /\
-\*         (mem2nat[msg_in[4][idx].membership_new] >= mem2nat[msg_in[2][idx].membership_new] \/
+\*         (mem2nat(msg_in[4][idx].membership_new] >= mem2nat(msg_in[2][idx].membership_new] \/
 \*          msg_in[2][idx].priority < integration_priority) /\
-\*         (mem2nat[msg_in[4][idx].membership_new] >= mem2nat[msg_in[3][idx].membership_new] \/
+\*         (mem2nat(msg_in[4][idx].membership_new] >= mem2nat(msg_in[3][idx].membership_new] \/
 \*          msg_in[3][idx].priority < integration_priority) /\
-\*         (mem2nat[msg_in[4][idx].membership_new] >= mem2nat[msg_in[5][idx].membership_new] \/
+\*         (mem2nat(msg_in[4][idx].membership_new] >= mem2nat(msg_in[5][idx].membership_new] \/
 \*          msg_in[5][idx].priority < integration_priority) /\
-\*         (mem2nat[msg_in[4][idx].membership_new] >= mem2nat[msg_in[6][idx].membership_new] \/
+\*         (mem2nat(msg_in[4][idx].membership_new] >= mem2nat(msg_in[6][idx].membership_new] \/
 \*          msg_in[6][idx].priority < integration_priority)
 \*    THEN msg_in[4][idx]
 \*    ELSE IF msg_in[5][idx].priority = integration_priority /\
-\*         (mem2nat[msg_in[5][idx].membership_new] >= mem2nat[msg_in[1][idx].membership_new] \/
+\*         (mem2nat(msg_in[5][idx].membership_new] >= mem2nat(msg_in[1][idx].membership_new] \/
 \*          msg_in[1][idx].priority < integration_priority) /\
-\*         (mem2nat[msg_in[5][idx].membership_new] >= mem2nat[msg_in[2][idx].membership_new] \/
+\*         (mem2nat(msg_in[5][idx].membership_new] >= mem2nat(msg_in[2][idx].membership_new] \/
 \*          msg_in[2][idx].priority < integration_priority) /\
-\*         (mem2nat[msg_in[5][idx].membership_new] >= mem2nat[msg_in[3][idx].membership_new] \/
+\*         (mem2nat(msg_in[5][idx].membership_new] >= mem2nat(msg_in[3][idx].membership_new] \/
 \*          msg_in[3][idx].priority < integration_priority) /\
-\*         (mem2nat[msg_in[5][idx].membership_new] >= mem2nat[msg_in[4][idx].membership_new] \/
+\*         (mem2nat(msg_in[5][idx].membership_new] >= mem2nat(msg_in[4][idx].membership_new] \/
 \*          msg_in[4][idx].priority < integration_priority) /\
-\*         (mem2nat[msg_in[5][idx].membership_new] >= mem2nat[msg_in[6][idx].membership_new] \/
+\*         (mem2nat(msg_in[5][idx].membership_new] >= mem2nat(msg_in[6][idx].membership_new] \/
 \*          msg_in[6][idx].priority < integration_priority)
 \*    THEN msg_in[5][idx]
 \*    ELSE IF msg_in[6][idx].priority = integration_priority
@@ -177,19 +177,25 @@ TYPE_SM_states == {SM_POWER_UP, SM_INTEGRATE, SM_UNSYNC, SM_FLOOD, SM_WAIT_4_CYC
 
 \* @type: (Int -> (Int -> TYPE_MESSAGE), Int, Int) => TYPE_MESSAGE;
 max_message(msg_in, idx, integration_priority) ==
-  LET
-    \* Extract concrete values before CHOOSE sees them
-    scored ==
-      { [cm |-> cm,
-         msg |-> msg_in[cm][idx],
-         score |-> mem2nat[msg_in[cm][idx].membership_new]] :
-            cm \in { c \in TYPE_CM_ids :
-                       msg_in[c][idx].priority = integration_priority } }
+  LET 
+    \* 1. Define the set of IDs that actually match the priority
+    ValidCMs == { c \in TYPE_CM_ids : msg_in[c][idx].priority = integration_priority }
   IN
-    IF scored = {} THEN empty_message
+    IF ValidCMs = {} THEN empty_message
     ELSE
-      (CHOOSE x \in scored : \A y \in scored :
-        x.score > y.score \/ (x.score = y.score /\ x.cm <= y.cm)).msg
+      \* 2. Choose the CM ID directly rather than creating a set of records.
+      \* This is much easier for the SMT solver to handle.
+      LET 
+        bestCM == CHOOSE c \in ValidCMs : 
+          \A other \in ValidCMs : 
+            LET 
+                cScore == mem2nat(msg_in[c][idx].membership_new)
+                oScore == mem2nat(msg_in[other][idx].membership_new)
+            IN 
+                cScore > oScore \/ (cScore = oScore /\ c <= other)
+      IN
+        msg_in[bestCM][idx]
+
 
 
 
@@ -199,30 +205,37 @@ max_message(msg_in, idx, integration_priority) ==
 \*    integration_priority \in TYPE_SM_priority
 \*] ==
 \*    IF idx = max_integration_cycle-1 
-\*    THEN max_message[msg_in, idx, integration_priority]
+\*    THEN max_message(msg_in, idx, integration_priority)
 \*    ELSE
 \*      LET
-\*        curr == max_message[msg_in, idx, integration_priority]
-\*        rest == best_integration_message[msg_in, idx+1, integration_priority]
+\*        curr == max_message(msg_in, idx, integration_priority)
+\*        rest == best_integration_message(msg_in, idx+1, integration_priority)
 \*      IN
-\*        IF mem2nat[curr.membership_new] > mem2nat[rest.membership_new] THEN curr ELSE rest
+\*        IF mem2nat(curr.membership_new) > mem2nat(rest.membership_new) THEN curr ELSE rest
 
 
 
+
+
+\* 1. Define the set of candidate messages for the given range
+(* @type: ((Int -> (Int -> TYPE_MESSAGE)), Int, Int) => Set(TYPE_MESSAGE); *)
+RelevantMessages(msg_in, start_idx, priority) ==
+    { max_message(msg_in, i, priority) : i \in start_idx..(max_integration_cycle-1) }
+
+\* 2. Use CHOOSE to pick the "best" from that set
 (* @type: ((Int -> (Int -> TYPE_MESSAGE)), Int, Int) => TYPE_MESSAGE; *)
-best_integration_message(msg_in, idx, integration_priority) ==
-  LET
-    best_i ==
-      CHOOSE i \in TYPE_integration_cycles :
-        \A j \in TYPE_integration_cycles :
-          LET
-            mi == max_message(msg_in, i, integration_priority)
-            mj == max_message(msg_in, j, integration_priority)
-          IN
-            (mem2nat[mi.membership_new] > mem2nat[mj.membership_new]) \/
-            (mem2nat[mi.membership_new] = mem2nat[mj.membership_new] /\ i <= j)
-  IN
-    max_message(msg_in, best_i, integration_priority)
+best_integration_message(msg_in, start_idx, priority) ==
+    LET 
+        msgs == RelevantMessages(msg_in, start_idx, priority)
+    IN
+    CHOOSE m \in msgs : 
+        \A other \in msgs : 
+            mem2nat(m.membership_new) >= mem2nat(other.membership_new)
+
+
+
+
+
 
 
 
@@ -233,7 +246,7 @@ best_integration_message(msg_in, idx, integration_priority) ==
 \*    msg2 \in TYPE_message
 \*] ==
 \*\*BetterMsg[msg1, msg2) ==
-\*    IF mem2nat[msg1.membership_new] >= mem2nat[msg2.membership_new] THEN msg1 ELSE msg2
+\*    IF mem2nat(msg1.membership_new] >= mem2nat(msg2.membership_new] THEN msg1 ELSE msg2
 \*
 \*
 \*(* ----: ((Int -> (Int -> TYPE_MESSAGE)), Int, Int) => TYPE_MESSAGE; *)
@@ -622,6 +635,7 @@ best_in_message == \* Highest priority integration message with the largest memb
             IF SM_integration_priority >= SM_current_priority
             THEN best_integration_message(sm_message_in, 0, SM_integration_priority)
             ELSE empty_message
+
                 
 
 \* True if and only if a coldstart_ack message is received by the SM
@@ -1067,7 +1081,7 @@ SM_Trans_INTEGRATE_3 ==
             /\ (cs_ignore_states_ignore \/ 
                     (cs_ignore_states_in /\ 
                         ~((best_in_message.msg_type = integration) 
-                            /\ (mem2nat[best_in_message.membership_new] >= sm_integrate_to_sync_threshold))))
+                            /\ (mem2nat(best_in_message.membership_new) >= sm_integrate_to_sync_threshold))))
             /\ SM_local_timer = 0
             
             /\ SM_state' = SM_UNSYNC
@@ -1094,7 +1108,7 @@ SM_Trans_INTEGRATE_4 ==
             /\ sm_sleep_timeout = FALSE
             /\ cs_ignore_states_in
             /\ best_in_message.msg_type = integration
-            /\ mem2nat[best_in_message.membership_new] >= sm_integrate_to_sync_threshold
+            /\ mem2nat(best_in_message.membership_new) >= sm_integrate_to_sync_threshold
             
             /\ SM_state' = SM_SYNC
             /\ SM_local_timer' = 0
@@ -1122,7 +1136,7 @@ SM_Trans_INTEGRATE_5 ==
             /\ (cs_ignore_states_ignore \/ 
                 (cs_ignore_states_in /\ 
                     ~((best_in_message.msg_type = integration) /\   
-                        (mem2nat[best_in_message.membership_new] >= sm_integrate_to_sync_threshold))))
+                        (mem2nat(best_in_message.membership_new) >= sm_integrate_to_sync_threshold))))
             
             /\ SM_state' = SM_INTEGRATE
             /\ SM_local_timer' = decrement_timer[SM_local_timer]
@@ -1219,8 +1233,8 @@ SM_Trans_UNSYNC_4 ==
             /\ SM_state = SM_UNSYNC
             /\ sm_sleep_timeout = FALSE
             /\ unsync_in = TRUE
-            /\ (best_in_message.msg_type = integration /\ mem2nat[best_in_message.membership_new] >= sm_unsync_to_tentative_threshold /\
-                mem2nat[best_in_message.membership_new] < sm_unsync_to_sync_threshold)
+            /\ (best_in_message.msg_type = integration /\ mem2nat(best_in_message.membership_new) >= sm_unsync_to_tentative_threshold /\
+                mem2nat(best_in_message.membership_new) < sm_unsync_to_sync_threshold)
 
             /\ SM_state' = SM_TENTATIVE_SYNC
             /\ SM_local_timer' = 0
@@ -1244,7 +1258,7 @@ SM_Trans_UNSYNC_5 ==
             /\ SM_state = SM_UNSYNC
             /\ sm_sleep_timeout = FALSE
             /\ unsync_in = TRUE
-            /\ (best_in_message.msg_type = integration /\ mem2nat[best_in_message.membership_new] >= sm_unsync_to_sync_threshold)        
+            /\ (best_in_message.msg_type = integration /\ mem2nat(best_in_message.membership_new) >= sm_unsync_to_sync_threshold)        
 
             /\ SM_state' = SM_SYNC
             /\ SM_local_timer' = 0
@@ -1269,8 +1283,8 @@ SM_Trans_UNSYNC_6 ==
             /\ sm_sleep_timeout = FALSE
             /\ SM_local_timer > 0
             /\ (unsync_ignore \/
-                    (unsync_in /\ ( ~(best_in_message.msg_type = integration) \/ (mem2nat[best_in_message.membership_new] < sm_unsync_to_sync_threshold /\
-                         mem2nat[best_in_message.membership_new] < sm_unsync_to_tentative_threshold))))
+                    (unsync_in /\ ( ~(best_in_message.msg_type = integration) \/ (mem2nat(best_in_message.membership_new) < sm_unsync_to_sync_threshold /\
+                         mem2nat(best_in_message.membership_new) < sm_unsync_to_tentative_threshold))))
 
             /\ SM_state' = SM_UNSYNC
             /\ SM_local_timer' = decrement_timer[SM_local_timer]
@@ -1295,8 +1309,8 @@ SM_Trans_UNSYNC_7 ==
             /\ sm_sleep_timeout = FALSE
             /\ SM_local_timer = 0
             /\ (unsync_ignore \/
-                    (unsync_in /\ (~ (best_in_message.msg_type = integration) \/ (mem2nat[best_in_message.membership_new] < sm_unsync_to_sync_threshold /\ 
-                        mem2nat[best_in_message.membership_new] < sm_unsync_to_tentative_threshold))))
+                    (unsync_in /\ (~ (best_in_message.msg_type = integration) \/ (mem2nat(best_in_message.membership_new) < sm_unsync_to_sync_threshold /\ 
+                        mem2nat(best_in_message.membership_new) < sm_unsync_to_tentative_threshold))))
 
             /\ SM_state' = SM_UNSYNC
             /\ SM_local_timer' = sm_coldstart_timeout
@@ -1743,10 +1757,10 @@ SM_Trans_TENTATIVE_SYNC_5 ==
             /\ SM_local_sync_membership' = IF best_in_message.msg_type = integration 
                                             THEN max_message(sm_message_in, SM_local_integration_cycle,SM_integration_priority).membership_new 
                                             ELSE empty_membership
-            /\ SM_local_timer' = IF mem2nat[SM_local_sync_membership'] >= sm_tentative_to_sync_threshold 
+            /\ SM_local_timer' = IF mem2nat(SM_local_sync_membership') >= sm_tentative_to_sync_threshold 
                                      THEN 0 
                                      ELSE sm_restart_timeout
-            /\ SM_state' = IF mem2nat[SM_local_sync_membership'] >= sm_tentative_to_sync_threshold
+            /\ SM_state' = IF mem2nat(SM_local_sync_membership') >= sm_tentative_to_sync_threshold
                                 THEN SM_SYNC 
                                 ELSE SM_UNSYNC        
             /\ SM_local_async_membership'  = [id \in TYPE_SM_ids |-> current_async[id] = TRUE]
@@ -1872,7 +1886,7 @@ SM_Trans_SYNC_4 ==
             /\ cs_ignore_states_in = TRUE
             /\ SM_local_clock = sm_receive_int
             /\ best_in_message.msg_type = integration
-            /\ mem2nat[max_message(sm_message_in, SM_local_integration_cycle,SM_integration_priority).membership_new] >= sm_sync_to_sync_threshold 
+            /\ mem2nat(max_message(sm_message_in, SM_local_integration_cycle,SM_integration_priority).membership_new) >= sm_sync_to_sync_threshold 
           
             /\ SM_state' = IF SM_num_stable_cycles >= num_stable_cycles THEN SM_STABLE ELSE SM_SYNC
             /\ SM_local_timer' = 0
@@ -1899,8 +1913,8 @@ SM_Trans_SYNC_5 ==
             /\ cs_ignore_states_in = TRUE
             /\ SM_local_clock = sm_receive_int
             /\ best_in_message.msg_type = integration
-            /\ mem2nat[max_message(sm_message_in, SM_local_integration_cycle,SM_integration_priority).membership_new] < sm_sync_to_sync_threshold
-            /\ mem2nat[max_message(sm_message_in, SM_local_integration_cycle,SM_integration_priority).membership_new] > 0
+            /\ mem2nat(max_message(sm_message_in, SM_local_integration_cycle,SM_integration_priority).membership_new) < sm_sync_to_sync_threshold
+            /\ mem2nat(max_message(sm_message_in, SM_local_integration_cycle,SM_integration_priority).membership_new) > 0
             /\ SM_num_unstable_cycles = num_unstable_cycles
             
             /\ SM_state' = SM_UNSYNC
@@ -1927,7 +1941,7 @@ SM_Trans_SYNC_6 ==
             /\ sm_sleep_timeout = FALSE
             /\ SM_local_clock = sm_receive_int
             /\ (cs_ignore_states_ignore = TRUE \/ (cs_ignore_states_in /\
-                    (mem2nat[max_message(sm_message_in, SM_local_integration_cycle,SM_integration_priority).membership_new] = 0 \/ best_in_message.msg_type /= integration))) 
+                    (mem2nat(max_message(sm_message_in, SM_local_integration_cycle,SM_integration_priority).membership_new) = 0 \/ best_in_message.msg_type /= integration))) 
             /\ SM_num_unstable_cycles = num_unstable_cycles
             
             /\ SM_state' = SM_INTEGRATE
@@ -1955,7 +1969,7 @@ SM_Trans_SYNC_7 ==
             /\ SM_local_clock = sm_receive_int
             /\ (cs_ignore_states_ignore \/ 
                     (cs_ignore_states_in /\
-                        (mem2nat[max_message(sm_message_in, SM_local_integration_cycle,SM_integration_priority).membership_new] < sm_sync_to_sync_threshold \/ best_in_message.msg_type /= integration)))  
+                        (mem2nat(max_message(sm_message_in, SM_local_integration_cycle,SM_integration_priority).membership_new) < sm_sync_to_sync_threshold \/ best_in_message.msg_type /= integration)))  
             /\ SM_num_unstable_cycles < num_unstable_cycles
     
             /\ SM_state' = SM_SYNC
@@ -1981,8 +1995,8 @@ SM_Trans_SYNC_8 ==
             /\ SM_state = SM_SYNC
             /\ sm_sleep_timeout = FALSE
             /\ (cs_ignore_states_ignore = TRUE \/ cs_ignore_states_in = TRUE)
-            /\ mem2nat[SM_local_async_membership] < sm_sync_to_unsync_threshold_async
-            /\ mem2nat[SM_local_async_membership] < mem2nat[SM_local_sync_membership]
+            /\ mem2nat(SM_local_async_membership) < sm_sync_to_unsync_threshold_async
+            /\ mem2nat(SM_local_async_membership) < mem2nat(SM_local_sync_membership)
     
             /\ SM_state' = SM_SYNC
             /\ SM_local_clock' = inctime[SM_local_clock]
@@ -2014,8 +2028,8 @@ SM_Trans_SYNC_9 ==
             /\ sm_sleep_timeout = FALSE
             /\ (cs_ignore_states_ignore = TRUE \/ cs_ignore_states_in = TRUE)
             /\ inctime[SM_local_clock] = sm_dispatch_int
-            /\ (mem2nat[SM_local_async_membership] >= sm_sync_to_unsync_threshold_async \/
-                    mem2nat[SM_local_async_membership] >= mem2nat[SM_local_sync_membership])
+            /\ (mem2nat(SM_local_async_membership) >= sm_sync_to_unsync_threshold_async \/
+                    mem2nat(SM_local_async_membership) >= mem2nat(SM_local_sync_membership))
             
             /\ SM_state' = SM_UNSYNC
             /\ SM_local_timer' = sm_listen_timeout
@@ -2094,8 +2108,8 @@ SM_Trans_STABLE_2 ==
             /\ SM_state = SM_STABLE
             /\ sm_sleep_timeout = FALSE
             /\ inctime[SM_local_clock] = sm_dispatch_int
-            /\ mem2nat[SM_local_async_membership] < sm_stable_to_unsync_threshold_async
-            /\ mem2nat[SM_local_async_membership] < mem2nat[SM_local_sync_membership]
+            /\ mem2nat(SM_local_async_membership) < sm_stable_to_unsync_threshold_async
+            /\ mem2nat(SM_local_async_membership) < mem2nat(SM_local_sync_membership)
        
             /\ SM_state' = SM_STABLE
             /\ SM_local_clock' = inctime[SM_local_clock]
@@ -2126,8 +2140,8 @@ SM_Trans_STABLE_3 ==
             /\ SM_state = SM_STABLE
             /\ sm_sleep_timeout = FALSE
             /\ inctime[SM_local_clock] = sm_dispatch_int
-            /\ (mem2nat[SM_local_async_membership] >= sm_stable_to_unsync_threshold_async \/
-                    mem2nat[SM_local_async_membership] >= mem2nat[SM_local_sync_membership])
+            /\ (mem2nat(SM_local_async_membership) >= sm_stable_to_unsync_threshold_async \/
+                    mem2nat(SM_local_async_membership) >= mem2nat(SM_local_sync_membership))
                     
             /\ SM_state' = SM_INTEGRATE
             /\ SM_local_timer' = sm_listen_timeout
@@ -2179,7 +2193,7 @@ SM_Trans_STABLE_5 ==
             /\ sm_sleep_timeout = FALSE
             /\ SM_local_clock = sm_receive_int
             /\ best_in_message.msg_type = integration
-            /\ mem2nat[max_message(sm_message_in, SM_local_integration_cycle,SM_integration_priority).membership_new] >= sm_stable_to_sync_threshold
+            /\ mem2nat(max_message(sm_message_in, SM_local_integration_cycle,SM_integration_priority).membership_new) >= sm_stable_to_sync_threshold
             
             /\ SM_state' = SM_STABLE
             /\ SM_local_timer' = 0
@@ -2205,7 +2219,7 @@ SM_Trans_STABLE_6 ==
             /\ sm_sleep_timeout = FALSE
             /\ SM_local_clock = sm_receive_int
             /\ SM_num_unstable_cycles = num_unstable_cycles
-            /\ (mem2nat[max_message(sm_message_in, SM_local_integration_cycle,SM_integration_priority).membership_new] < sm_stable_to_sync_threshold \/ 
+            /\ (mem2nat(max_message(sm_message_in, SM_local_integration_cycle,SM_integration_priority).membership_new) < sm_stable_to_sync_threshold \/ 
                     best_in_message.msg_type /= integration \/
                     cs_ignore_states_ignore \/
                     (coldstart_ack_pending /\ SM_coldstart_ack_priority>SM_integration_priority))   
@@ -2235,7 +2249,7 @@ SM_Trans_STABLE_7 ==
             /\ sm_sleep_timeout = FALSE
             /\ SM_local_clock = sm_receive_int
             /\ SM_num_unstable_cycles < num_unstable_cycles
-            /\ (mem2nat[max_message(sm_message_in, SM_local_integration_cycle,SM_integration_priority).membership_new] < sm_stable_to_sync_threshold \/ 
+            /\ (mem2nat(max_message(sm_message_in, SM_local_integration_cycle,SM_integration_priority).membership_new) < sm_stable_to_sync_threshold \/ 
                     best_in_message.msg_type /= integration \/
                     cs_ignore_states_ignore \/
                     (coldstart_ack_pending /\ SM_coldstart_ack_priority>SM_integration_priority))
@@ -2387,5 +2401,5 @@ TypeOK ==   /\ max_SM \in 0..6
 
 =============================================================================
 \* Modification History
-\* Last modified Tue Apr 07 01:37:56 MDT 2026 by chase
+\* Last modified Wed Apr 08 15:06:53 MDT 2026 by chase
 \* Created Wed Mar 25 20:53:10 MDT 2026 by chase

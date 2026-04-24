@@ -75,23 +75,38 @@ cm_listen_timeout == integration_cycle_duration \* Timeout for CM_INTEGRATE stat
 \*            curr == next_cm_message_out[idx]
 \*            rest == cm_best_integration_message[next_cm_message_out, idx+1]
 \*          IN
-\*            IF mem2nat[curr.membership_new] > mem2nat[rest.membership_new]
+\*            IF mem2nat(curr.membership_new] > mem2nat(rest.membership_new]
 \*            THEN curr
 \*            ELSE rest
 
 
-cm_best_integration_message[
-    local_next_cm_message_out \in [TYPE_transparent_messages -> TYPE_message],
-    idx \in TYPE_integration_cycles
-] ==
+\* ----: (Int -> TYPE_MESSAGE, Int) => TYPE_MESSAGE;
+\*cm_best_integration_message(local_next_cm_message_out, idx) ==
+\*  LET
+\*    candidates ==
+\*      { local_next_cm_message_out[i] :
+\*            i \in idx..(max_integration_cycle-1) }
+\*  IN
+\*    CHOOSE m \in candidates :
+\*      \A m2 \in candidates :
+\*        mem2nat(m.membership_new) >= mem2nat(m2.membership_new)
+        
+        
+\* @type: (Int -> TYPE_MESSAGE, Int) => TYPE_MESSAGE;
+cm_best_integration_message(local_next_cm_message_out, idx) ==
   LET
-    candidates ==
-      { local_next_cm_message_out[i] :
-            i \in idx..max_integration_cycle-1 }
+    \* The set of messages to compare
+    candidates == { local_next_cm_message_out[i] : i \in idx..(max_integration_cycle-1) }
   IN
-    CHOOSE m \in candidates :
-      \A m2 \in candidates :
-        mem2nat[m.membership_new] >= mem2nat[m2.membership_new]
+    \* Handle the case where the set might be empty to avoid CHOOSE errors
+    IF candidates = {} THEN empty_message
+    ELSE
+      CHOOSE m \in candidates :
+        \A m2 \in candidates :
+          mem2nat(m.membership_new) >= mem2nat(m2.membership_new)
+
+
+
 
 
 
@@ -102,7 +117,7 @@ cm_best_integration_message[
 \*    msg2 \in TYPE_message
 \*] ==
 \*\*BetterMsg[msg1, msg2) ==
-\*    IF mem2nat[msg1.membership_new] >= mem2nat[msg2.membership_new] THEN msg1 ELSE msg2
+\*    IF mem2nat(msg1.membership_new] >= mem2nat(msg2.membership_new] THEN msg1 ELSE msg2
 \*    
 \*(* Non-recursive version starting at idx *)
 \*(* ------: (Int -> TYPE_MESSAGE, Int) => TYPE_MESSAGE; *)
@@ -263,56 +278,113 @@ all_SM_vars
 
 
 
-compressed_membership == \* Membership from all incoming messages of SMs
-    [tm \in TYPE_transparent_messages |-> [id \in TYPE_SM_ids |-> 
-          /\ cm_message_in[id].priority = cm_my_priority
-          /\ ((cm_message_in[id].msg_type = integration /\
-                    cm_message_in[id].membership_new[id] /\ 
-                    cm_message_in[id].integration_cycle = tm) \/ 
-              (cm_message_in[id].msg_type = coldstart /\
-                tm = coldstart_index) \/ 
-              (cm_message_in[id].msg_type = coldstart_ack /\
-                tm = coldstart_ack_index))]] 
+\*compressed_membership == \* Membership from all incoming messages of SMs
+\*    [tm \in TYPE_transparent_messages |-> [id \in TYPE_SM_ids |-> 
+\*          /\ cm_message_in[id].priority = cm_my_priority
+\*          /\ ((cm_message_in[id].msg_type = integration /\
+\*                    cm_message_in[id].membership_new[id] /\ 
+\*                    cm_message_in[id].integration_cycle = tm) \/ 
+\*              (cm_message_in[id].msg_type = coldstart /\
+\*                tm = coldstart_index) \/ 
+\*              (cm_message_in[id].msg_type = coldstart_ack /\
+\*                tm = coldstart_ack_index))]] 
 
 
 
-next_cm_message_out == \* Outgoing message from CM
-    [id \in TYPE_SM_ids |-> [tm \in TYPE_transparent_messages |-> 
-            IF (\E id_a \in TYPE_SM_ids : cm_message_in[id_a].msg_type = integration /\ 
-                                            cm_message_in[id_a].integration_cycle = tm /\
-                                            cm_message_in[id_a].priority = cm_my_priority)
-            THEN
-                [
-                    priority |-> cm_my_priority,
-                    msg_type |-> integration,
-                    integration_cycle |-> tm,
-                    membership_new |-> compressed_membership[tm]
-                ]
-            ELSE
-                IF (\E id_a \in TYPE_SM_ids : cm_message_in[id_a].msg_type = coldstart /\ 
-                                              cm_message_in[id_a].priority = cm_my_priority /\
-                                              tm = coldstart_index)
-                THEN
-                    [
-                        priority |-> cm_my_priority,
-                        msg_type |-> coldstart,
-                        integration_cycle |-> 0,
-                        membership_new |-> compressed_membership[coldstart_index]
-                    ]
-                ELSE
-                    IF (\E id_a \in TYPE_SM_ids : cm_message_in[id_a].msg_type = coldstart_ack /\ 
-                                                  cm_message_in[id_a].priority = cm_my_priority /\
-                                                  tm = coldstart_ack_index)
-                    THEN
-                        [
-                            priority |-> cm_my_priority,
-                            msg_type |-> coldstart_ack,
-                            integration_cycle |-> 0,
-                            membership_new |-> compressed_membership[coldstart_ack_index]
-                        ]
-                    ELSE empty_message
-              
-    ]]
+\* No longer nested, probably performs better for Apalache*****
+\* @type: (Int) => (Int -> Bool);
+compressed_membership(tm) ==
+    [id \in TYPE_SM_ids |-> 
+        /\ cm_message_in[id].priority = cm_my_priority
+        /\ ((cm_message_in[id].msg_type = integration /\
+             cm_message_in[id].membership_new[id] /\ 
+             cm_message_in[id].integration_cycle = tm) \/ 
+            (cm_message_in[id].msg_type = coldstart /\
+             tm = coldstart_index) \/ 
+            (cm_message_in[id].msg_type = coldstart_ack /\
+             tm = coldstart_ack_index))]
+
+
+
+
+\*next_cm_message_out == \* Outgoing message from CM
+\*    [id \in TYPE_SM_ids |-> [tm \in TYPE_transparent_messages |-> 
+\*            IF (\E id_a \in TYPE_SM_ids : cm_message_in[id_a].msg_type = integration /\ 
+\*                                            cm_message_in[id_a].integration_cycle = tm /\
+\*                                            cm_message_in[id_a].priority = cm_my_priority)
+\*            THEN
+\*                [
+\*                    priority |-> cm_my_priority,
+\*                    msg_type |-> integration,
+\*                    integration_cycle |-> tm,
+\*                    membership_new |-> compressed_membership[tm]
+\*                ]
+\*            ELSE
+\*                IF (\E id_a \in TYPE_SM_ids : cm_message_in[id_a].msg_type = coldstart /\ 
+\*                                              cm_message_in[id_a].priority = cm_my_priority /\
+\*                                              tm = coldstart_index)
+\*                THEN
+\*                    [
+\*                        priority |-> cm_my_priority,
+\*                        msg_type |-> coldstart,
+\*                        integration_cycle |-> 0,
+\*                        membership_new |-> compressed_membership[coldstart_index]
+\*                    ]
+\*                ELSE
+\*                    IF (\E id_a \in TYPE_SM_ids : cm_message_in[id_a].msg_type = coldstart_ack /\ 
+\*                                                  cm_message_in[id_a].priority = cm_my_priority /\
+\*                                                  tm = coldstart_ack_index)
+\*                    THEN
+\*                        [
+\*                            priority |-> cm_my_priority,
+\*                            msg_type |-> coldstart_ack,
+\*                            integration_cycle |-> 0,
+\*                            membership_new |-> compressed_membership[coldstart_ack_index]
+\*                        ]
+\*                    ELSE empty_message
+\*              
+\*    ]]
+    
+    
+    
+    
+\*Faster than the above version b/c it only calculates the message for the specific id and tm actually used
+\* rather than for all other N-1 msgs in the table.    
+\* @type: (Int, Int) => TYPE_MESSAGE;
+next_cm_message_out(id, tm) ==
+    LET 
+        \* Find if any SM is sending a valid message for this specific TM slot
+        exists_int == \E id_a \in TYPE_SM_ids : 
+                        /\ cm_message_in[id_a].msg_type = integration 
+                        /\ cm_message_in[id_a].integration_cycle = tm 
+                        /\ cm_message_in[id_a].priority = cm_my_priority
+                        
+        exists_cs  == \E id_a \in TYPE_SM_ids : 
+                        /\ cm_message_in[id_a].msg_type = coldstart 
+                        /\ cm_message_in[id_a].priority = cm_my_priority 
+                        /\ tm = coldstart_index
+                        
+        exists_ack == \E id_a \in TYPE_SM_ids : 
+                        /\ cm_message_in[id_a].msg_type = coldstart_ack 
+                        /\ cm_message_in[id_a].priority = cm_my_priority 
+                        /\ tm = coldstart_ack_index
+    IN
+    CASE exists_int -> [ priority          |-> cm_my_priority,
+                         msg_type          |-> integration,
+                         integration_cycle |-> tm,
+                         membership_new    |-> compressed_membership(tm) ]
+                         
+      [] exists_cs  -> [ priority          |-> cm_my_priority,
+                         msg_type          |-> coldstart,
+                         integration_cycle |-> 0,
+                         membership_new    |-> compressed_membership(coldstart_index) ]
+                         
+      [] exists_ack -> [ priority          |-> cm_my_priority,
+                         msg_type          |-> coldstart_ack,
+                         integration_cycle |-> 0,
+                         membership_new    |-> compressed_membership(coldstart_ack_index) ]
+                         
+      [] OTHER      -> empty_message
 
 
 next_cm_message_out_block_cs == \* Outgoing message from CM, excluding coldstart
@@ -325,7 +397,7 @@ next_cm_message_out_block_cs == \* Outgoing message from CM, excluding coldstart
                     priority |-> cm_my_priority,
                     msg_type |-> integration,
                     integration_cycle |-> tm,
-                    membership_new |-> compressed_membership[tm]
+                    membership_new |-> compressed_membership(tm)
                 ]
             ELSE
                 IF (\E id_a \in TYPE_SM_ids : cm_message_in[id_a].msg_type = coldstart_ack /\ 
@@ -336,21 +408,32 @@ next_cm_message_out_block_cs == \* Outgoing message from CM, excluding coldstart
                         priority |-> cm_my_priority,
                         msg_type |-> coldstart_ack,
                         integration_cycle |-> 0,
-                        membership_new |-> compressed_membership[coldstart_ack_index]
+                        membership_new |-> compressed_membership(coldstart_ack_index)
                     ]
                 ELSE empty_message
 
     ]]
 
-cm_best_in_message == cm_best_integration_message[next_cm_message_out[1], 0] \* Maximum membership integration message from among all outgoing integration messages
+\*cm_best_in_message == cm_best_integration_message(next_cm_message_out[1], 0) \* Maximum membership integration message from among all outgoing integration messages
+
+
+\* This is now a parameterless operator
+cm_best_in_message == 
+    LET 
+        \* Build a local mapping for SM ID 1 across all possible cycles
+        \* Apalache handles this well because the domain is just a range of Ints
+        msg_map == [tm \in 0..(max_integration_cycle-1) |-> next_cm_message_out(1, tm)]
+    IN 
+    cm_best_integration_message(msg_map, 0)
+
 
 
 cm_current_async == \* SMs not in sync with myself
         [id \in TYPE_SM_ids |-> \E tm \in TYPE_transparent_messages :
-                /\ next_cm_message_out[1][tm].msg_type = integration
-                /\ next_cm_message_out[1][tm].membership_new[id]
-                /\ (next_cm_message_out[1][tm].integration_cycle /= CM_local_integration_cycle \/
-                        (next_cm_message_out[1][tm].integration_cycle = CM_local_integration_cycle /\
+                /\ next_cm_message_out(1, tm).msg_type = integration
+                /\ next_cm_message_out(1, tm).membership_new[id]
+                /\ (next_cm_message_out(1, tm).integration_cycle /= CM_local_integration_cycle \/
+                        (next_cm_message_out(1, tm).integration_cycle = CM_local_integration_cycle /\
                         CM_local_clock /= sm_receive_int-1))]
 
 
@@ -412,7 +495,7 @@ CM_Trans_POWER_UP_2 ==
 CM_Trans_INTEGRATE_1 ==
         /\ CM_state = CM_INTEGRATE
         /\ CM_local_timer > 0
-        /\ ~(cm_best_in_message.msg_type = integration /\ mem2nat[cm_best_in_message.membership_new] >= cm_integrate_to_sync_threshold)
+        /\ ~(cm_best_in_message.msg_type = integration /\ mem2nat(cm_best_in_message.membership_new) >= cm_integrate_to_sync_threshold)
 
         /\ CM_state' = CM_INTEGRATE
         /\ CM_local_timer' = decrement_timer[CM_local_timer]
@@ -431,7 +514,7 @@ CM_Trans_INTEGRATE_1 ==
 CM_Trans_INTEGRATE_2 ==
         /\ CM_state = CM_INTEGRATE
         /\ CM_local_timer = 0
-        /\ ~(cm_best_in_message.msg_type = integration /\ mem2nat[cm_best_in_message.membership_new] >= cm_integrate_to_sync_threshold)
+        /\ ~(cm_best_in_message.msg_type = integration /\ mem2nat(cm_best_in_message.membership_new) >= cm_integrate_to_sync_threshold)
         
         /\ CM_state' = CM_UNSYNC
         /\ CM_local_timer' = decrement_timer[CM_local_timer]
@@ -449,7 +532,7 @@ CM_Trans_INTEGRATE_2 ==
         
 CM_Trans_INTEGRATE_3 ==
         /\ CM_state = CM_INTEGRATE
-        /\ (cm_best_in_message.msg_type = integration /\ mem2nat[cm_best_in_message.membership_new] >= cm_integrate_to_sync_threshold)
+        /\ (cm_best_in_message.msg_type = integration /\ mem2nat(cm_best_in_message.membership_new) >= cm_integrate_to_sync_threshold)
         
         /\ CM_state' = CM_SYNC
         /\ CM_local_timer' = 0
@@ -472,8 +555,8 @@ CM_Trans_INTEGRATE_3 ==
  
 CM_Trans_UNSYNC_1 ==
         /\ CM_state = CM_UNSYNC
-        /\ ~(cm_best_in_message.msg_type = integration /\ mem2nat[cm_best_in_message.membership_new] >= cm_unsync_to_sync_threshold)
-        /\ ~(cm_best_in_message.msg_type = integration /\ mem2nat[cm_best_in_message.membership_new] >= cm_unsync_to_tentative_threshold)
+        /\ ~(cm_best_in_message.msg_type = integration /\ mem2nat(cm_best_in_message.membership_new) >= cm_unsync_to_sync_threshold)
+        /\ ~(cm_best_in_message.msg_type = integration /\ mem2nat(cm_best_in_message.membership_new) >= cm_unsync_to_tentative_threshold)
   
         /\ CM_state' = CM_UNSYNC
         /\ CM_local_timer' = 0
@@ -492,8 +575,8 @@ CM_Trans_UNSYNC_1 ==
         
 CM_Trans_UNSYNC_2 ==
         /\ CM_state = CM_UNSYNC       
-        /\ ~(cm_best_in_message.msg_type = integration /\ mem2nat[cm_best_in_message.membership_new] >= cm_unsync_to_sync_threshold)  
-        /\ (cm_best_in_message.msg_type = integration /\ mem2nat[cm_best_in_message.membership_new] >= cm_unsync_to_tentative_threshold)    
+        /\ ~(cm_best_in_message.msg_type = integration /\ mem2nat(cm_best_in_message.membership_new) >= cm_unsync_to_sync_threshold)  
+        /\ (cm_best_in_message.msg_type = integration /\ mem2nat(cm_best_in_message.membership_new) >= cm_unsync_to_tentative_threshold)    
         
         /\ CM_state' = CM_TENTATIVE_SYNC
         /\ CM_local_timer' = 0
@@ -512,7 +595,7 @@ CM_Trans_UNSYNC_2 ==
         
 CM_Trans_UNSYNC_3 ==     
         /\ CM_state = CM_UNSYNC 
-        /\ (cm_best_in_message.msg_type = integration /\ mem2nat[cm_best_in_message.membership_new] >= cm_unsync_to_sync_threshold)
+        /\ (cm_best_in_message.msg_type = integration /\ mem2nat(cm_best_in_message.membership_new) >= cm_unsync_to_sync_threshold)
         
         /\ CM_state' = CM_SYNC
         /\ CM_local_timer' = 0
@@ -558,12 +641,12 @@ CM_Trans_TENTATIVE_SYNC_2 ==
         /\ CM_state = CM_TENTATIVE_SYNC
         /\ CM_local_clock = cm_compress_int
 
-        /\ CM_state' = IF mem2nat[CM_local_async_membership] >= cm_tentative_to_unsync_threshold_async 
+        /\ CM_state' = IF mem2nat(CM_local_async_membership) >= cm_tentative_to_unsync_threshold_async 
                        THEN CM_UNSYNC 
                        ELSE 
-                            IF mem2nat[next_cm_message_out[1][CM_local_integration_cycle].membership_new] >= cm_tentative_to_sync_threshold 
+                            IF mem2nat(next_cm_message_out[1][CM_local_integration_cycle].membership_new) >= cm_tentative_to_sync_threshold 
                             THEN CM_SYNC 
-                            ELSE IF mem2nat[next_cm_message_out[1][CM_local_integration_cycle].membership_new] < cm_tentative_to_unsync_threshold_sync
+                            ELSE IF mem2nat(next_cm_message_out[1][CM_local_integration_cycle].membership_new) < cm_tentative_to_unsync_threshold_sync
                                  THEN CM_UNSYNC
                                  ELSE CM_TENTATIVE_SYNC       
         /\ CM_local_timer' = 0
@@ -611,10 +694,10 @@ CM_Trans_SYNC_2 ==
         /\ CM_state = CM_SYNC
         /\ CM_local_clock = cm_compress_int
         
-        /\ CM_state' =  IF mem2nat[CM_local_async_membership] >= cm_sync_to_unsync_threshold 
+        /\ CM_state' =  IF mem2nat(CM_local_async_membership) >= cm_sync_to_unsync_threshold 
                         THEN CM_INTEGRATE 
                         ELSE 
-                            IF mem2nat[next_cm_message_out[1][CM_local_integration_cycle].membership_new] >= cm_sync_to_sync_threshold 
+                            IF mem2nat(next_cm_message_out[1][CM_local_integration_cycle].membership_new) >= cm_sync_to_sync_threshold 
                             THEN CM_SYNC 
                             ELSE  CM_TENTATIVE_SYNC 
         /\ CM_local_timer' = integration_cycle_duration + 1
@@ -668,5 +751,5 @@ CM_Next_State ==
 
 =============================================================================
 \* Modification History
-\* Last modified Mon Apr 06 02:10:24 MDT 2026 by chase
+\* Last modified Wed Apr 08 16:25:39 MDT 2026 by chase
 \* Created Wed Mar 25 20:50:50 MDT 2026 by chase

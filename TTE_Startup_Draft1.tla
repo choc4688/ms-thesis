@@ -236,7 +236,7 @@ Top_Init ==
 Top_Next == 
         \* SM1 CONNECTIONS
         
-        /\ CM_2_messages_in' = [i \in 1..6 |-> IF i = 1 THEN SM_1_messages_out[2] ELSE empty_message]
+        /\ CM_2_messages_in' = [i \in 1..1 |-> IF i = 1 THEN SM_1_messages_out[1] ELSE empty_message]
         /\ SM_1_messages_in' = 
                 [j \in TYPE_CM_ids |-> [z \in TYPE_transparent_messages |->
                         CM_2_messages_out[1][z]
@@ -290,8 +290,7 @@ Top_Next ==
 
 =============================================================================
 \* Modification History
-\* Last modified Tue Apr 07 21:53:59 MDT 2026 by chase
+\* Last modified Wed Apr 08 03:54:20 MDT 2026 by chase
 \* Created Mon Mar 02 19:42:40 MST 2026 by chase
-
 
 
