@@ -12,7 +12,7 @@ TYPE_CM_states == {CM_POWER_UP, CM_INTEGRATE, CM_UNSYNC, CM_TENTATIVE_SYNC, CM_S
 \* CM threshold values (High Integrity and 2 Fault Tolerance case)
  cm_integrate_to_sync_threshold == 3
  cm_integrate_to_wait_threshold == 2
- cm_unsync_to_sync_threshold == 3
+ cm_unsync_to_sync_threshold == 1\*3 (Temporary Testing in 1SM-1CM setup)*************
  cm_unsync_to_tentative_threshold == 2
  cm_tentative_to_unsync_threshold_async == 2
  cm_tentative_to_unsync_threshold_sync == 2
@@ -500,5 +500,5 @@ CM_Next_State ==
 
 =============================================================================
 \* Modification History
-\* Last modified Wed Apr 08 00:34:16 MDT 2026 by chase
+\* Last modified Fri Apr 24 05:18:49 MDT 2026 by chase
 \* Created Wed Mar 25 20:50:50 MDT 2026 by chase

@@ -138,7 +138,7 @@ best_integration_message [
 
 
 \* Function to compute highest priority among all incoming coldstart_ack messages
-\* ****Theirs is flattened. Can I do some indexing instead to parameterize it?
+\* ****The original is flattened. Can I do some indexing instead to parameterize it?
 max_priority[
     msg_in \in [TYPE_CM_ids -> [TYPE_transparent_messages -> TYPE_message]],
     idx \in TYPE_transparent_messages
@@ -180,7 +180,7 @@ max_priority[
 
 \* Function to compute highest priority among all incoming integration messages and over all integration cycles
 max_integration_priority[
-    msg_in \in [TYPE_CM_ids -> [TYPE_transparent_messages -> TYPE_message]], \* ***Correct syntax for nested array?
+    msg_in \in [TYPE_CM_ids -> [TYPE_transparent_messages -> TYPE_message]], 
     idx \in TYPE_integration_cycles
 ] ==
     IF idx = (max_integration_cycle - 1)
@@ -302,20 +302,12 @@ SM_Priority_Next ==
 \* SM Module
 \*===============================================================================
 
-
-\* v Values that are functions of other values
-
-
-
-                
-                
+        
 best_in_message == \* Highest priority integration message with the largest membership vector
             IF SM_integration_priority >= SM_current_priority
             THEN best_integration_message[sm_message_in, 0, SM_integration_priority] 
             ELSE empty_message
                 
-                
-
 
 \* True if and only if a coldstart_ack message is received by the SM
 coldstart_ack_pending == \E ch \in TYPE_CM_ids : (sm_message_in[ch][coldstart_ack_index].msg_type = coldstart_ack) /\
@@ -323,7 +315,7 @@ coldstart_ack_pending == \E ch \in TYPE_CM_ids : (sm_message_in[ch][coldstart_ac
 \* True if and only if a coldstart message is received by the SM
 coldstart_pending == \E ch \in TYPE_CM_ids : /\ sm_message_in[ch][coldstart_index].msg_type = coldstart
                                              /\ sm_message_in[ch][coldstart_index].priority >= SM_current_priority
-                                             /\ \E id \in TYPE_SM_ids : sm_message_in[ch][coldstart_index].membership_new[id] = TRUE /\ (id /= sm_master_id)
+                                             /\ \E id \in TYPE_SM_ids : sm_message_in[ch][coldstart_index].membership_new[id] = TRUE \*  /\ (id /= sm_master_id)
 \* SMs not in sync with myself
 current_async == [id \in TYPE_SM_ids |-> \E ch \in TYPE_CM_ids : \E tm \in TYPE_transparent_messages :
                                             /\ sm_message_in[ch][tm].priority >= SM_current_priority
@@ -413,18 +405,9 @@ SM_Init ==  /\ SM_state = SM_POWER_UP
             /\ flood_receive = FALSE
             /\ SM_num_stable_cycles = 0
             /\ SM_num_unstable_cycles = 0
-            \* Doesn't need 'UNCHANGED' since it's an initialization predicate, not a state transition
-     
-            
-\*            /\ sm_poweron_timeout = TRUE
-\*            /\ sm_sleep_timeout = FALSE
-            
-            \*Temp Values, need to change later once system is more built up
-\*            /\ sm_master_id = 1
-\*            /\ SM_default_priority = 1 \* ***?
             /\ SM_current_priority = 1
             /\ sm_message_in = [ch \in TYPE_CM_ids |-> [tm \in TYPE_transparent_messages |-> empty_message]]
-\*            
+           
             /\ SM_Priority_Init
             
             
@@ -552,7 +535,7 @@ SM_Trans_POWER_UP_5 ==
             /\ SM_local_sync_membership'  = empty_membership
             /\ SM_local_async_membership' = empty_membership
             /\ sm_message_out' = [ch \in TYPE_CM_ids |-> empty_message]
-            /\ flood_receive' = TRUE     
+            /\ \E x \in BOOLEAN : flood_receive' = x    
             
             /\ UNCHANGED <<  
                 SM_current_priority,  
@@ -581,7 +564,7 @@ SM_Trans_POWER_UP_6 ==
             /\ SM_local_sync_membership'  = empty_membership
             /\ SM_local_async_membership' = empty_membership
             /\ sm_message_out' =  [ch \in TYPE_CM_ids |-> empty_message] 
-            /\ \E x \in BOOLEAN : flood_receive = x
+            /\ flood_receive' = FALSE
             
             /\ UNCHANGED <<   
                 SM_current_priority,  
@@ -704,7 +687,7 @@ SM_Trans_INTEGRATE_1 ==
             /\ sm_sleep_timeout = TRUE
             
             /\ SM_state' = SM_POWER_UP
-            /\ SM_local_timer = 0
+            /\ SM_local_timer' = 0
             /\ SM_local_clock' = 0
             /\ SM_local_integration_cycle' = 0
             /\ SM_local_sync_membership' = empty_membership
@@ -784,14 +767,7 @@ SM_Trans_INTEGRATE_4 ==
             /\ SM_local_clock' = inctime[sm_receive_int]
             /\ SM_local_integration_cycle' = best_in_message.integration_cycle
             /\ SM_local_sync_membership' = best_in_message.membership_new
-            
-            
             /\ SM_local_async_membership' = [id \in TYPE_SM_ids |-> current_async[id]]
-            
-\*            /\ SM_local_async_membership' = [[id: TYPE_SM_ids] current_async[id]];          
-\*            empty_membership == [member_id \in TYPE_SM_ids |-> FALSE]
-\*            full_membership == [member_id \in TYPE_SM_ids |-> TRUE]
-            
             /\ sm_message_out' = [ch \in TYPE_CM_ids |-> empty_message]
              
             /\ UNCHANGED <<  
@@ -838,7 +814,7 @@ SM_Trans_INTEGRATE_5 ==
 \*----------------------------------------------------------------------------------------------------------------------------------------------
 
 SM_Trans_UNSYNC_1 ==
-            /\ SM_state = SM_INTEGRATE
+            /\ SM_state = SM_UNSYNC
             /\ sm_sleep_timeout = TRUE
             
             /\ SM_state' = SM_POWER_UP
@@ -854,16 +830,13 @@ SM_Trans_UNSYNC_1 ==
             
             /\ UNCHANGED <<  
                 SM_current_priority, 
-                SM_num_stable_cycles,
-                SM_num_unstable_cycles,
-                flood_receive,
                 SM_default_priority,
                 sm_master_id,
                 all_CM_vars              
                 >>
             
 SM_Trans_UNSYNC_2 ==
-            /\ SM_state = SM_INTEGRATE
+            /\ SM_state = SM_UNSYNC
             /\ sm_sleep_timeout = FALSE
             /\ wait_flood_unsync_ca = TRUE
             
@@ -886,7 +859,7 @@ SM_Trans_UNSYNC_2 ==
                 >>        
             
 SM_Trans_UNSYNC_3 ==
-            /\ SM_state = SM_INTEGRATE
+            /\ SM_state = SM_UNSYNC
             /\ sm_sleep_timeout = FALSE
             /\ wait_flood_unsync_cs = TRUE
             
@@ -909,7 +882,7 @@ SM_Trans_UNSYNC_3 ==
                 >>
             
 SM_Trans_UNSYNC_4 ==
-            /\ SM_state = SM_INTEGRATE
+            /\ SM_state = SM_UNSYNC
             /\ sm_sleep_timeout = FALSE
             /\ unsync_in = TRUE
             /\ (best_in_message.msg_type = integration /\ mem2nat[best_in_message.membership_new] >= sm_unsync_to_tentative_threshold /\
@@ -934,7 +907,7 @@ SM_Trans_UNSYNC_4 ==
                 >>
             
 SM_Trans_UNSYNC_5 ==
-            /\ SM_state = SM_INTEGRATE
+            /\ SM_state = SM_UNSYNC
             /\ sm_sleep_timeout = FALSE
             /\ unsync_in = TRUE
             /\ (best_in_message.msg_type = integration /\ mem2nat[best_in_message.membership_new] >= sm_unsync_to_sync_threshold)        
@@ -958,12 +931,18 @@ SM_Trans_UNSYNC_5 ==
                 >>
             
 SM_Trans_UNSYNC_6 ==
-            /\ SM_state = SM_INTEGRATE
+            /\ SM_state = SM_UNSYNC
             /\ sm_sleep_timeout = FALSE
             /\ SM_local_timer > 0
             /\ (unsync_ignore \/
                     (unsync_in /\ ( ~(best_in_message.msg_type = integration) \/ (mem2nat[best_in_message.membership_new] < sm_unsync_to_sync_threshold /\
                          mem2nat[best_in_message.membership_new] < sm_unsync_to_tentative_threshold))))
+
+            /\ ~ENABLED SM_Trans_UNSYNC_1
+            /\ ~ENABLED SM_Trans_UNSYNC_2
+            /\ ~ENABLED SM_Trans_UNSYNC_3
+            /\ ~ENABLED SM_Trans_UNSYNC_4
+            /\ ~ENABLED SM_Trans_UNSYNC_5
 
             /\ SM_state' = SM_UNSYNC
             /\ SM_local_timer' = decrement_timer[SM_local_timer]
@@ -984,12 +963,19 @@ SM_Trans_UNSYNC_6 ==
                 >>
             
 SM_Trans_UNSYNC_7 ==
-            /\ SM_state = SM_INTEGRATE
+            /\ SM_state = SM_UNSYNC
             /\ sm_sleep_timeout = FALSE
             /\ SM_local_timer = 0
             /\ (unsync_ignore \/
                     (unsync_in /\ (~ (best_in_message.msg_type = integration) \/ (mem2nat[best_in_message.membership_new] < sm_unsync_to_sync_threshold /\ 
                         mem2nat[best_in_message.membership_new] < sm_unsync_to_tentative_threshold))))
+
+            /\ ~ENABLED SM_Trans_UNSYNC_1
+            /\ ~ENABLED SM_Trans_UNSYNC_2
+            /\ ~ENABLED SM_Trans_UNSYNC_3
+            /\ ~ENABLED SM_Trans_UNSYNC_4
+            /\ ~ENABLED SM_Trans_UNSYNC_5
+
 
             /\ SM_state' = SM_UNSYNC
             /\ SM_local_timer' = sm_coldstart_timeout
@@ -1238,53 +1224,7 @@ SM_Trans_WAIT_4_CYCLE_START_CS_2 ==
                 all_CM_vars              
                 >>             
             
-SM_Trans_WAIT_4_CYCLE_START_CS_3 ==
-            /\ SM_state = SM_WAIT_4_CYCLE_START_CS
-            /\ sm_sleep_timeout = FALSE
-            /\ wait_flood_unsync_ca = TRUE
-            
-            /\ SM_state' = SM_WAIT_4_CYCLE_START_CS
-            /\ SM_local_timer' = sm_ca_offset_timeout
-            /\ SM_local_clock' = 0
-            /\ SM_local_integration_cycle' = 0
-            /\ SM_local_sync_membership' = empty_membership
-            /\ SM_local_async_membership' = empty_membership
-            /\ sm_message_out' = [ch \in TYPE_CM_ids |-> empty_message]
-            
-            /\ UNCHANGED <<   
-                SM_current_priority, 
-                SM_num_stable_cycles,
-                SM_num_unstable_cycles,
-                flood_receive,
-                SM_default_priority,
-                sm_master_id,
-                all_CM_vars              
-                >>             
-            
-            
-SM_Trans_WAIT_4_CYCLE_START_CS_4 ==
-            /\ SM_state = SM_WAIT_4_CYCLE_START_CS
-            /\ sm_sleep_timeout = FALSE
-            /\ wait_flood_ignore = TRUE
-            /\ SM_local_timer > 0
-            
-            /\ SM_state' = SM_WAIT_4_CYCLE_START_CS
-            /\ SM_local_timer' = SM_local_timer - 1
-            /\ SM_local_clock' = 0
-            /\ SM_local_integration_cycle' = 0
-            /\ SM_local_sync_membership' = empty_membership
-            /\ SM_local_async_membership' = empty_membership
-            /\ sm_message_out' = [ch \in TYPE_CM_ids |-> empty_message]
-            
-            /\ UNCHANGED <<   
-                SM_current_priority, 
-                SM_num_stable_cycles,
-                SM_num_unstable_cycles,
-                flood_receive,
-                SM_default_priority,
-                sm_master_id,
-                all_CM_vars              
-                >>             
+     
             
 SM_Trans_WAIT_4_CYCLE_START_CS_5 ==
             /\ SM_state = SM_WAIT_4_CYCLE_START_CS
@@ -1314,7 +1254,59 @@ SM_Trans_WAIT_4_CYCLE_START_CS_5 ==
                 SM_default_priority,
                 sm_master_id,
                 all_CM_vars              
-                >>                 
+                >>           
+                
+                
+SM_Trans_WAIT_4_CYCLE_START_CS_3 ==
+            /\ SM_state = SM_WAIT_4_CYCLE_START_CS
+            /\ sm_sleep_timeout = FALSE
+            /\ wait_flood_unsync_ca = TRUE
+            
+            /\ SM_state' = SM_WAIT_4_CYCLE_START_CS
+            /\ SM_local_timer' = sm_ca_offset_timeout
+            /\ SM_local_clock' = 0
+            /\ SM_local_integration_cycle' = 0
+            /\ SM_local_sync_membership' = empty_membership
+            /\ SM_local_async_membership' = empty_membership
+            /\ sm_message_out' = [ch \in TYPE_CM_ids |-> empty_message]
+            
+            /\ UNCHANGED <<   
+                SM_current_priority, 
+                SM_num_stable_cycles,
+                SM_num_unstable_cycles,
+                flood_receive,
+                SM_default_priority,
+                sm_master_id,
+                all_CM_vars              
+                >>                  
+
+SM_Trans_WAIT_4_CYCLE_START_CS_4 ==
+            /\ SM_state = SM_WAIT_4_CYCLE_START_CS
+            /\ sm_sleep_timeout = FALSE
+            /\ wait_flood_ignore = TRUE
+            /\ SM_local_timer > 0
+            
+            /\ ~ENABLED SM_Trans_WAIT_4_CYCLE_START_CS_1
+            /\ ~ENABLED SM_Trans_WAIT_4_CYCLE_START_CS_2
+            /\ ~ENABLED SM_Trans_WAIT_4_CYCLE_START_CS_5
+            
+            /\ SM_state' = SM_WAIT_4_CYCLE_START_CS
+            /\ SM_local_timer' = SM_local_timer - 1
+            /\ SM_local_clock' = 0
+            /\ SM_local_integration_cycle' = 0
+            /\ SM_local_sync_membership' = empty_membership
+            /\ SM_local_async_membership' = empty_membership
+            /\ sm_message_out' = [ch \in TYPE_CM_ids |-> empty_message]
+            
+            /\ UNCHANGED <<   
+                SM_current_priority, 
+                SM_num_stable_cycles,
+                SM_num_unstable_cycles,
+                flood_receive,
+                SM_default_priority,
+                sm_master_id,
+                all_CM_vars              
+                >>       
                 
                    
 \*----------------------------------------------------------------------------------------------------------------------------------------------
@@ -1412,7 +1404,8 @@ SM_Trans_TENTATIVE_SYNC_4 ==
                                         ]
                                ]
                                
-            /\ UNCHANGED <<   
+            /\ UNCHANGED <<  
+                SM_state, 
                 SM_current_priority,  
                 SM_num_stable_cycles,
                 SM_local_sync_membership,
@@ -1578,6 +1571,7 @@ SM_Trans_SYNC_4 ==
                 SM_current_priority, 
                 flood_receive,
                 SM_default_priority,
+                SM_local_integration_cycle,
                 sm_master_id,
                 all_CM_vars              
                 >>           
@@ -1605,6 +1599,8 @@ SM_Trans_SYNC_5 ==
                 SM_current_priority, 
                 flood_receive,
                 SM_default_priority,
+                SM_local_sync_membership,
+                SM_local_async_membership,
                 sm_master_id,
                 all_CM_vars              
                 >>                
@@ -1630,6 +1626,8 @@ SM_Trans_SYNC_6 ==
                 SM_current_priority,  
                 flood_receive,
                 SM_default_priority,
+                SM_local_sync_membership,
+                SM_local_async_membership,                
                 sm_master_id,
                 all_CM_vars              
                 >>              
@@ -1655,6 +1653,9 @@ SM_Trans_SYNC_7 ==
                 SM_num_stable_cycles,
                 flood_receive,
                 SM_default_priority,
+                SM_local_integration_cycle,
+                SM_local_sync_membership,
+                SM_local_async_membership,                
                 sm_master_id,
                 all_CM_vars              
                 >> 
@@ -1681,6 +1682,8 @@ SM_Trans_SYNC_8 ==
                                    
             /\ UNCHANGED <<   
                 SM_current_priority, 
+                SM_num_stable_cycles,
+                SM_num_unstable_cycles,
                 SM_state,
                 SM_local_sync_membership,
                 SM_local_timer,
@@ -1993,6 +1996,11 @@ SM_Next_State ==
                 \/ SM_Trans_FLOOD_5
                 \/ SM_Trans_FLOOD_6
                 \/ SM_Trans_FLOOD_7
+                \/ SM_Trans_WAIT_4_CYCLE_START_CS_1
+                \/ SM_Trans_WAIT_4_CYCLE_START_CS_2
+                \/ SM_Trans_WAIT_4_CYCLE_START_CS_3
+                \/ SM_Trans_WAIT_4_CYCLE_START_CS_4
+                \/ SM_Trans_WAIT_4_CYCLE_START_CS_5
                 \/ SM_Trans_TENTATIVE_SYNC_1
                 \/ SM_Trans_TENTATIVE_SYNC_2
                 \/ SM_Trans_TENTATIVE_SYNC_3
@@ -2018,7 +2026,8 @@ SM_Next_State ==
                 \/ SM_Trans_STABLE_7
                 \/ SM_Trans_ELSE
                 )
-            /\ SM_Priority_Next
+\*            /\ SM_Priority_Next
+                /\ SM_priority_timer' = sm_priority_timeout \*****TEMPORARY TEST
 
 
 
@@ -2060,6 +2069,7 @@ TypeOK ==   /\ max_SM \in 0..6
             /\ wait_flood_ignore \in BOOLEAN
             /\ unsync_in \in BOOLEAN
             /\ unsync_ignore \in BOOLEAN
+            \* ****Need to flesh out and include all variables, function outputs, etc.
 
 
 
@@ -2068,5 +2078,5 @@ TypeOK ==   /\ max_SM \in 0..6
 
 =============================================================================
 \* Modification History
-\* Last modified Thu Mar 26 04:17:48 MDT 2026 by chase
+\* Last modified Fri May 01 21:13:23 MDT 2026 by chase
 \* Created Wed Mar 25 20:53:10 MDT 2026 by chase

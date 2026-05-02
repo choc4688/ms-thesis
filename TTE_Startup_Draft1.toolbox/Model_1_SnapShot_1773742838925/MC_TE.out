@@ -2,7 +2,7 @@
 TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)
 @!@!@ENDMSG 2262 @!@!@
 @!@!@STARTMSG 2187:0 @!@!@
-Running breadth-first search Model-Checking with fp 7 and seed -5154409143444379289 with 8 workers on 16 cores with 2372MB heap and 5333MB offheap memory [pid: 31360] (Windows 11 10.0 amd64, Eclipse Adoptium 17.0.18 x86_64, OffHeapDiskFPSet, DiskStateQueue).
+Running breadth-first search Model-Checking with fp 5 and seed -6636619697546725308 with 15 workers on 16 cores with 3321MB heap and 7467MB offheap memory [pid: 10300] (Windows 11 10.0 amd64, Eclipse Adoptium 17.0.18 x86_64, OffHeapDiskFPSet, DiskStateQueue).
 @!@!@ENDMSG 2187 @!@!@
 @!@!@STARTMSG 2220:0 @!@!@
 Starting SANY...
@@ -31,7 +31,7 @@ Semantic processing of module MC
 SANY finished.
 @!@!@ENDMSG 2219 @!@!@
 @!@!@STARTMSG 2185:0 @!@!@
-Starting... (2026-03-26 06:03:12)
+Starting... (2026-05-01 21:53:39)
 @!@!@ENDMSG 2185 @!@!@
 @!@!@STARTMSG 1001:1 @!@!@
 Java ran out of memory.  Running Java with a larger memory allocation
@@ -39,6 +39,7 @@ pool (heap) may fix this.  But it won't help if some state has an enormous
 number of successor states, or if TLC must compute the value of a huge set.
 @!@!@ENDMSG 1001 @!@!@
 Exception in thread "main" java.lang.OutOfMemoryError: GC overhead limit exceeded
-	at java.base/sun.text.resources.cldr.FormatData.getContents(FormatData.java:231)
+	at java.base/sun.text.resources.cldr.FormatData_en.getContents(FormatData_en.java:209)
+	at java.base/java.util.ListResourceBundle.loadLookup(ListResourceBundle.java:195)
 
 Exception: java.lang.OutOfMemoryError thrown from the UncaughtExceptionHandler in thread "main"

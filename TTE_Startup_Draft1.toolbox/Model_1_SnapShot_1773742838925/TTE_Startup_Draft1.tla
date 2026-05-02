@@ -3,100 +3,164 @@
 EXTENDS Integers, Utility
 
 
-
-\*VARIABLES SM_messages_out, CM_messages_out, SM_messages_in, CM_messages_in
-
-
+\* @typeAlias: TYPE_MESSAGE = { priority: Int, msg_type: MSG_TYPE, integration_cycle: Int, membership_new: Int -> Bool };
+\* @typeAlias: TYPE_CONNECTION = <<TYPE_MESSAGE, TYPE_MESSAGE, TYPE_MESSAGE, TYPE_MESSAGE, TYPE_MESSAGE, TYPE_MESSAGE>>;
 
 
 TYPE_SM_messages_out == [TYPE_SM_ids -> [TYPE_CM_ids -> TYPE_message]]
 TYPE_CM_messages_out == [TYPE_CM_ids -> [TYPE_SM_ids -> [TYPE_transparent_messages -> TYPE_message]]]
 
-
-
-\*Top_Next == 
-\*        /\ CM_messages_in' =
-\*                [j \in TYPE_CM_ids |-> [i \in TYPE_SM_ids |-> 
-\*                    IF SM_messages_out[i][j] = empty_message 
-\*                    THEN empty_message
-\*                    ELSE SM_messages_out[i][j]
-\*                ]]
-\*        /\ SM_messages_in' = 
-\*                [i \in TYPE_SM_ids |-> [j \in TYPE_CM_ids |-> [z \in TYPE_transparent_messages |->
-\*                    IF CM_messages_out[j][i][z]/=empty_message
-\*                    THEN CM_messages_out[j][i][z]
-\*                    ELSE empty_message
-\*                ]]]
-\*                
-\*        /\ UNCHANGED <<SM_messages_out, CM_messages_out>>
-\*        
-\*        
+       
         
         
-CONSTANT cm_poweron_timeout   
+CONSTANT 
+\* @type: Bool;
+cm_poweron_timeout   
     
      
        
-\* Initialize all messages to empty_message
-\*Top_Init ==
-\*        /\ Test_Setup
-\*        
-\*        /\ SM_Init
-\*        /\ CM_Init
-\*
-\*        /\ CM_messages_in = [j \in TYPE_CM_ids |-> [i \in TYPE_SM_ids |-> empty_message]]
-\*        /\ SM_messages_in = [i \in TYPE_SM_ids |-> [j \in TYPE_CM_ids |-> [z \in TYPE_transparent_messages |-> empty_message]]]
-\*
-\*        /\ CM_messages_out = [cm \in TYPE_CM_ids |-> [id \in TYPE_SM_ids |-> [tm \in TYPE_transparent_messages |-> empty_message]]]
-\*        /\ SM_messages_out = [sm \in TYPE_SM_ids |-> [ch \in TYPE_CM_ids |-> empty_message]]
-\*  
-\*          
-\*SM_1 == INSTANCE SM WITH sm_master_id <- 1, sm_message_in <- SM_messages_in[1], sm_message_out <- SM_messages_out[1]
-\*CM_2 == INSTANCE CM WITH cm_master_id <- 2, cm_message_in <- CM_messages_in[2], cm_message_out <- CM_messages_out[2]
-\*         
     
     
-VARIABLES SM_1_messages_out, CM_2_messages_out, SM_1_messages_in, CM_2_messages_in  
-VARIABLES SM_1_current_priority, SM_1_priority_timer, SM_1_state, SM_1_local_clock, SM_1_local_integration_cycle, SM_1_local_async_membership, SM_1_local_sync_membership, SM_1_local_timer, SM_1_num_stable_cycles, SM_1_num_unstable_cycles, flood_receive_1 
+VARIABLES 
+\* @type: Int -> TYPE_MESSAGE;
+SM_1_messages_out, 
+\* @type: Int -> (Int -> TYPE_MESSAGE);
+CM_2_messages_out, 
+\* @type: Int -> (Int -> TYPE_MESSAGE);
+SM_1_messages_in, 
+\* @type: Int -> TYPE_MESSAGE;
+CM_2_messages_in 
+ 
+VARIABLES 
+\* @type: Int;
+SM_1_current_priority, 
+\* @type: Int;
+SM_1_priority_timer, 
+\* @type: SM_STATE;
+SM_1_state, 
+\* @type: Int;
+SM_1_local_clock, 
+\* @type: Int;
+SM_1_local_integration_cycle, 
+\* @type: Int -> Bool;
+SM_1_local_async_membership, 
+\* @type: Int -> Bool;
+SM_1_local_sync_membership, 
+\* @type: Int;
+SM_1_local_timer, 
+\* @type: Int;
+SM_1_num_stable_cycles, 
+\* @type: Int;
+SM_1_num_unstable_cycles, 
+\* @type: Bool;
+flood_receive_1 
 
-
-VARIABLES SM_2_messages_in, SM_2_messages_out, SM_2_current_priority, SM_2_priority_timer, SM_2_state, SM_2_local_clock, SM_2_local_integration_cycle, SM_2_local_async_membership, SM_2_local_sync_membership, SM_2_local_timer, SM_2_num_stable_cycles, SM_2_num_unstable_cycles, flood_receive_2 
-VARIABLES SM_3_messages_in, SM_3_messages_out, SM_3_current_priority, SM_3_priority_timer, SM_3_state, SM_3_local_clock, SM_3_local_integration_cycle, SM_3_local_async_membership, SM_3_local_sync_membership, SM_3_local_timer, SM_3_num_stable_cycles, SM_3_num_unstable_cycles, flood_receive_3
-VARIABLES SM_4_messages_in, SM_4_messages_out, SM_4_current_priority, SM_4_priority_timer, SM_4_state, SM_4_local_clock, SM_4_local_integration_cycle, SM_4_local_async_membership, SM_4_local_sync_membership, SM_4_local_timer, SM_4_num_stable_cycles, SM_4_num_unstable_cycles, flood_receive_4
-VARIABLES SM_5_messages_in, SM_5_messages_out, SM_5_current_priority, SM_5_priority_timer, SM_5_state, SM_5_local_clock, SM_5_local_integration_cycle, SM_5_local_async_membership, SM_5_local_sync_membership, SM_5_local_timer, SM_5_num_stable_cycles, SM_5_num_unstable_cycles, flood_receive_5
-VARIABLES SM_6_messages_in, SM_6_messages_out, SM_6_current_priority, SM_6_priority_timer, SM_6_state, SM_6_local_clock, SM_6_local_integration_cycle, SM_6_local_async_membership, SM_6_local_sync_membership, SM_6_local_timer, SM_6_num_stable_cycles, SM_6_num_unstable_cycles, flood_receive_6
 
 
 
 
 \* SM Constants
-CONSTANTS start_SM_INTEGRATE, start_SM_UNSYNC, start_SM_FLOOD, start_SM_WAIT_4_CYCLE_START_CS, start_SM_TENTATIVE_SYNC, start_SM_SYNC, start_SM_STABLE 
-CONSTANTS SM_POWER_UP, SM_INTEGRATE, SM_UNSYNC, SM_FLOOD, SM_WAIT_4_CYCLE_START_CS, SM_TENTATIVE_SYNC, SM_SYNC, SM_STABLE
-CONSTANT sm_integrate_to_sync_threshold
-CONSTANT sm_unsync_to_sync_threshold
-CONSTANT sm_tentative_to_sync_threshold
-CONSTANT sm_sync_to_unsync_threshold_async
-CONSTANT sm_sync_to_sync_threshold
-CONSTANT sm_stable_to_unsync_threshold_async
-CONSTANT sm_stable_to_sync_threshold 
-CONSTANT sm_cs_offset_timeout 
-CONSTANT sm_ca_offset_timeout 
-CONSTANT num_stable_cycles
-CONSTANT num_unstable_cycles 
-CONSTANT sm_poweron_timeout
-CONSTANT sm_sleep_timeout
+CONSTANTS 
+\* @type: Bool;
+start_SM_INTEGRATE, 
+\* @type: Bool;
+start_SM_UNSYNC, 
+\* @type: Bool;
+start_SM_FLOOD, 
+\* @type: Bool;
+start_SM_WAIT_4_CYCLE_START_CS, 
+\* @type: Bool;
+start_SM_TENTATIVE_SYNC, 
+\* @type: Bool;
+start_SM_SYNC, 
+\* @type: Bool;
+start_SM_STABLE 
+
+CONSTANTS 
+\* @type: SM_STATE;
+SM_POWER_UP, 
+\* @type: SM_STATE;
+SM_INTEGRATE, 
+\* @type: SM_STATE;
+SM_UNSYNC, 
+\* @type: SM_STATE;
+SM_FLOOD, 
+\* @type: SM_STATE;
+SM_WAIT_4_CYCLE_START_CS, 
+\* @type: SM_STATE;
+SM_TENTATIVE_SYNC, 
+\* @type: SM_STATE;
+SM_SYNC, 
+\* @type: SM_STATE;
+SM_STABLE
+
+CONSTANT 
+\* @type: Int;
+sm_integrate_to_sync_threshold
+CONSTANT 
+\* @type: Int;
+sm_unsync_to_sync_threshold
+CONSTANT 
+\* @type: Int;
+sm_tentative_to_sync_threshold
+CONSTANT 
+\* @type: Int;
+sm_sync_to_unsync_threshold_async
+CONSTANT 
+\* @type: Int;
+sm_sync_to_sync_threshold
+CONSTANT 
+\* @type: Int;
+sm_stable_to_unsync_threshold_async
+CONSTANT 
+\* @type: Int;
+sm_stable_to_sync_threshold 
+CONSTANT 
+\* @type: Int;
+sm_cs_offset_timeout 
+CONSTANT 
+\* @type: Int;
+sm_ca_offset_timeout 
+CONSTANT 
+\* @type: Int;
+num_stable_cycles
+CONSTANT 
+\* @type: Int;
+num_unstable_cycles 
+CONSTANT 
+\* @type: Bool;
+sm_poweron_timeout
+CONSTANT 
+\* @type: Bool;
+sm_sleep_timeout
 
 \* CM Constants
-CONSTANTS CM_POWER_UP, CM_INTEGRATE, CM_UNSYNC, CM_TENTATIVE_SYNC, CM_SYNC
+CONSTANTS 
+\* @type: CM_STATE;
+CM_POWER_UP,
+\* @type: CM_STATE;
+CM_INTEGRATE, 
+\* @type: CM_STATE;
+CM_UNSYNC, 
+\* @type: CM_STATE;
+CM_TENTATIVE_SYNC, 
+\* @type: CM_STATE;
+CM_SYNC
 
 
-
-VARIABLES CM_1_messages_in, CM_1_messages_out, CM_1_local_sync_membership, CM_1_local_async_membership, CM_1_local_timer, CM_1_local_clock, CM_1_state, CM_1_local_integration_cycle
-VARIABLES CM_2_local_sync_membership, CM_2_local_async_membership, CM_2_local_timer, CM_2_local_clock, CM_2_state, CM_2_local_integration_cycle
-VARIABLES CM_3_messages_in, CM_3_messages_out, CM_3_local_sync_membership, CM_3_local_async_membership, CM_3_local_timer, CM_3_local_clock, CM_3_state, CM_3_local_integration_cycle
-VARIABLES CM_4_messages_in, CM_4_messages_out, CM_4_local_sync_membership, CM_4_local_async_membership, CM_4_local_timer, CM_4_local_clock, CM_4_state, CM_4_local_integration_cycle
-VARIABLES CM_5_messages_in, CM_5_messages_out, CM_5_local_sync_membership, CM_5_local_async_membership, CM_5_local_timer, CM_5_local_clock, CM_5_state, CM_5_local_integration_cycle
-VARIABLES CM_6_messages_in, CM_6_messages_out, CM_6_local_sync_membership, CM_6_local_async_membership, CM_6_local_timer, CM_6_local_clock, CM_6_state, CM_6_local_integration_cycle
+VARIABLES 
+\* @type: Int -> Bool;
+CM_2_local_sync_membership, 
+\* @type: Int -> Bool;
+CM_2_local_async_membership, 
+\* @type: Int;
+CM_2_local_timer, 
+\* @type: Int;
+CM_2_local_clock, 
+\* @type: CM_STATE;
+CM_2_state, 
+\* @type: Int;
+CM_2_local_integration_cycle
 
 
 
@@ -119,121 +183,9 @@ SM_1 == INSTANCE SM WITH
         SM_priority_timer <- SM_1_priority_timer,
         all_CM_vars <- <<CM_2_messages_out, CM_2_local_sync_membership, CM_2_local_async_membership, CM_2_local_timer, CM_2_local_clock, CM_2_state, CM_2_local_integration_cycle>>
  
- 
-SM_2 == INSTANCE SM WITH 
-        \* Variables
-        sm_master_id <- 2, 
-        SM_default_priority <- 1,
-        sm_message_in <- SM_2_messages_in, 
-        sm_message_out <- SM_2_messages_out,
-        SM_current_priority <- SM_2_current_priority,
-        SM_state <- SM_2_state,
-        SM_local_clock <- SM_2_local_clock,
-        SM_local_integration_cycle <- SM_2_local_integration_cycle,
-        SM_local_async_membership <- SM_2_local_async_membership,
-        SM_local_sync_membership <- SM_2_local_sync_membership,
-        SM_local_timer <- SM_2_local_timer,
-        SM_num_stable_cycles <- SM_2_num_stable_cycles,
-        SM_num_unstable_cycles <- SM_2_num_unstable_cycles,
-        flood_receive <- flood_receive_2,
-        SM_priority_timer <- SM_2_priority_timer,
-        all_CM_vars <- <<CM_2_messages_out, CM_2_local_sync_membership, CM_2_local_async_membership, CM_2_local_timer, CM_2_local_clock, CM_2_state, CM_2_local_integration_cycle>>
-    
-
-SM_3 == INSTANCE SM WITH 
-        \* Variables
-        sm_master_id <- 3, 
-        SM_default_priority <- 1,
-        sm_message_in <- SM_3_messages_in, 
-        sm_message_out <- SM_3_messages_out,
-        SM_current_priority <- SM_3_current_priority,
-        SM_state <- SM_3_state,
-        SM_local_clock <- SM_3_local_clock,
-        SM_local_integration_cycle <- SM_3_local_integration_cycle,
-        SM_local_async_membership <- SM_3_local_async_membership,
-        SM_local_sync_membership <- SM_3_local_sync_membership,
-        SM_local_timer <- SM_3_local_timer,
-        SM_num_stable_cycles <- SM_3_num_stable_cycles,
-        SM_num_unstable_cycles <- SM_3_num_unstable_cycles,
-        flood_receive <- flood_receive_3,
-        SM_priority_timer <- SM_3_priority_timer,
-        all_CM_vars <- <<CM_2_messages_out, CM_2_local_sync_membership, CM_2_local_async_membership, CM_2_local_timer, CM_2_local_clock, CM_2_state, CM_2_local_integration_cycle>>
-
-SM_4 == INSTANCE SM WITH 
-        \* Variables
-        sm_master_id <- 4, 
-        SM_default_priority <- 1,
-        sm_message_in <- SM_4_messages_in, 
-        sm_message_out <- SM_4_messages_out,
-        SM_current_priority <- SM_4_current_priority,
-        SM_state <- SM_4_state,
-        SM_local_clock <- SM_4_local_clock,
-        SM_local_integration_cycle <- SM_4_local_integration_cycle,
-        SM_local_async_membership <- SM_4_local_async_membership,
-        SM_local_sync_membership <- SM_4_local_sync_membership,
-        SM_local_timer <- SM_4_local_timer,
-        SM_num_stable_cycles <- SM_4_num_stable_cycles,
-        SM_num_unstable_cycles <- SM_4_num_unstable_cycles,
-        flood_receive <- flood_receive_4,
-        SM_priority_timer <- SM_4_priority_timer,
-        all_CM_vars <- <<CM_2_messages_out, CM_2_local_sync_membership, CM_2_local_async_membership, CM_2_local_timer, CM_2_local_clock, CM_2_state, CM_2_local_integration_cycle>>
-
-SM_5 == INSTANCE SM WITH 
-        \* Variables
-        sm_master_id <- 5, 
-        SM_default_priority <- 1,
-        sm_message_in <- SM_5_messages_in, 
-        sm_message_out <- SM_5_messages_out,
-        SM_current_priority <- SM_5_current_priority,
-        SM_state <- SM_5_state,
-        SM_local_clock <- SM_5_local_clock,
-        SM_local_integration_cycle <- SM_5_local_integration_cycle,
-        SM_local_async_membership <- SM_5_local_async_membership,
-        SM_local_sync_membership <- SM_5_local_sync_membership,
-        SM_local_timer <- SM_5_local_timer,
-        SM_num_stable_cycles <- SM_5_num_stable_cycles,
-        SM_num_unstable_cycles <- SM_5_num_unstable_cycles,
-        flood_receive <- flood_receive_5,
-        SM_priority_timer <- SM_5_priority_timer,
-        all_CM_vars <- <<CM_2_messages_out, CM_2_local_sync_membership, CM_2_local_async_membership, CM_2_local_timer, CM_2_local_clock, CM_2_state, CM_2_local_integration_cycle>>
-
-
-SM_6 == INSTANCE SM WITH 
-        \* Variables
-        sm_master_id <- 6, 
-        SM_default_priority <- 1,
-        sm_message_in <- SM_6_messages_in, 
-        sm_message_out <- SM_6_messages_out,
-        SM_current_priority <- SM_6_current_priority,
-        SM_state <- SM_6_state,
-        SM_local_clock <- SM_6_local_clock,
-        SM_local_integration_cycle <- SM_6_local_integration_cycle,
-        SM_local_async_membership <- SM_6_local_async_membership,
-        SM_local_sync_membership <- SM_6_local_sync_membership,
-        SM_local_timer <- SM_6_local_timer,
-        SM_num_stable_cycles <- SM_6_num_stable_cycles,
-        SM_num_unstable_cycles <- SM_6_num_unstable_cycles,
-        flood_receive <- flood_receive_6,
-        SM_priority_timer <- SM_6_priority_timer,
-        all_CM_vars <- <<CM_2_messages_out, CM_2_local_sync_membership, CM_2_local_async_membership, CM_2_local_timer, CM_2_local_clock, CM_2_state, CM_2_local_integration_cycle>>
-
-
     
 
  \* -----------------------------------------------------------------  
-
-CM_1 == INSTANCE CM WITH 
-        cm_master_id <- 1, 
-        cm_my_priority <- 1, \**************
-        cm_message_in <- CM_1_messages_in, 
-        cm_message_out <- CM_1_messages_out,
-        CM_local_sync_membership <- CM_1_local_sync_membership,
-        CM_local_async_membership <- CM_1_local_async_membership,
-        CM_local_timer <- CM_1_local_timer,
-        CM_local_clock <- CM_1_local_clock,
-        CM_state <- CM_1_state,
-        CM_local_integration_cycle <- CM_1_local_integration_cycle,
-        all_SM_vars <- <<SM_1_messages_out, SM_1_current_priority, SM_1_priority_timer, SM_1_state, SM_1_local_clock, SM_1_local_integration_cycle, SM_1_local_async_membership, SM_1_local_sync_membership, SM_1_local_timer, SM_1_num_stable_cycles, SM_1_num_unstable_cycles, flood_receive_1>>
 
 
 
@@ -251,57 +203,6 @@ CM_2 == INSTANCE CM WITH
         all_SM_vars <- <<SM_1_messages_out, SM_1_current_priority, SM_1_priority_timer, SM_1_state, SM_1_local_clock, SM_1_local_integration_cycle, SM_1_local_async_membership, SM_1_local_sync_membership, SM_1_local_timer, SM_1_num_stable_cycles, SM_1_num_unstable_cycles, flood_receive_1>>
 
 
-CM_3 == INSTANCE CM WITH 
-        cm_master_id <- 3, 
-        cm_my_priority <- 1, \**************
-        cm_message_in <- CM_3_messages_in, 
-        cm_message_out <- CM_3_messages_out,
-        CM_local_sync_membership <- CM_3_local_sync_membership,
-        CM_local_async_membership <- CM_3_local_async_membership,
-        CM_local_timer <- CM_3_local_timer,
-        CM_local_clock <- CM_3_local_clock,
-        CM_state <- CM_3_state,
-        CM_local_integration_cycle <- CM_3_local_integration_cycle,
-        all_SM_vars <- <<SM_1_messages_out, SM_1_current_priority, SM_1_priority_timer, SM_1_state, SM_1_local_clock, SM_1_local_integration_cycle, SM_1_local_async_membership, SM_1_local_sync_membership, SM_1_local_timer, SM_1_num_stable_cycles, SM_1_num_unstable_cycles, flood_receive_1>>
-
-CM_4 == INSTANCE CM WITH 
-        cm_master_id <- 4, 
-        cm_my_priority <- 1, \**************
-        cm_message_in <- CM_4_messages_in, 
-        cm_message_out <- CM_4_messages_out,
-        CM_local_sync_membership <- CM_4_local_sync_membership,
-        CM_local_async_membership <- CM_4_local_async_membership,
-        CM_local_timer <- CM_4_local_timer,
-        CM_local_clock <- CM_4_local_clock,
-        CM_state <- CM_4_state,
-        CM_local_integration_cycle <- CM_4_local_integration_cycle,
-        all_SM_vars <- <<SM_1_messages_out, SM_1_current_priority, SM_1_priority_timer, SM_1_state, SM_1_local_clock, SM_1_local_integration_cycle, SM_1_local_async_membership, SM_1_local_sync_membership, SM_1_local_timer, SM_1_num_stable_cycles, SM_1_num_unstable_cycles, flood_receive_1>>
-
-CM_5 == INSTANCE CM WITH 
-        cm_master_id <- 5, 
-        cm_my_priority <- 1, \**************
-        cm_message_in <- CM_5_messages_in, 
-        cm_message_out <- CM_5_messages_out,
-        CM_local_sync_membership <- CM_5_local_sync_membership,
-        CM_local_async_membership <- CM_5_local_async_membership,
-        CM_local_timer <- CM_5_local_timer,
-        CM_local_clock <- CM_5_local_clock,
-        CM_state <- CM_5_state,
-        CM_local_integration_cycle <- CM_5_local_integration_cycle,
-        all_SM_vars <- <<SM_1_messages_out, SM_1_current_priority, SM_1_priority_timer, SM_1_state, SM_1_local_clock, SM_1_local_integration_cycle, SM_1_local_async_membership, SM_1_local_sync_membership, SM_1_local_timer, SM_1_num_stable_cycles, SM_1_num_unstable_cycles, flood_receive_1>>
-
-CM_6 == INSTANCE CM WITH 
-        cm_master_id <- 6, 
-        cm_my_priority <- 1, \**************
-        cm_message_in <- CM_6_messages_in, 
-        cm_message_out <- CM_6_messages_out,
-        CM_local_sync_membership <- CM_6_local_sync_membership,
-        CM_local_async_membership <- CM_6_local_async_membership,
-        CM_local_timer <- CM_6_local_timer,
-        CM_local_clock <- CM_6_local_clock,
-        CM_state <- CM_6_state,
-        CM_local_integration_cycle <- CM_6_local_integration_cycle,
-        all_SM_vars <- <<SM_1_messages_out, SM_1_current_priority, SM_1_priority_timer, SM_1_state, SM_1_local_clock, SM_1_local_integration_cycle, SM_1_local_async_membership, SM_1_local_sync_membership, SM_1_local_timer, SM_1_num_stable_cycles, SM_1_num_unstable_cycles, flood_receive_1>>
 
 
 
@@ -312,224 +213,152 @@ CM_6 == INSTANCE CM WITH
 Top_Init ==
         /\ SM_1_messages_in = [j \in TYPE_CM_ids |-> [z \in TYPE_transparent_messages |-> empty_message]]
         /\ SM_1_messages_out = [ch \in TYPE_CM_ids |-> empty_message]
-        /\ CM_1_messages_in = [i \in TYPE_SM_ids |-> empty_message]
-        /\ CM_1_messages_out = [id \in TYPE_SM_ids |-> [tm \in TYPE_transparent_messages |-> empty_message]]
-        
-        /\ SM_2_messages_in = [j \in TYPE_CM_ids |-> [z \in TYPE_transparent_messages |-> empty_message]]
-        /\ SM_2_messages_out = [ch \in TYPE_CM_ids |-> empty_message]
+
         /\ CM_2_messages_in = [i \in TYPE_SM_ids |-> empty_message]
         /\ CM_2_messages_out = [id \in TYPE_SM_ids |-> [tm \in TYPE_transparent_messages |-> empty_message]]
-        
-        /\ SM_3_messages_in = [j \in TYPE_CM_ids |-> [z \in TYPE_transparent_messages |-> empty_message]]
-        /\ SM_3_messages_out = [ch \in TYPE_CM_ids |-> empty_message]
-        /\ CM_3_messages_in = [i \in TYPE_SM_ids |-> empty_message]
-        /\ CM_3_messages_out = [id \in TYPE_SM_ids |-> [tm \in TYPE_transparent_messages |-> empty_message]]        
-        
-        /\ SM_4_messages_in = [j \in TYPE_CM_ids |-> [z \in TYPE_transparent_messages |-> empty_message]]
-        /\ SM_4_messages_out = [ch \in TYPE_CM_ids |-> empty_message]
-        /\ CM_4_messages_in = [i \in TYPE_SM_ids |-> empty_message]
-        /\ CM_4_messages_out = [id \in TYPE_SM_ids |-> [tm \in TYPE_transparent_messages |-> empty_message]]        
-        
-        /\ SM_5_messages_in = [j \in TYPE_CM_ids |-> [z \in TYPE_transparent_messages |-> empty_message]]
-        /\ SM_5_messages_out = [ch \in TYPE_CM_ids |-> empty_message]
-        /\ CM_5_messages_in = [i \in TYPE_SM_ids |-> empty_message]
-        /\ CM_5_messages_out = [id \in TYPE_SM_ids |-> [tm \in TYPE_transparent_messages |-> empty_message]]
-        
-        /\ SM_6_messages_in = [j \in TYPE_CM_ids |-> [z \in TYPE_transparent_messages |-> empty_message]]
-        /\ SM_6_messages_out = [ch \in TYPE_CM_ids |-> empty_message]
-        /\ CM_6_messages_in = [i \in TYPE_SM_ids |-> empty_message]
-        /\ CM_6_messages_out = [id \in TYPE_SM_ids |-> [tm \in TYPE_transparent_messages |-> empty_message]]                
 
-        
         /\ SM_1!SM_Init
-        /\ CM_1!CM_Init
-        /\ SM_2!SM_Init
         /\ CM_2!CM_Init
-        /\ SM_3!SM_Init
-        /\ CM_3!CM_Init
-        /\ SM_4!SM_Init
-        /\ CM_4!CM_Init
-        /\ SM_5!SM_Init
-        /\ CM_5!CM_Init
-        /\ SM_6!SM_Init
-        /\ CM_6!CM_Init
+
           
-   
-           
-\* ACTUAL CONNECTIONS ARE SPECIFIED HERE*******************************     
+          
+          
+Top_Next_Normal == 
+            \*Start CM_2 transitions
+            \/ (
+                \/ CM_2!CM_Trans_POWER_UP_1
+                \/ CM_2!CM_Trans_POWER_UP_2
+                
+                \/ CM_2!CM_Trans_INTEGRATE_2
+                \/ CM_2!CM_Trans_INTEGRATE_3
+                \/ CM_2!CM_Trans_UNSYNC_1
+                \/ CM_2!CM_Trans_UNSYNC_2
+                \/ CM_2!CM_Trans_UNSYNC_3
+                \/ CM_2!CM_Trans_TENTATIVE_SYNC_1
+                \/ CM_2!CM_Trans_TENTATIVE_SYNC_2
+                \/ CM_2!CM_Trans_SYNC_1
+                \/ CM_2!CM_Trans_SYNC_2
+                \/ CM_2!CM_Trans_ELSE
+                ) \*End CM_2 transitions
+        
+            
+            \*Start SM_1 transitions
+            \/  (/\ (
+                    \/ SM_1!SM_Trans_POWER_UP_1
+                    \/ SM_1!SM_Trans_POWER_UP_2
+                    \/ SM_1!SM_Trans_POWER_UP_3
+                    \/ SM_1!SM_Trans_POWER_UP_4
+                    \/ SM_1!SM_Trans_POWER_UP_5
+                    \/ SM_1!SM_Trans_POWER_UP_6
+                    \/ SM_1!SM_Trans_POWER_UP_7
+                    \/ SM_1!SM_Trans_POWER_UP_8
+                    \/ SM_1!SM_Trans_POWER_UP_9
+                    \/ SM_1!SM_Trans_INTEGRATE_1
+                    \/ SM_1!SM_Trans_INTEGRATE_2
+                    \/ SM_1!SM_Trans_INTEGRATE_3
+                    \/ SM_1!SM_Trans_INTEGRATE_4
+                    
+                    \/ SM_1!SM_Trans_UNSYNC_1
+                    \/ SM_1!SM_Trans_UNSYNC_2
+                    \/ SM_1!SM_Trans_UNSYNC_3
+                    \/ SM_1!SM_Trans_UNSYNC_4
+                    \/ SM_1!SM_Trans_UNSYNC_5
+                    
+                    \/ SM_1!SM_Trans_UNSYNC_7
+                    \/ SM_1!SM_Trans_FLOOD_1
+                    \/ SM_1!SM_Trans_FLOOD_2
+                    \/ SM_1!SM_Trans_FLOOD_3
+                    \/ SM_1!SM_Trans_FLOOD_4
+                    \/ SM_1!SM_Trans_FLOOD_5
+                    \/ SM_1!SM_Trans_FLOOD_6
+                    \/ SM_1!SM_Trans_FLOOD_7
+                    \/ SM_1!SM_Trans_WAIT_4_CYCLE_START_CS_1
+                    \/ SM_1!SM_Trans_WAIT_4_CYCLE_START_CS_2
+                    \/ SM_1!SM_Trans_WAIT_4_CYCLE_START_CS_3
+                    \/ SM_1!SM_Trans_WAIT_4_CYCLE_START_CS_4
+                    \/ SM_1!SM_Trans_WAIT_4_CYCLE_START_CS_5
+                    \/ SM_1!SM_Trans_TENTATIVE_SYNC_1
+                    \/ SM_1!SM_Trans_TENTATIVE_SYNC_2
+                    \/ SM_1!SM_Trans_TENTATIVE_SYNC_3
+                    \/ SM_1!SM_Trans_TENTATIVE_SYNC_4
+                    \/ SM_1!SM_Trans_TENTATIVE_SYNC_5
+                    \/ SM_1!SM_Trans_TENTATIVE_SYNC_6
+                    \/ SM_1!SM_Trans_SYNC_1
+                    \/ SM_1!SM_Trans_SYNC_2
+                    \/ SM_1!SM_Trans_SYNC_3
+                    \/ SM_1!SM_Trans_SYNC_4
+                    \/ SM_1!SM_Trans_SYNC_5
+                    \/ SM_1!SM_Trans_SYNC_6
+                    \/ SM_1!SM_Trans_SYNC_7
+                    \/ SM_1!SM_Trans_SYNC_8
+                    \/ SM_1!SM_Trans_SYNC_9
+                    \/ SM_1!SM_Trans_SYNC_10
+                    \/ SM_1!SM_Trans_STABLE_1
+                    \/ SM_1!SM_Trans_STABLE_2
+                    \/ SM_1!SM_Trans_STABLE_3
+                    \/ SM_1!SM_Trans_STABLE_4
+                    \/ SM_1!SM_Trans_STABLE_5
+                    \/ SM_1!SM_Trans_STABLE_6
+                    \/ SM_1!SM_Trans_STABLE_7
+                    \/ SM_1!SM_Trans_ELSE
+                    )
+    \*            /\ SM_Priority_Next
+                    /\ SM_1_priority_timer' = 7 \*****TEMPORARY TEST  
+                
+                ) \*End SM_1 transitions
+  
+                
+Top_Next_Low_Priority == 
+                    \/ CM_2!CM_Trans_INTEGRATE_1
+                    \/ (/\ (
+                                \/ SM_1!SM_Trans_INTEGRATE_5
+                                \/ SM_1!SM_Trans_UNSYNC_6
+                            )
+                        /\ SM_1_priority_timer' = 7
+                        )
+          
+
+
+\* ACTUAL CONNECTIONS ARE SPECIFIED HERE*******************************  
+
+\* @type: Bool;
 Top_Next == 
         \* SM1 CONNECTIONS
-        /\ CM_1_messages_in' = <<SM_1_messages_out[1], empty_message, empty_message, empty_message, empty_message, empty_message>>
+        
+        /\ CM_2_messages_in' =  [i \in 1..6 |-> IF i = 1 THEN SM_1_messages_out[2] ELSE empty_message]
         /\ SM_1_messages_in' = 
                 [j \in TYPE_CM_ids |-> [z \in TYPE_transparent_messages |->
-                        CM_1_messages_out[1][z]
+                        CM_2_messages_out[1][z]
                 ]]
-           
-        /\ CM_3_messages_in' = <<SM_1_messages_out[3], empty_message, empty_message, empty_message, empty_message, empty_message>>
-        /\ SM_1_messages_in' = 
-                [j \in TYPE_CM_ids |-> [z \in TYPE_transparent_messages |->
-                        CM_3_messages_out[1][z]
-                ]] 
                 
-        /\ CM_5_messages_in' = <<SM_1_messages_out[5], empty_message, empty_message, empty_message, empty_message, empty_message>>
-        /\ SM_1_messages_in' = 
-                [j \in TYPE_CM_ids |-> [z \in TYPE_transparent_messages |->
-                        CM_5_messages_out[1][z]
-                ]]   
+\*        /\  (
+\*                \/ SM_1!SM_Next_State
+\*                \/ CM_2!CM_Next_State
+\*            )  
+
+
+        /\ IF ENABLED Top_Next_Normal THEN Top_Next_Normal ELSE Top_Next_Low_Priority
                 
-        \* SM2 CONNECTIONS              
-        /\ CM_1_messages_in' = <<SM_2_messages_out[1], empty_message, empty_message, empty_message, empty_message, empty_message>>
-        /\ SM_2_messages_in' = 
-                [j \in TYPE_CM_ids |-> [z \in TYPE_transparent_messages |->
-                        CM_1_messages_out[2][z]
-                ]]
-           
-        /\ CM_3_messages_in' = <<SM_2_messages_out[3], empty_message, empty_message, empty_message, empty_message, empty_message>>
-        /\ SM_2_messages_in' = 
-                [j \in TYPE_CM_ids |-> [z \in TYPE_transparent_messages |->
-                        CM_3_messages_out[2][z]
-                ]] 
                 
-        /\ CM_5_messages_in' = <<SM_2_messages_out[5], empty_message, empty_message, empty_message, empty_message, empty_message>>
-        /\ SM_2_messages_in' = 
-                [j \in TYPE_CM_ids |-> [z \in TYPE_transparent_messages |->
-                        CM_5_messages_out[2][z]
-                ]] 
-                
-        \* SM3 CONNECTIONS
-        /\ CM_1_messages_in' = <<SM_3_messages_out[1], empty_message, empty_message, empty_message, empty_message, empty_message>>
-        /\ SM_3_messages_in' = 
-                [j \in TYPE_CM_ids |-> [z \in TYPE_transparent_messages |->
-                        CM_1_messages_out[3][z]
-                ]]
-           
-        /\ CM_3_messages_in' = <<SM_1_messages_out[3], empty_message, empty_message, empty_message, empty_message, empty_message>>
-        /\ SM_3_messages_in' = 
-                [j \in TYPE_CM_ids |-> [z \in TYPE_transparent_messages |->
-                        CM_3_messages_out[3][z]
-                ]] 
-                
-        /\ CM_5_messages_in' = <<SM_3_messages_out[5], empty_message, empty_message, empty_message, empty_message, empty_message>>
-        /\ SM_3_messages_in' = 
-                [j \in TYPE_CM_ids |-> [z \in TYPE_transparent_messages |->
-                        CM_5_messages_out[3][z]
-                ]]  
-                
-        \* SM4 CONNECTIONS
-        /\ CM_2_messages_in' = <<SM_4_messages_out[2], empty_message, empty_message, empty_message, empty_message, empty_message>>
-        /\ SM_4_messages_in' = 
-                [j \in TYPE_CM_ids |-> [z \in TYPE_transparent_messages |->
-                        CM_2_messages_out[4][z]
-                ]]
-           
-        /\ CM_4_messages_in' = <<SM_4_messages_out[4], empty_message, empty_message, empty_message, empty_message, empty_message>>
-        /\ SM_4_messages_in' = 
-                [j \in TYPE_CM_ids |-> [z \in TYPE_transparent_messages |->
-                        CM_4_messages_out[4][z]
-                ]] 
-                
-        /\ CM_6_messages_in' = <<SM_4_messages_out[6], empty_message, empty_message, empty_message, empty_message, empty_message>>
-        /\ SM_4_messages_in' = 
-                [j \in TYPE_CM_ids |-> [z \in TYPE_transparent_messages |->
-                        CM_6_messages_out[4][z]
-                ]] 
-                
-        \* SM5 CONNECTIONS
-        /\ CM_2_messages_in' = <<SM_5_messages_out[2], empty_message, empty_message, empty_message, empty_message, empty_message>>
-        /\ SM_5_messages_in' = 
-                [j \in TYPE_CM_ids |-> [z \in TYPE_transparent_messages |->
-                        CM_2_messages_out[5][z]
-                ]]
-           
-        /\ CM_4_messages_in' = <<SM_5_messages_out[4], empty_message, empty_message, empty_message, empty_message, empty_message>>
-        /\ SM_5_messages_in' = 
-                [j \in TYPE_CM_ids |-> [z \in TYPE_transparent_messages |->
-                        CM_4_messages_out[5][z]
-                ]] 
-                
-        /\ CM_6_messages_in' = <<SM_5_messages_out[6], empty_message, empty_message, empty_message, empty_message, empty_message>>
-        /\ SM_5_messages_in' = 
-                [j \in TYPE_CM_ids |-> [z \in TYPE_transparent_messages |->
-                        CM_6_messages_out[5][z]
-                ]]   
-                
-        \* SM6 CONNECTIONS
-        /\ CM_2_messages_in' = <<SM_6_messages_out[2], empty_message, empty_message, empty_message, empty_message, empty_message>>
-        /\ SM_6_messages_in' = 
-                [j \in TYPE_CM_ids |-> [z \in TYPE_transparent_messages |->
-                        CM_2_messages_out[6][z]
-                ]]
-           
-        /\ CM_4_messages_in' = <<SM_6_messages_out[4], empty_message, empty_message, empty_message, empty_message, empty_message>>
-        /\ SM_6_messages_in' = 
-                [j \in TYPE_CM_ids |-> [z \in TYPE_transparent_messages |->
-                        CM_4_messages_out[6][z]
-                ]] 
-                
-        /\ CM_6_messages_in' = <<SM_6_messages_out[6], empty_message, empty_message, empty_message, empty_message, empty_message>>
-        /\ SM_6_messages_in' = 
-                [j \in TYPE_CM_ids |-> [z \in TYPE_transparent_messages |->
-                        CM_6_messages_out[6][z]
-                ]]         
-           
-           
-           
-                
-        /\  (
-                \/ SM_1!SM_Next_State
-                \/ CM_1!CM_Next_State
-                \/ SM_2!SM_Next_State
-                \/ CM_2!CM_Next_State
-                \/ SM_3!SM_Next_State
-                \/ CM_3!CM_Next_State
-                \/ SM_4!SM_Next_State
-                \/ CM_4!CM_Next_State
-                \/ SM_5!SM_Next_State
-                \/ CM_5!CM_Next_State
-                \/ SM_6!SM_Next_State
-                \/ CM_6!CM_Next_State
-            )    
+
+              
+            
+              
+              
+              
+              
+              
               
         
+        
+SM_1_vars == <<SM_1_messages_in, SM_1_messages_out, SM_1_current_priority, SM_1_priority_timer, SM_1_state, SM_1_local_clock, SM_1_local_integration_cycle, SM_1_local_async_membership, SM_1_local_sync_membership, SM_1_local_timer, SM_1_num_stable_cycles, SM_1_num_unstable_cycles, flood_receive_1>>
+CM_2_vars == <<CM_2_messages_in, CM_2_messages_out, CM_2_local_sync_membership, CM_2_local_async_membership, CM_2_local_timer, CM_2_local_clock, CM_2_state, CM_2_local_integration_cycle>>                
+allVars == <<SM_1_vars, CM_2_vars>>
+
+\* Forces Model to Progress. Avoids 'stuttering' step.
+Top_Next_Fairness == WF_allVars(Top_Next)
             
             
-\*Top_Type_OK == 
-\*        /\ SM_messages_out \in TYPE_SM_messages_out
-\*        /\ CM_messages_out \in TYPE_CM_messages_out
-
-
-\*[S -> T]: Set of functions f with f[x] \in T for x \in S
-\*TYPE_membership == [TYPE_SM_ids -> BOOLEAN]
-
-
-
-\*TypeOK ==   /\ max_SM \in 0..6
-\*            /\ max_channels \in 0..6 
-\*            /\ SM_current_priority \in TYPE_SM_priority
-\*            /\ SM_new_priority \in TYPE_SM_priority
-        
-        
-        
-        
-\*CM_messages_in = 
-\*      [[j:TYPE_CM_ids] [[i:TYPE_SM_ids] 
-\*      IF SM_messages_out[i][j]/=empty_message THEN
-\*        IF (j=1 OR j=3 OR j=5) AND
-\*          ((before_clique_connectivity_SM_out[i][j] AND before_clique_connectivity_CM_in_from_SM[j][i]) OR
-\*          (before_clique_connectivity_CM_in_from_CM[j][j+1] AND before_clique_connectivity_CM_out_to_CM[j+1][j] AND                                             
-\*           before_clique_connectivity_SM_out[i][j+1] AND before_clique_connectivity_CM_in_from_SM[j+1][i])) 
-\*        THEN SM_messages_out[i][j]
-\*        ELSIF (j=2 OR j=4 OR j=6) AND
-\*          ((before_clique_connectivity_SM_out[i][j] AND before_clique_connectivity_CM_in_from_SM[j][i]) OR
-\*          (before_clique_connectivity_CM_in_from_CM[j][j-1] AND before_clique_connectivity_CM_out_to_CM[j-1][j] AND                                             
-\*           before_clique_connectivity_SM_out[i][j-1] AND before_clique_connectivity_CM_in_from_SM[j-1][i])) 
-\*        THEN SM_messages_out[i][j]
-\*        ELSE empty_message  
-\*        ENDIF
-\*      ELSE empty_message    
-\*      ENDIF]];        
-
-
 
 
 \* Part of SM Init:
@@ -554,8 +383,6 @@ Top_Next ==
 
 
 
-
-
 \*
 \*INPUT
 \*
@@ -570,16 +397,9 @@ Top_Next ==
 
 
 
-
-
-
-
-
-
 =============================================================================
 \* Modification History
-\* Last modified Thu Mar 26 06:02:55 MDT 2026 by chase
+\* Last modified Fri May 01 21:36:27 MDT 2026 by chase
 \* Created Mon Mar 02 19:42:40 MST 2026 by chase
-
 
 
