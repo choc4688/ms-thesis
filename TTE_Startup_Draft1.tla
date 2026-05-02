@@ -359,6 +359,18 @@ allVars == <<SM_1_vars, CM_2_vars>>
 Top_Next_Fairness == WF_allVars(Top_Next)
             
             
+Top_Spec == 
+    /\ Top_Init
+    /\ [][Top_Next]_allVars
+    /\ Top_Next_Fairness
+    /\ <>(CM_2_state = CM_INTEGRATE)
+    /\ <>(SM_1_state = SM_UNSYNC)
+    /\ WF_SM_1_messages_out(SM_1!SM_Trans_INTEGRATE_3)
+    /\ WF_CM_2_messages_out(CM_2!CM_Trans_UNSYNC_1)
+    /\ WF_SM_1_local_timer(SM_1!SM_Trans_UNSYNC_3)
+    /\ WF_SM_1_messages_out(SM_1!SM_Trans_FLOOD_5)
+    /\ WF_SM_1_messages_out(SM_1!SM_Trans_WAIT_4_CYCLE_START_CS_5)
+    /\ WF_SM_1_messages_out(SM_1!SM_Trans_TENTATIVE_SYNC_5)            
 
 
 \* Part of SM Init:
@@ -399,7 +411,7 @@ Top_Next_Fairness == WF_allVars(Top_Next)
 
 =============================================================================
 \* Modification History
-\* Last modified Fri May 01 21:36:27 MDT 2026 by chase
+\* Last modified Fri May 01 23:18:48 MDT 2026 by chase
 \* Created Mon Mar 02 19:42:40 MST 2026 by chase
 
 
