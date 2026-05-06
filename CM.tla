@@ -14,11 +14,11 @@ TYPE_CM_states == {CM_POWER_UP, CM_INTEGRATE, CM_UNSYNC, CM_TENTATIVE_SYNC, CM_S
  cm_integrate_to_wait_threshold == 2
  cm_unsync_to_sync_threshold == 1\*3 (Temporary Testing in 1SM-1CM setup)*************
  cm_unsync_to_tentative_threshold == 2
- cm_tentative_to_unsync_threshold_async == 2
- cm_tentative_to_unsync_threshold_sync == 2
- cm_tentative_to_sync_threshold == 3
+ cm_tentative_to_unsync_threshold_async == 1\*2 (Temporary Testing in 1SM-1CM setup)*************
+ cm_tentative_to_unsync_threshold_sync == 1\*2 (Temporary Testing in 1SM-1CM setup)*************
+ cm_tentative_to_sync_threshold == 1\*3 (Temporary Testing in 1SM-1CM setup)*************
  cm_sync_to_unsync_threshold == 2
- cm_sync_to_sync_threshold == 3
+ cm_sync_to_sync_threshold == 1\*3 (Temporary Testing in 1SM-1CM setup)*************
 
 cm_compress_int == 0 \* Time when integration messages will be compressed by CM
 
@@ -306,6 +306,7 @@ CM_Trans_UNSYNC_1 ==
         /\ CM_state = CM_UNSYNC
         /\ ~(cm_best_in_message.msg_type = integration /\ mem2nat[cm_best_in_message.membership_new] >= cm_unsync_to_sync_threshold)
         /\ ~(cm_best_in_message.msg_type = integration /\ mem2nat[cm_best_in_message.membership_new] >= cm_unsync_to_tentative_threshold)
+\*        /\ ~(cm_message_out = next_cm_message_out)
   
         /\ CM_state' = CM_UNSYNC
         /\ CM_local_timer' = 0
@@ -494,11 +495,11 @@ CM_Next_State ==
             \/ CM_Trans_TENTATIVE_SYNC_2
             \/ CM_Trans_SYNC_1
             \/ CM_Trans_SYNC_2
-            \/ CM_Trans_ELSE
+\*            \/ CM_Trans_ELSE
 
 
 
 =============================================================================
 \* Modification History
-\* Last modified Fri Apr 24 05:18:49 MDT 2026 by chase
+\* Last modified Tue May 05 12:44:54 MDT 2026 by chase
 \* Created Wed Mar 25 20:50:50 MDT 2026 by chase

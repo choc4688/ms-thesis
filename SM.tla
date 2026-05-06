@@ -2024,7 +2024,7 @@ SM_Next_State ==
                 \/ SM_Trans_STABLE_5
                 \/ SM_Trans_STABLE_6
                 \/ SM_Trans_STABLE_7
-                \/ SM_Trans_ELSE
+\*                \/ SM_Trans_ELSE
                 )
 \*            /\ SM_Priority_Next
                 /\ SM_priority_timer' = sm_priority_timeout \*****TEMPORARY TEST
@@ -2078,5 +2078,5 @@ TypeOK ==   /\ max_SM \in 0..6
 
 =============================================================================
 \* Modification History
-\* Last modified Fri May 01 21:13:23 MDT 2026 by chase
+\* Last modified Tue May 05 12:41:59 MDT 2026 by chase
 \* Created Wed Mar 25 20:53:10 MDT 2026 by chase
