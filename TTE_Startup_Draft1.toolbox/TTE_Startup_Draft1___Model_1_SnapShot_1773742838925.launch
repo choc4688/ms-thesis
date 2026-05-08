@@ -4,33 +4,32 @@
     <intAttribute key="collectCoverage" value="1"/>
     <stringAttribute key="configurationName" value="Model_1_SnapShot_1773742838925"/>
     <booleanAttribute key="deferLiveness" value="false"/>
-    <intAttribute key="dfidDepth" value="100"/>
+    <intAttribute key="dfidDepth" value="2"/>
     <booleanAttribute key="dfidMode" value="false"/>
     <intAttribute key="distributedFPSetCount" value="0"/>
-    <stringAttribute key="distributedNetworkInterface" value="10.0.0.131"/>
+    <stringAttribute key="distributedNetworkInterface" value="10.1.212.51"/>
     <intAttribute key="distributedNodesCount" value="1"/>
     <stringAttribute key="distributedTLC" value="off"/>
-    <stringAttribute key="distributedTLCVMArgs" value=""/>
+    <stringAttribute key="distributedTLCVMArgs" value="-Xmx8G"/>
     <intAttribute key="fpBits" value="1"/>
-    <intAttribute key="fpIndex" value="70"/>
+    <intAttribute key="fpIndex" value="18"/>
     <booleanAttribute key="fpIndexRandom" value="true"/>
-    <intAttribute key="maxHeapSize" value="70"/>
+    <intAttribute key="maxHeapSize" value="50"/>
     <intAttribute key="maxSetSize" value="1000000"/>
     <booleanAttribute key="mcMode" value="true"/>
     <stringAttribute key="modelBehaviorInit" value="/\ Top_Init"/>
     <stringAttribute key="modelBehaviorNext" value="/\ Top_Next"/>
-    <stringAttribute key="modelBehaviorSpec" value="/\ Top_Init&#13;&#10;/\ [][Top_Next]_allVars&#13;&#10;/\ Top_Next_Fairness&#13;&#10;/\ &lt;&gt;(CM_2_state = CM_INTEGRATE)&#13;&#10;/\ &lt;&gt;(SM_1_state = SM_UNSYNC)&#13;&#10;/\ WF_SM_1_messages_out(SM_1!SM_Trans_INTEGRATE_3)&#13;&#10;/\ WF_CM_2_messages_out(CM_2!CM_Trans_UNSYNC_1)&#13;&#10;/\ WF_SM_1_local_timer(SM_1!SM_Trans_UNSYNC_3)&#13;&#10;/\ WF_SM_1_messages_out(SM_1!SM_Trans_FLOOD_5)&#13;&#10;/\ WF_SM_1_messages_out(SM_1!SM_Trans_WAIT_4_CYCLE_START_CS_5)&#13;&#10;/\ WF_SM_1_messages_out(SM_1!SM_Trans_TENTATIVE_SYNC_5)"/>
+    <stringAttribute key="modelBehaviorSpec" value="Top_Spec"/>
     <intAttribute key="modelBehaviorSpecType" value="1"/>
-    <stringAttribute key="modelBehaviorVars" value="CM_2_local_sync_membership, CM_2_local_clock, SM_1_num_stable_cycles, SM_1_current_priority, CM_2_local_async_membership, CM_2_local_timer, CM_2_messages_out, SM_1_local_sync_membership, SM_1_priority_timer, SM_1_messages_in, SM_1_local_integration_cycle, SM_1_num_unstable_cycles, SM_1_local_async_membership, SM_1_local_clock, CM_2_state, SM_1_messages_out, CM_2_local_integration_cycle, SM_1_state, flood_receive_1, SM_1_local_timer, CM_2_messages_in"/>
+    <stringAttribute key="modelBehaviorVars" value="CM_1_to_SM_1_Link, CM_1_local_sync_membership, SM_1_num_stable_cycles, SM_1_current_priority, CM_1_local_async_membership, CM_1_local_clock, SM_1_local_sync_membership, SM_1_to_CM_1_Link, SM_1_priority_timer, SM_1_coldstart_priority, CM_1_local_integration_cycle, SM_1_local_integration_cycle, CM_1_local_timer, CM_1_state, SM_1_num_unstable_cycles, SM_1_local_async_membership, SM_1_local_clock, SM_1_coldstart_ack_priority, SM_1_integration_priority, SM_1_state, flood_receive_1, SM_1_local_timer"/>
     <stringAttribute key="modelComments" value=""/>
     <booleanAttribute key="modelCorrectnessCheckDeadlock" value="true"/>
-    <listAttribute key="modelCorrectnessInvariants"/>
+    <listAttribute key="modelCorrectnessInvariants">
+        <listEntry value="1~(SM_1_state = SM_SYNC)"/>
+    </listAttribute>
     <listAttribute key="modelCorrectnessProperties">
-        <listEntry value="1&lt;&gt;(CM_2_state = CM_INTEGRATE)"/>
-        <listEntry value="1&lt;&gt;(SM_1_state = SM_INTEGRATE)"/>
-        <listEntry value="0WF_CM_2_state(CM_2!CM_Trans_POWER_UP_2)"/>
-        <listEntry value="1&lt;&gt;(CM_2_state = CM_SYNC)"/>
-        <listEntry value="1&lt;&gt;(SM_1_state = SM_SYNC)"/>
+        <listEntry value="1&lt;&gt;(CM_1_state = CM_SYNC)"/>
+        <listEntry value="0&lt;&gt;(SM_1_state = SM_SYNC)"/>
     </listAttribute>
     <intAttribute key="modelEditorOpenTabs" value="14"/>
     <stringAttribute key="modelExpressionEval" value=""/>
@@ -49,14 +48,14 @@
         <listEntry value="sm_stable_to_sync_threshold;;2;0;0"/>
         <listEntry value="sm_sync_to_unsync_threshold_async;;2;0;0"/>
         <listEntry value="sm_ca_offset_timeout;;3;0;0"/>
-        <listEntry value="integration_cycle_duration;;1;0;0"/>
+        <listEntry value="integration_cycle_duration;;5;0;0"/>
         <listEntry value="start_SM_TENTATIVE_SYNC;;FALSE;0;0"/>
         <listEntry value="start_SM_UNSYNC;;FALSE;0;0"/>
         <listEntry value="start_SM_INTEGRATE;;TRUE;0;0"/>
         <listEntry value="start_SM_STABLE;;FALSE;0;0"/>
         <listEntry value="start_SM_SYNC;;FALSE;0;0"/>
-        <listEntry value="max_SM;;6;0;0"/>
-        <listEntry value="max_channels;;6;0;0"/>
+        <listEntry value="max_SM;;1;0;0"/>
+        <listEntry value="max_channels;;1;0;0"/>
         <listEntry value="start_SM_WAIT_4_CYCLE_START_CS;;FALSE;0;0"/>
         <listEntry value="start_SM_FLOOD;;FALSE;0;0"/>
         <listEntry value="SM_WAIT_4_CYCLE_START_CS;;SM_WAIT_4_CYCLE_START_CS;1;0"/>
@@ -90,15 +89,13 @@
     <booleanAttribute key="recover" value="false"/>
     <stringAttribute key="result.mail.address" value=""/>
     <intAttribute key="simuAril" value="-1"/>
-    <intAttribute key="simuDepth" value="100"/>
-    <intAttribute key="simuSeed" value="-1"/>
+    <intAttribute key="simuDepth" value="2"/>
+    <intAttribute key="simuSeed" value="1"/>
     <stringAttribute key="specName" value="TTE_Startup_Draft1"/>
     <stringAttribute key="tlcResourcesProfile" value="local custom"/>
     <listAttribute key="traceExploreExpressions">
-        <listEntry value="1cs_ignore_states_ignore"/>
-        <listEntry value="1cs_ignore_states_in"/>
-        <listEntry value="1best_in_message.msg_type = integration"/>
-        <listEntry value="1(mem2nat[best_in_message.membership_new] &gt;= sm_integrate_to_sync_threshold)"/>
+        <listEntry value="0CM_1!compressed_membership"/>
+        <listEntry value="1SM_1!current_async"/>
     </listAttribute>
     <stringAttribute key="view" value=""/>
     <booleanAttribute key="visualizeStateGraph" value="false"/>

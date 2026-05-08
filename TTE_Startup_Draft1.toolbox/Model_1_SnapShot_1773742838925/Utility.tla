@@ -145,13 +145,13 @@ CONSTANT
 mem2natWithIndex(a_membership, idx) ==
     LET
         b1 == IF idx <= 1 /\ a_membership[1] THEN 1 ELSE 0
-        b2 == IF idx <= 2 /\ a_membership[2] THEN 1 ELSE 0
-        b3 == IF idx <= 3 /\ a_membership[3] THEN 1 ELSE 0
-        b4 == IF idx <= 4 /\ a_membership[4] THEN 1 ELSE 0
-        b5 == IF idx <= 5 /\ a_membership[5] THEN 1 ELSE 0
-        b6 == IF idx <= 6 /\ a_membership[6] THEN 1 ELSE 0
+\*        b2 == IF idx <= 2 /\ a_membership[2] THEN 1 ELSE 0
+\*        b3 == IF idx <= 3 /\ a_membership[3] THEN 1 ELSE 0
+\*        b4 == IF idx <= 4 /\ a_membership[4] THEN 1 ELSE 0
+\*        b5 == IF idx <= 5 /\ a_membership[5] THEN 1 ELSE 0
+\*        b6 == IF idx <= 6 /\ a_membership[6] THEN 1 ELSE 0
     IN
-        b1 + b2 + b3 + b4 + b5 + b6
+        b1 \*+ b2 + b3 + b4 + b5 + b6
 
 
 
@@ -195,5 +195,5 @@ mem2nat[
 
 =============================================================================
 \* Modification History
-\* Last modified Fri Apr 24 01:13:46 MDT 2026 by chase
+\* Last modified Wed May 06 15:04:44 MDT 2026 by chase
 \* Created Wed Mar 25 21:05:02 MDT 2026 by chase

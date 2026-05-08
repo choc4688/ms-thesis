@@ -38,100 +38,114 @@ CONSTANTS SM_POWER_UP, SM_INTEGRATE, SM_UNSYNC, SM_FLOOD, SM_WAIT_4_CYCLE_START_
 TYPE_SM_states == {SM_POWER_UP, SM_INTEGRATE, SM_UNSYNC, SM_FLOOD, SM_WAIT_4_CYCLE_START_CS, SM_TENTATIVE_SYNC, SM_SYNC, SM_STABLE}
 
 
-
+VARIABLES sm_channel_1_in, sm_channel_1_out
 
 
 \*----------------------------------------------------------------------------------------------------------------------------------------------
 \* Functions to identify the highest priority integration message that has the largest membership vector, among all incoming messages
  
-max_message[
-    msg_in \in [TYPE_CM_ids -> [TYPE_transparent_messages -> TYPE_message]],
-    idx \in TYPE_integration_cycles,
-    integration_priority \in TYPE_SM_priority
-] ==
-    IF msg_in[1][idx].priority = integration_priority /\
-        (mem2nat[msg_in[1][idx].membership_new] >= mem2nat[msg_in[2][idx].membership_new] \/
-         msg_in[2][idx].priority < integration_priority) /\
-        (mem2nat[msg_in[1][idx].membership_new] >= mem2nat[msg_in[3][idx].membership_new] \/
-         msg_in[3][idx].priority < integration_priority) /\
-        (mem2nat[msg_in[1][idx].membership_new] >= mem2nat[msg_in[4][idx].membership_new] \/
-         msg_in[4][idx].priority < integration_priority) /\
-        (mem2nat[msg_in[1][idx].membership_new] >= mem2nat[msg_in[5][idx].membership_new] \/
-         msg_in[5][idx].priority < integration_priority) /\
-        (mem2nat[msg_in[1][idx].membership_new] >= mem2nat[msg_in[6][idx].membership_new] \/
-         msg_in[6][idx].priority < integration_priority)
-    THEN msg_in[1][idx]
-    ELSE IF msg_in[2][idx].priority = integration_priority /\
-             (mem2nat[msg_in[2][idx].membership_new] >= mem2nat[msg_in[1][idx].membership_new] \/
-              msg_in[1][idx].priority < integration_priority) /\
-             (mem2nat[msg_in[2][idx].membership_new] >= mem2nat[msg_in[3][idx].membership_new] \/
-              msg_in[3][idx].priority < integration_priority) /\
-             (mem2nat[msg_in[2][idx].membership_new] >= mem2nat[msg_in[4][idx].membership_new] \/
-              msg_in[4][idx].priority < integration_priority) /\
-             (mem2nat[msg_in[2][idx].membership_new] >= mem2nat[msg_in[5][idx].membership_new] \/
-              msg_in[5][idx].priority < integration_priority) /\
-             (mem2nat[msg_in[2][idx].membership_new] >= mem2nat[msg_in[6][idx].membership_new] \/
-              msg_in[6][idx].priority < integration_priority)
-    THEN msg_in[2][idx]
-    ELSE IF msg_in[3][idx].priority = integration_priority /\
-             (mem2nat[msg_in[3][idx].membership_new] >= mem2nat[msg_in[1][idx].membership_new] \/
-              msg_in[1][idx].priority < integration_priority) /\
-             (mem2nat[msg_in[3][idx].membership_new] >= mem2nat[msg_in[2][idx].membership_new] \/
-              msg_in[2][idx].priority < integration_priority) /\
-             (mem2nat[msg_in[3][idx].membership_new] >= mem2nat[msg_in[4][idx].membership_new] \/
-              msg_in[4][idx].priority < integration_priority) /\
-             (mem2nat[msg_in[3][idx].membership_new] >= mem2nat[msg_in[5][idx].membership_new] \/
-              msg_in[5][idx].priority < integration_priority) /\
-             (mem2nat[msg_in[3][idx].membership_new] >= mem2nat[msg_in[6][idx].membership_new] \/
-              msg_in[6][idx].priority < integration_priority)
-    THEN msg_in[3][idx]
-    ELSE IF msg_in[4][idx].priority = integration_priority /\
-         (mem2nat[msg_in[4][idx].membership_new] >= mem2nat[msg_in[1][idx].membership_new] \/
-          msg_in[1][idx].priority < integration_priority) /\
-         (mem2nat[msg_in[4][idx].membership_new] >= mem2nat[msg_in[2][idx].membership_new] \/
-          msg_in[2][idx].priority < integration_priority) /\
-         (mem2nat[msg_in[4][idx].membership_new] >= mem2nat[msg_in[3][idx].membership_new] \/
-          msg_in[3][idx].priority < integration_priority) /\
-         (mem2nat[msg_in[4][idx].membership_new] >= mem2nat[msg_in[5][idx].membership_new] \/
-          msg_in[5][idx].priority < integration_priority) /\
-         (mem2nat[msg_in[4][idx].membership_new] >= mem2nat[msg_in[6][idx].membership_new] \/
-          msg_in[6][idx].priority < integration_priority)
-    THEN msg_in[4][idx]
-    ELSE IF msg_in[5][idx].priority = integration_priority /\
-         (mem2nat[msg_in[5][idx].membership_new] >= mem2nat[msg_in[1][idx].membership_new] \/
-          msg_in[1][idx].priority < integration_priority) /\
-         (mem2nat[msg_in[5][idx].membership_new] >= mem2nat[msg_in[2][idx].membership_new] \/
-          msg_in[2][idx].priority < integration_priority) /\
-         (mem2nat[msg_in[5][idx].membership_new] >= mem2nat[msg_in[3][idx].membership_new] \/
-          msg_in[3][idx].priority < integration_priority) /\
-         (mem2nat[msg_in[5][idx].membership_new] >= mem2nat[msg_in[4][idx].membership_new] \/
-          msg_in[4][idx].priority < integration_priority) /\
-         (mem2nat[msg_in[5][idx].membership_new] >= mem2nat[msg_in[6][idx].membership_new] \/
-          msg_in[6][idx].priority < integration_priority)
-    THEN msg_in[5][idx]
-    ELSE IF msg_in[6][idx].priority = integration_priority
-    THEN msg_in[6][idx]
-    ELSE empty_message
+ 
+\*APALACHE VERSION------------------------------------------------------------------    
+
+\*max_message[
+\*    sm_channel_1_in,
+\*\*    sm_channel_2_in,
+\*    integration_priority \in TYPE_SM_priority
+\*] ==
 
 
 
 
 
-best_integration_message [
-    msg_in \in [TYPE_CM_ids -> [TYPE_transparent_messages -> TYPE_message]],
-    idx \in TYPE_integration_cycles,
-    integration_priority \in TYPE_SM_priority
-] ==
-    IF idx = max_integration_cycle-1 
-    THEN max_message[msg_in, idx, integration_priority]
-    ELSE
-      LET
-        curr == max_message[msg_in, idx, integration_priority]
-        rest == best_integration_message[msg_in, idx+1, integration_priority]
-      IN
-        IF mem2nat[curr.membership_new] > mem2nat[rest.membership_new] THEN curr ELSE rest
+\*---------------------------------------------------------------------------------- 
+ 
+ 
+\*max_message[
+\*    msg_in \in [TYPE_CM_ids -> [TYPE_transparent_messages -> TYPE_message]],
+\*    idx \in TYPE_integration_cycles,
+\*    integration_priority \in TYPE_SM_priority
+\*] ==
+\*    IF msg_in[1][idx].priority = integration_priority /\
+\*        (mem2nat[msg_in[1][idx].membership_new] >= mem2nat[msg_in[2][idx].membership_new] \/
+\*         msg_in[2][idx].priority < integration_priority) /\
+\*        (mem2nat[msg_in[1][idx].membership_new] >= mem2nat[msg_in[3][idx].membership_new] \/
+\*         msg_in[3][idx].priority < integration_priority) /\
+\*        (mem2nat[msg_in[1][idx].membership_new] >= mem2nat[msg_in[4][idx].membership_new] \/
+\*         msg_in[4][idx].priority < integration_priority) /\
+\*        (mem2nat[msg_in[1][idx].membership_new] >= mem2nat[msg_in[5][idx].membership_new] \/
+\*         msg_in[5][idx].priority < integration_priority) /\
+\*        (mem2nat[msg_in[1][idx].membership_new] >= mem2nat[msg_in[6][idx].membership_new] \/
+\*         msg_in[6][idx].priority < integration_priority)
+\*    THEN msg_in[1][idx]
+\*    ELSE IF msg_in[2][idx].priority = integration_priority /\
+\*             (mem2nat[msg_in[2][idx].membership_new] >= mem2nat[msg_in[1][idx].membership_new] \/
+\*              msg_in[1][idx].priority < integration_priority) /\
+\*             (mem2nat[msg_in[2][idx].membership_new] >= mem2nat[msg_in[3][idx].membership_new] \/
+\*              msg_in[3][idx].priority < integration_priority) /\
+\*             (mem2nat[msg_in[2][idx].membership_new] >= mem2nat[msg_in[4][idx].membership_new] \/
+\*              msg_in[4][idx].priority < integration_priority) /\
+\*             (mem2nat[msg_in[2][idx].membership_new] >= mem2nat[msg_in[5][idx].membership_new] \/
+\*              msg_in[5][idx].priority < integration_priority) /\
+\*             (mem2nat[msg_in[2][idx].membership_new] >= mem2nat[msg_in[6][idx].membership_new] \/
+\*              msg_in[6][idx].priority < integration_priority)
+\*    THEN msg_in[2][idx]
+\*    ELSE IF msg_in[3][idx].priority = integration_priority /\
+\*             (mem2nat[msg_in[3][idx].membership_new] >= mem2nat[msg_in[1][idx].membership_new] \/
+\*              msg_in[1][idx].priority < integration_priority) /\
+\*             (mem2nat[msg_in[3][idx].membership_new] >= mem2nat[msg_in[2][idx].membership_new] \/
+\*              msg_in[2][idx].priority < integration_priority) /\
+\*             (mem2nat[msg_in[3][idx].membership_new] >= mem2nat[msg_in[4][idx].membership_new] \/
+\*              msg_in[4][idx].priority < integration_priority) /\
+\*             (mem2nat[msg_in[3][idx].membership_new] >= mem2nat[msg_in[5][idx].membership_new] \/
+\*              msg_in[5][idx].priority < integration_priority) /\
+\*             (mem2nat[msg_in[3][idx].membership_new] >= mem2nat[msg_in[6][idx].membership_new] \/
+\*              msg_in[6][idx].priority < integration_priority)
+\*    THEN msg_in[3][idx]
+\*    ELSE IF msg_in[4][idx].priority = integration_priority /\
+\*         (mem2nat[msg_in[4][idx].membership_new] >= mem2nat[msg_in[1][idx].membership_new] \/
+\*          msg_in[1][idx].priority < integration_priority) /\
+\*         (mem2nat[msg_in[4][idx].membership_new] >= mem2nat[msg_in[2][idx].membership_new] \/
+\*          msg_in[2][idx].priority < integration_priority) /\
+\*         (mem2nat[msg_in[4][idx].membership_new] >= mem2nat[msg_in[3][idx].membership_new] \/
+\*          msg_in[3][idx].priority < integration_priority) /\
+\*         (mem2nat[msg_in[4][idx].membership_new] >= mem2nat[msg_in[5][idx].membership_new] \/
+\*          msg_in[5][idx].priority < integration_priority) /\
+\*         (mem2nat[msg_in[4][idx].membership_new] >= mem2nat[msg_in[6][idx].membership_new] \/
+\*          msg_in[6][idx].priority < integration_priority)
+\*    THEN msg_in[4][idx]
+\*    ELSE IF msg_in[5][idx].priority = integration_priority /\
+\*         (mem2nat[msg_in[5][idx].membership_new] >= mem2nat[msg_in[1][idx].membership_new] \/
+\*          msg_in[1][idx].priority < integration_priority) /\
+\*         (mem2nat[msg_in[5][idx].membership_new] >= mem2nat[msg_in[2][idx].membership_new] \/
+\*          msg_in[2][idx].priority < integration_priority) /\
+\*         (mem2nat[msg_in[5][idx].membership_new] >= mem2nat[msg_in[3][idx].membership_new] \/
+\*          msg_in[3][idx].priority < integration_priority) /\
+\*         (mem2nat[msg_in[5][idx].membership_new] >= mem2nat[msg_in[4][idx].membership_new] \/
+\*          msg_in[4][idx].priority < integration_priority) /\
+\*         (mem2nat[msg_in[5][idx].membership_new] >= mem2nat[msg_in[6][idx].membership_new] \/
+\*          msg_in[6][idx].priority < integration_priority)
+\*    THEN msg_in[5][idx]
+\*    ELSE IF msg_in[6][idx].priority = integration_priority
+\*    THEN msg_in[6][idx]
+\*    ELSE empty_message
 
 
+
+
+
+\*best_integration_message [
+\*    msg_in \in [TYPE_CM_ids -> [TYPE_transparent_messages -> TYPE_message]],
+\*    idx \in TYPE_integration_cycles,
+\*    integration_priority \in TYPE_SM_priority
+\*] ==
+\*    IF idx = max_integration_cycle-1 
+\*    THEN max_message[msg_in, idx, integration_priority]
+\*    ELSE
+\*      LET
+\*        curr == max_message[msg_in, idx, integration_priority]
+\*        rest == best_integration_message[msg_in, idx+1, integration_priority]
+\*      IN
+\*        IF mem2nat[curr.membership_new] > mem2nat[rest.membership_new] THEN curr ELSE rest
 
 
 
@@ -139,59 +153,60 @@ best_integration_message [
 
 \* Function to compute highest priority among all incoming coldstart_ack messages
 \* ****The original is flattened. Can I do some indexing instead to parameterize it?
-max_priority[
-    msg_in \in [TYPE_CM_ids -> [TYPE_transparent_messages -> TYPE_message]],
-    idx \in TYPE_transparent_messages
-] ==
-    IF msg_in[1][idx].priority >= msg_in[2][idx].priority /\
-        msg_in[1][idx].priority >= msg_in[3][idx].priority /\
-        msg_in[1][idx].priority >= msg_in[4][idx].priority /\
-        msg_in[1][idx].priority >= msg_in[5][idx].priority /\
-        msg_in[1][idx].priority >= msg_in[6][idx].priority
-    THEN msg_in[1][idx].priority
-    ELSE IF msg_in[2][idx].priority >= msg_in[1][idx].priority /\     
-             msg_in[2][idx].priority >= msg_in[3][idx].priority /\
-             msg_in[2][idx].priority >= msg_in[4][idx].priority /\
-             msg_in[2][idx].priority >= msg_in[5][idx].priority /\
-             msg_in[2][idx].priority >= msg_in[6][idx].priority
-    THEN msg_in[2][idx].priority
-    ELSE IF msg_in[3][idx].priority >= msg_in[1][idx].priority /\     
-             msg_in[3][idx].priority >= msg_in[2][idx].priority /\
-             msg_in[3][idx].priority >= msg_in[4][idx].priority /\
-             msg_in[3][idx].priority >= msg_in[5][idx].priority /\
-             msg_in[3][idx].priority >= msg_in[6][idx].priority
-    THEN msg_in[3][idx].priority
-    ELSE IF msg_in[4][idx].priority >= msg_in[1][idx].priority /\     
-             msg_in[4][idx].priority >= msg_in[2][idx].priority /\
-             msg_in[4][idx].priority >= msg_in[3][idx].priority /\
-             msg_in[4][idx].priority >= msg_in[5][idx].priority /\
-             msg_in[4][idx].priority >= msg_in[6][idx].priority
-    THEN msg_in[4][idx].priority
-    ELSE IF msg_in[5][idx].priority >= msg_in[1][idx].priority /\    
-             msg_in[5][idx].priority >= msg_in[2][idx].priority /\
-             msg_in[5][idx].priority >= msg_in[3][idx].priority /\
-             msg_in[5][idx].priority >= msg_in[4][idx].priority /\
-             msg_in[5][idx].priority >= msg_in[6][idx].priority
-    THEN msg_in[5][idx].priority
-    ELSE msg_in[6][idx].priority
+\*max_priority[
+\*    msg_in \in [TYPE_CM_ids -> [TYPE_transparent_messages -> TYPE_message]],
+\*    idx \in TYPE_transparent_messages
+\*] ==
+\*    msg_in[1][idx].priority
+\*    IF msg_in[1][idx].priority >= msg_in[2][idx].priority /\
+\*        msg_in[1][idx].priority >= msg_in[3][idx].priority /\
+\*        msg_in[1][idx].priority >= msg_in[4][idx].priority /\
+\*        msg_in[1][idx].priority >= msg_in[5][idx].priority /\
+\*        msg_in[1][idx].priority >= msg_in[6][idx].priority
+\*    THEN msg_in[1][idx].priority
+\*    ELSE IF msg_in[2][idx].priority >= msg_in[1][idx].priority /\     
+\*             msg_in[2][idx].priority >= msg_in[3][idx].priority /\
+\*             msg_in[2][idx].priority >= msg_in[4][idx].priority /\
+\*             msg_in[2][idx].priority >= msg_in[5][idx].priority /\
+\*             msg_in[2][idx].priority >= msg_in[6][idx].priority
+\*    THEN msg_in[2][idx].priority
+\*    ELSE IF msg_in[3][idx].priority >= msg_in[1][idx].priority /\     
+\*             msg_in[3][idx].priority >= msg_in[2][idx].priority /\
+\*             msg_in[3][idx].priority >= msg_in[4][idx].priority /\
+\*             msg_in[3][idx].priority >= msg_in[5][idx].priority /\
+\*             msg_in[3][idx].priority >= msg_in[6][idx].priority
+\*    THEN msg_in[3][idx].priority
+\*    ELSE IF msg_in[4][idx].priority >= msg_in[1][idx].priority /\     
+\*             msg_in[4][idx].priority >= msg_in[2][idx].priority /\
+\*             msg_in[4][idx].priority >= msg_in[3][idx].priority /\
+\*             msg_in[4][idx].priority >= msg_in[5][idx].priority /\
+\*             msg_in[4][idx].priority >= msg_in[6][idx].priority
+\*    THEN msg_in[4][idx].priority
+\*    ELSE IF msg_in[5][idx].priority >= msg_in[1][idx].priority /\    
+\*             msg_in[5][idx].priority >= msg_in[2][idx].priority /\
+\*             msg_in[5][idx].priority >= msg_in[3][idx].priority /\
+\*             msg_in[5][idx].priority >= msg_in[4][idx].priority /\
+\*             msg_in[5][idx].priority >= msg_in[6][idx].priority
+\*    THEN msg_in[5][idx].priority
+\*    ELSE msg_in[6][idx].priority
 
 
 
 
 \* Function to compute highest priority among all incoming integration messages and over all integration cycles
-max_integration_priority[
-    msg_in \in [TYPE_CM_ids -> [TYPE_transparent_messages -> TYPE_message]], 
-    idx \in TYPE_integration_cycles
-] ==
-    IF idx = (max_integration_cycle - 1)
-    THEN
-        max_priority[msg_in, idx]
-    ELSE
-        LET
-            curr == max_priority[msg_in, idx]
-            rest == max_integration_priority[msg_in, idx + 1]
-        IN
-            IF curr >= rest THEN curr ELSE rest
+\*max_integration_priority[
+\*    msg_in \in [TYPE_CM_ids -> [TYPE_transparent_messages -> TYPE_message]], 
+\*    idx \in TYPE_integration_cycles
+\*] ==
+\*    IF idx = (max_integration_cycle - 1)
+\*    THEN
+\*        max_priority[msg_in, idx]
+\*    ELSE
+\*        LET
+\*            curr == max_priority[msg_in, idx]
+\*            rest == max_integration_priority[msg_in, idx + 1]
+\*        IN
+\*            IF curr >= rest THEN curr ELSE rest
 
 
 \*===============================================================================
@@ -199,8 +214,8 @@ CONSTANT sm_master_id
 CONSTANT SM_default_priority
 
 
-VARIABLE sm_message_in \* Incoming messages from CM
-VARIABLE sm_message_out \* Outgoing message to CM
+\*VARIABLE sm_message_in \* Incoming messages from CM
+\*VARIABLE sm_message_out \* Outgoing message to CM
 
 
 \*INPUTS
@@ -228,11 +243,104 @@ VARIABLE flood_receive
 \* Function has a specified domain like [x \in S] == ...
 
 
-SM_integration_priority == max_integration_priority[sm_message_in, 0] \* Highest priority among all incoming integration messages
-SM_coldstart_priority == max_priority[sm_message_in, coldstart_index] \* Highest priority among all incoming coldstart messages
-SM_coldstart_ack_priority == max_priority[sm_message_in, coldstart_ack_index] \* Highest priority among all incoming coldstart_ack messages
+\*SM_integration_priority == max_integration_priority[sm_message_in, 0] \* Highest priority among all incoming integration messages
+\*SM_coldstart_priority == max_priority[sm_message_in, coldstart_index] \* Highest priority among all incoming coldstart messages
+\*SM_coldstart_ack_priority == max_priority[sm_message_in, coldstart_ack_index] \* Highest priority among all incoming coldstart_ack messages
 
 
+VARIABLE SM_current_priority \* Current priority value for the SM
+VARIABLE SM_priority_timer
+
+
+
+
+
+
+
+\*===============================================================================
+\* SM Module
+\*===============================================================================
+
+        
+\*best_in_message == \* Highest priority integration message with the largest membership vector
+\*            IF SM_integration_priority >= SM_current_priority
+\*            THEN best_integration_message[sm_message_in, 0, SM_integration_priority] 
+\*            ELSE empty_message
+                
+
+\*\* True if and only if a coldstart_ack message is received by the SM
+\*coldstart_ack_pending == \E ch \in TYPE_CM_ids : (sm_message_in[ch][coldstart_ack_index].msg_type = coldstart_ack) /\
+\*                                                 (sm_message_in[ch][coldstart_ack_index].priority >= SM_current_priority)
+                                                 
+\*APALACHE--------------------------
+
+
+coldstart_ack_pending == 
+            \/ (sm_channel_1_in.msg_type = coldstart_ack)
+            \* (sm_channel_2_in.msg_type = coldstart_ack), etc.
+            
+coldstart_pending ==
+            \/ (sm_channel_1_in.msg_type = coldstart)
+            \* (sm_channel_2_in.msg_type = coldstart), etc.
+            
+integration_pending == 
+            \/ (sm_channel_1_in.msg_type = integration)
+            \* (sm_channel_2_in.msg_type = integration), etc.
+
+
+\*===============================================================================
+\* SM Input Msg Priority Module
+\*===============================================================================
+
+VARIABLE SM_coldstart_priority
+VARIABLE SM_coldstart_ack_priority
+VARIABLE SM_integration_priority
+
+
+In_Pri_Update_Init == 
+            /\ SM_coldstart_priority = 0
+            /\ SM_coldstart_ack_priority = 0
+            /\ SM_integration_priority = 0
+            
+
+\*CS_Update ==
+\*        /\ coldstart_pending
+\*        /\ (sm_channel_1_in.msg_type = coldstart) /\ (sm_channel_1_in.priority > SM_coldstart_priority) \*/\ (sm_channel_1_in.priority > all other channels that have CS frames currently . . .
+\*        
+\*        /\ SM_coldstart_priority' = sm_channel_1_in.priority
+
+
+CS_Update ==
+        IF coldstart_pending
+        THEN 
+            IF (sm_channel_1_in.msg_type = coldstart) /\ (sm_channel_1_in.priority > SM_coldstart_priority) \*/\ (sm_channel_1_in.priority > all other channels that have CS frames currently . . .
+            THEN SM_coldstart_priority' = sm_channel_1_in.priority
+            ELSE SM_coldstart_priority' = SM_coldstart_priority
+        ELSE SM_coldstart_priority' = SM_coldstart_priority
+            
+            
+CA_Update == 
+        IF coldstart_ack_pending
+        THEN 
+            IF (sm_channel_1_in.msg_type = coldstart_ack) /\ (sm_channel_1_in.priority > SM_coldstart_ack_priority) \*/\ (sm_channel_1_in.priority > all other channels that have CA frames currently . . .
+            THEN SM_coldstart_ack_priority' = sm_channel_1_in.priority
+            ELSE SM_coldstart_ack_priority' = SM_coldstart_ack_priority
+        ELSE SM_coldstart_ack_priority' = SM_coldstart_ack_priority
+        
+IN_Update ==      
+        IF integration_pending
+        THEN
+            IF (sm_channel_1_in.msg_type = integration) /\ (sm_channel_1_in.priority > SM_coldstart_ack_priority) \*/\ (sm_channel_1_in.priority > all other channels that have CA frames currently . . .
+            THEN SM_integration_priority' = sm_channel_1_in.priority
+            ELSE SM_integration_priority' = SM_integration_priority
+        ELSE SM_integration_priority' = SM_integration_priority
+        
+In_Pri_Update_Next ==
+        /\ CS_Update
+        /\ CA_Update
+        /\ IN_Update
+        
+        
 SM_new_priority == \* New priority to which current priority should be updated
             IF SM_coldstart_priority >= SM_coldstart_ack_priority /\ SM_coldstart_priority >= SM_integration_priority
             THEN SM_coldstart_priority
@@ -241,6 +349,88 @@ SM_new_priority == \* New priority to which current priority should be updated
                 THEN SM_coldstart_ack_priority
                 ELSE SM_integration_priority
 
+\*===============================================================================
+\* -----------------------
+\*===============================================================================
+
+max_message(integration_priority) ==
+        
+        IF 
+            (
+                /\ sm_channel_1_in.msg_type = integration
+                /\ sm_channel_1_in.priority = integration_priority
+\*                /\ (
+\*                        \/ mem2nat(sm_channel_1_in.membership_new) >= mem2nat(sm_channel_2_in.membership_new)
+\*                        \/ sm_channel_2_in.priority < integration_priority
+\*                    )
+\*                /\ (
+\*                        . . .
+\*                    ) 
+            )
+        THEN sm_channel_1_in
+        
+        ELSE
+            \* Check other channels
+            empty_message
+
+
+
+best_in_message ==
+            LET
+                priority_to_find == SM_integration_priority
+            IN
+                IF priority_to_find >= SM_current_priority
+                THEN
+                    max_message(priority_to_find)
+                ELSE empty_message
+
+
+
+
+            
+      
+current_async_channel_1 ==
+                (
+                    /\ sm_channel_1_in.priority >= SM_current_priority
+                    /\ sm_channel_1_in.msg_type = integration
+                    
+                                                                \* This is for SM who's ID is 1. That's the # that goes in as the index in the line below.*******************
+                    /\ sm_channel_1_in.membership_new[1] = TRUE \* Will need to replicate per SM but keep channel the same
+                    
+                    \*Actual async check:
+                    /\  (    
+                            \/ sm_channel_1_in.integration_cycle /= SM_local_integration_cycle 
+                            \/ ((sm_channel_1_in.integration_cycle = SM_local_integration_cycle) /\ (SM_local_clock /= sm_receive_int))
+                         )    
+                 )
+
+      
+            
+current_async == 
+    <<
+                (
+                    /\ sm_channel_1_in.priority >= SM_current_priority
+                    /\ sm_channel_1_in.msg_type = integration
+                    
+                                                                \* This is for SM who's ID is 1. That's the # that goes in as the index in the line below.*******************
+                    /\ sm_channel_1_in.membership_new[1] = TRUE \* Will need to replicate per SM but keep channel the same
+                    
+                    \*Actual async check:
+                    /\  (    
+                            \/ sm_channel_1_in.integration_cycle /= SM_local_integration_cycle 
+                            \/ ((sm_channel_1_in.integration_cycle = SM_local_integration_cycle) /\ (SM_local_clock /= sm_receive_int))
+                         )    
+                 )
+                 
+                 \* . . .
+    >>
+            
+
+
+
+ 
+\*APALACHE--------------------------    
+
 
 
 \*===============================================================================
@@ -248,8 +438,7 @@ SM_new_priority == \* New priority to which current priority should be updated
 \*===============================================================================
 
 
-VARIABLE SM_current_priority \* Current priority value for the SM
-VARIABLE SM_priority_timer
+
 
 SM_Priority_Init ==
 \*        /\ sm_master_id = 1
@@ -296,34 +485,27 @@ SM_Priority_Next ==
             THEN SM_Priority_Trans_2
             ELSE SM_Priority_Trans_3
 
+                                         
+                                                 
+                                                 
+\*\* True if and only if a coldstart message is received by the SM
+\*coldstart_pending == \E ch \in TYPE_CM_ids : /\ sm_message_in[ch][coldstart_index].msg_type = coldstart
+\*                                             /\ sm_message_in[ch][coldstart_index].priority >= SM_current_priority
+\*                                             /\ \E id \in TYPE_SM_ids : sm_message_in[ch][coldstart_index].membership_new[id] = TRUE \*  /\ (id /= sm_master_id)
 
 
-\*===============================================================================
-\* SM Module
-\*===============================================================================
 
-        
-best_in_message == \* Highest priority integration message with the largest membership vector
-            IF SM_integration_priority >= SM_current_priority
-            THEN best_integration_message[sm_message_in, 0, SM_integration_priority] 
-            ELSE empty_message
-                
 
-\* True if and only if a coldstart_ack message is received by the SM
-coldstart_ack_pending == \E ch \in TYPE_CM_ids : (sm_message_in[ch][coldstart_ack_index].msg_type = coldstart_ack) /\
-                                                 (sm_message_in[ch][coldstart_ack_index].priority >= SM_current_priority)
-\* True if and only if a coldstart message is received by the SM
-coldstart_pending == \E ch \in TYPE_CM_ids : /\ sm_message_in[ch][coldstart_index].msg_type = coldstart
-                                             /\ sm_message_in[ch][coldstart_index].priority >= SM_current_priority
-                                             /\ \E id \in TYPE_SM_ids : sm_message_in[ch][coldstart_index].membership_new[id] = TRUE \*  /\ (id /= sm_master_id)
+
+
 \* SMs not in sync with myself
-current_async == [id \in TYPE_SM_ids |-> \E ch \in TYPE_CM_ids : \E tm \in TYPE_transparent_messages :
-                                            /\ sm_message_in[ch][tm].priority >= SM_current_priority
-                                            /\ sm_message_in[ch][tm].msg_type = integration
-                                            /\ sm_message_in[ch][tm].membership_new[id] = TRUE
-                                            /\ (sm_message_in[ch][tm].integration_cycle /= SM_local_integration_cycle \/
-                                                (sm_message_in[ch][tm].integration_cycle = SM_local_integration_cycle /\ SM_local_clock /= sm_receive_int))
-                ]
+\*current_async == [id \in TYPE_SM_ids |-> \E ch \in TYPE_CM_ids : \E tm \in TYPE_transparent_messages :
+\*                                            /\ sm_message_in[ch][tm].priority >= SM_current_priority
+\*                                            /\ sm_message_in[ch][tm].msg_type = integration
+\*                                            /\ sm_message_in[ch][tm].membership_new[id] = TRUE
+\*                                            /\ (sm_message_in[ch][tm].integration_cycle /= SM_local_integration_cycle \/
+\*                                                (sm_message_in[ch][tm].integration_cycle = SM_local_integration_cycle /\ SM_local_clock /= sm_receive_int))
+\*                ]
 
 
 
@@ -372,8 +554,12 @@ unsync_ignore == ~coldstart_ack_pending /\ ~coldstart_pending /\ (best_in_messag
 \* <<...>> = Ordered tuple / sequence of elements
 all_SM_vars == 
                 << 
-                sm_message_in, 
-                sm_message_out,
+\*                sm_message_in, 
+\*                sm_message_out,
+                
+                sm_channel_1_in,
+                sm_channel_1_out,
+                
                 SM_current_priority, 
                 sm_poweron_timeout, 
                 sm_sleep_timeout, 
@@ -401,14 +587,19 @@ SM_Init ==  /\ SM_state = SM_POWER_UP
             /\ SM_local_integration_cycle = 0
             /\ SM_local_sync_membership = empty_membership
             /\ SM_local_async_membership = empty_membership
-            /\ sm_message_out = [ch \in TYPE_CM_ids |-> empty_message]
+\*            /\ sm_message_out = [ch \in TYPE_CM_ids |-> empty_message]
             /\ flood_receive = FALSE
             /\ SM_num_stable_cycles = 0
             /\ SM_num_unstable_cycles = 0
             /\ SM_current_priority = 1
-            /\ sm_message_in = [ch \in TYPE_CM_ids |-> [tm \in TYPE_transparent_messages |-> empty_message]]
+\*            /\ sm_message_in = [ch \in TYPE_CM_ids |-> [tm \in TYPE_transparent_messages |-> empty_message]]
+
+            /\ sm_channel_1_in = empty_message
+            /\ sm_channel_1_out = empty_message
+
            
             /\ SM_Priority_Init
+            /\ In_Pri_Update_Init
             
             
 
@@ -421,7 +612,9 @@ SM_Trans_POWER_UP_1 ==
             /\ SM_state' = SM_POWER_UP \* Action
             
             /\ UNCHANGED << 
-                sm_message_out, 
+\*                sm_message_out, 
+                sm_channel_1_out,
+
                 SM_current_priority, 
                 SM_local_clock,
                 SM_local_integration_cycle,
@@ -447,7 +640,7 @@ SM_Trans_POWER_UP_2 ==
             /\ SM_local_integration_cycle' = 0
             /\ SM_local_sync_membership' = empty_membership
             /\ SM_local_async_membership' = empty_membership
-            /\ sm_message_out' = [ch \in TYPE_CM_ids |-> empty_message]
+            /\ sm_channel_1_out' = empty_message
             /\ flood_receive' = FALSE
             /\ SM_num_stable_cycles' = 0
             /\ SM_num_unstable_cycles' = 0
@@ -470,7 +663,7 @@ SM_Trans_POWER_UP_3 ==
             /\ SM_local_integration_cycle' = 0
             /\ SM_local_sync_membership'  = empty_membership
             /\ SM_local_async_membership' = empty_membership
-            /\ sm_message_out' = [ch \in TYPE_CM_ids |-> empty_message]
+            /\ sm_channel_1_out' = empty_message
             /\ flood_receive' = FALSE
             
             /\ UNCHANGED << 
@@ -505,7 +698,7 @@ SM_Trans_POWER_UP_4 ==
             /\ SM_local_integration_cycle' = 0
             /\ SM_local_sync_membership'  = empty_membership
             /\ SM_local_async_membership' = empty_membership
-            /\ sm_message_out' = [ch \in TYPE_CM_ids |-> empty_message]
+            /\ sm_channel_1_out' = empty_message
             /\ flood_receive' = FALSE
             
             /\ UNCHANGED <<   
@@ -534,7 +727,7 @@ SM_Trans_POWER_UP_5 ==
             /\ SM_local_integration_cycle' = 0
             /\ SM_local_sync_membership'  = empty_membership
             /\ SM_local_async_membership' = empty_membership
-            /\ sm_message_out' = [ch \in TYPE_CM_ids |-> empty_message]
+            /\ sm_channel_1_out' = empty_message
             /\ \E x \in BOOLEAN : flood_receive' = x    
             
             /\ UNCHANGED <<  
@@ -563,7 +756,7 @@ SM_Trans_POWER_UP_6 ==
             /\ SM_local_integration_cycle' = 0
             /\ SM_local_sync_membership'  = empty_membership
             /\ SM_local_async_membership' = empty_membership
-            /\ sm_message_out' =  [ch \in TYPE_CM_ids |-> empty_message] 
+            /\ sm_channel_1_out' = empty_message
             /\ flood_receive' = FALSE
             
             /\ UNCHANGED <<   
@@ -596,7 +789,7 @@ SM_Trans_POWER_UP_7 ==
                 )
             /\ \E x \in TYPE_membership : SM_local_sync_membership' = x
             /\ \E x \in TYPE_membership : SM_local_async_membership' = x
-            /\ sm_message_out' = [ch \in TYPE_CM_ids |-> empty_message]
+            /\ sm_channel_1_out' = empty_message
             /\ flood_receive' = FALSE
             
             /\ UNCHANGED <<  
@@ -630,7 +823,7 @@ SM_Trans_POWER_UP_8 ==
                 )
             /\ \E x \in TYPE_membership : SM_local_sync_membership' = x
             /\ \E x \in TYPE_membership : SM_local_async_membership' = x
-            /\ sm_message_out' = [ch \in TYPE_CM_ids |-> empty_message]
+            /\ sm_channel_1_out' = empty_message
             /\ flood_receive' = FALSE  
             
             /\ UNCHANGED <<  
@@ -664,7 +857,7 @@ SM_Trans_POWER_UP_9 ==
                 )           
             /\ \E x \in TYPE_membership : SM_local_sync_membership' = x
             /\ \E x \in TYPE_membership : SM_local_async_membership' = x
-            /\ sm_message_out' = [ch \in TYPE_CM_ids |-> empty_message]
+            /\ sm_channel_1_out' = empty_message
             /\ flood_receive' = FALSE   
             
             /\ UNCHANGED <<  
@@ -692,7 +885,7 @@ SM_Trans_INTEGRATE_1 ==
             /\ SM_local_integration_cycle' = 0
             /\ SM_local_sync_membership' = empty_membership
             /\ SM_local_async_membership' = empty_membership
-            /\ sm_message_out' = [ch \in TYPE_CM_ids |-> empty_message]
+            /\ sm_channel_1_out' = empty_message
             /\ flood_receive' = FALSE
             /\ SM_num_stable_cycles' = 0
             /\ SM_num_unstable_cycles' = 0
@@ -715,7 +908,7 @@ SM_Trans_INTEGRATE_2 ==
             /\ SM_local_integration_cycle' = 0
             /\ SM_local_sync_membership' = empty_membership
             /\ SM_local_async_membership' = empty_membership
-            /\ sm_message_out' = [ch \in TYPE_CM_ids |-> empty_message] 
+            /\ sm_channel_1_out' = empty_message
             
             /\ UNCHANGED <<   
                 SM_current_priority,  
@@ -742,7 +935,7 @@ SM_Trans_INTEGRATE_3 ==
             /\ SM_local_integration_cycle' = 0
             /\ SM_local_sync_membership' = empty_membership
             /\ SM_local_async_membership' = empty_membership
-            /\ sm_message_out' = [ch \in TYPE_CM_ids |-> coldstart_message[SM_default_priority]]
+            /\ sm_channel_1_out' = coldstart_message[SM_default_priority]
             
             /\ UNCHANGED <<  
                 SM_current_priority,  
@@ -768,7 +961,7 @@ SM_Trans_INTEGRATE_4 ==
             /\ SM_local_integration_cycle' = best_in_message.integration_cycle
             /\ SM_local_sync_membership' = best_in_message.membership_new
             /\ SM_local_async_membership' = [id \in TYPE_SM_ids |-> current_async[id]]
-            /\ sm_message_out' = [ch \in TYPE_CM_ids |-> empty_message]
+            /\ sm_channel_1_out' = empty_message
              
             /\ UNCHANGED <<  
                 SM_current_priority, 
@@ -796,7 +989,7 @@ SM_Trans_INTEGRATE_5 ==
             /\ SM_local_integration_cycle' = 0
             /\ SM_local_sync_membership' = empty_membership
             /\ SM_local_async_membership' = empty_membership
-            /\ sm_message_out' = [ch \in TYPE_CM_ids |-> empty_message] 
+            /\ sm_channel_1_out' = empty_message
             
             /\ UNCHANGED <<  
                 SM_current_priority, 
@@ -823,7 +1016,7 @@ SM_Trans_UNSYNC_1 ==
             /\ SM_local_integration_cycle' = 0
             /\ SM_local_sync_membership' = empty_membership
             /\ SM_local_async_membership' = empty_membership
-            /\ sm_message_out' = [ch \in TYPE_CM_ids |-> empty_message]  
+            /\ sm_channel_1_out' = empty_message
             /\ flood_receive' = FALSE
             /\ SM_num_stable_cycles' = 0
             /\ SM_num_unstable_cycles' = 0
@@ -846,7 +1039,7 @@ SM_Trans_UNSYNC_2 ==
             /\ SM_local_integration_cycle' = 0
             /\ SM_local_sync_membership' = empty_membership
             /\ SM_local_async_membership' = empty_membership
-            /\ sm_message_out' = [ch \in TYPE_CM_ids |-> empty_message] 
+            /\ sm_channel_1_out' = empty_message
             
             /\ UNCHANGED << 
                 SM_current_priority,  
@@ -869,7 +1062,7 @@ SM_Trans_UNSYNC_3 ==
             /\ SM_local_integration_cycle' = 0
             /\ SM_local_sync_membership' = empty_membership
             /\ SM_local_async_membership' = empty_membership
-            /\ sm_message_out' = [ch \in TYPE_CM_ids |-> empty_message] 
+            /\ sm_channel_1_out' = empty_message
             
             /\ UNCHANGED << 
                 SM_current_priority,  
@@ -894,7 +1087,7 @@ SM_Trans_UNSYNC_4 ==
             /\ SM_local_integration_cycle' = best_in_message.integration_cycle
             /\ SM_local_sync_membership' = best_in_message.membership_new
             /\ SM_local_async_membership' = empty_membership
-            /\ sm_message_out' = [ch \in TYPE_CM_ids |-> empty_message]
+            /\ sm_channel_1_out' = empty_message
             
             /\ UNCHANGED <<   
                 SM_current_priority,  
@@ -918,7 +1111,7 @@ SM_Trans_UNSYNC_5 ==
             /\ SM_local_integration_cycle' = best_in_message.integration_cycle
             /\ SM_local_sync_membership' = best_in_message.membership_new
             /\ SM_local_async_membership' = empty_membership
-            /\ sm_message_out' = [ch \in TYPE_CM_ids |-> empty_message]
+            /\ sm_channel_1_out' = empty_message
             
             /\ UNCHANGED <<  
                 SM_current_priority,  
@@ -950,7 +1143,7 @@ SM_Trans_UNSYNC_6 ==
             /\ SM_local_integration_cycle' = 0
             /\ SM_local_sync_membership' = empty_membership
             /\ SM_local_async_membership' = empty_membership
-            /\ sm_message_out' = [ch \in TYPE_CM_ids |-> empty_message]
+            /\ sm_channel_1_out' = empty_message
             
             /\ UNCHANGED <<   
                 SM_current_priority, 
@@ -983,7 +1176,7 @@ SM_Trans_UNSYNC_7 ==
             /\ SM_local_integration_cycle' = 0
             /\ SM_local_sync_membership' = empty_membership
             /\ SM_local_async_membership' = empty_membership
-            /\ sm_message_out' = [ch \in TYPE_CM_ids |-> coldstart_message[SM_default_priority]]
+            /\ sm_channel_1_out' = coldstart_message[SM_default_priority]
             
             /\ UNCHANGED <<   
                 SM_current_priority, 
@@ -1012,7 +1205,7 @@ SM_Trans_FLOOD_1 ==
             /\ SM_local_integration_cycle' = 0
             /\ SM_local_sync_membership' = empty_membership
             /\ SM_local_async_membership' = empty_membership
-            /\ sm_message_out' = [ch \in TYPE_CM_ids |-> empty_message]
+            /\ sm_channel_1_out' = empty_message
             /\ flood_receive' = FALSE
             /\ SM_num_stable_cycles' = 0
             /\ SM_num_unstable_cycles' = 0          
@@ -1035,7 +1228,7 @@ SM_Trans_FLOOD_2 ==
             /\ SM_local_integration_cycle' = 0
             /\ SM_local_sync_membership' = empty_membership
             /\ SM_local_async_membership' = empty_membership
-            /\ sm_message_out' = [ch \in TYPE_CM_ids |-> empty_message]
+            /\ sm_channel_1_out' = empty_message
             /\ flood_receive' = FALSE 
             
             /\ UNCHANGED <<   
@@ -1060,7 +1253,7 @@ SM_Trans_FLOOD_3 ==
             /\ SM_local_integration_cycle' = 0
             /\ SM_local_sync_membership' = empty_membership
             /\ SM_local_async_membership' = empty_membership
-            /\ sm_message_out' = [ch \in TYPE_CM_ids |-> empty_message]
+            /\ sm_channel_1_out' = empty_message
             
             /\ UNCHANGED <<  
                 SM_current_priority, 
@@ -1084,7 +1277,7 @@ SM_Trans_FLOOD_4 ==
             /\ SM_local_integration_cycle' = 0
             /\ SM_local_sync_membership' = empty_membership
             /\ SM_local_async_membership' = empty_membership
-            /\ sm_message_out' = [ch \in TYPE_CM_ids |-> coldstart_ack_message[SM_default_priority]]
+            /\ sm_channel_1_out' = coldstart_ack_message[SM_default_priority]
             /\ flood_receive' = TRUE
             
             /\ UNCHANGED <<  
@@ -1109,7 +1302,7 @@ SM_Trans_FLOOD_5 ==
             /\ SM_local_integration_cycle' = 0
             /\ SM_local_sync_membership' = empty_membership
             /\ SM_local_async_membership' = empty_membership
-            /\ sm_message_out' = [ch \in TYPE_CM_ids |-> empty_message]
+            /\ sm_channel_1_out' = empty_message
             /\ flood_receive' = FALSE
             
             /\ UNCHANGED <<  
@@ -1134,7 +1327,7 @@ SM_Trans_FLOOD_6 ==
             /\ SM_local_integration_cycle' = 0
             /\ SM_local_sync_membership' = empty_membership
             /\ SM_local_async_membership' = empty_membership
-            /\ sm_message_out' = [ch \in TYPE_CM_ids |-> empty_message]
+            /\ sm_channel_1_out' = empty_message
             /\ flood_receive' = FALSE  
             
             /\ UNCHANGED <<  
@@ -1160,7 +1353,7 @@ SM_Trans_FLOOD_7 ==
             /\ SM_local_integration_cycle' = 0
             /\ SM_local_sync_membership' = empty_membership
             /\ SM_local_async_membership' = empty_membership
-            /\ sm_message_out' = [ch \in TYPE_CM_ids |-> empty_message]
+            /\ sm_channel_1_out' = empty_message
             
             /\ UNCHANGED <<   
                 SM_current_priority, 
@@ -1188,7 +1381,7 @@ SM_Trans_WAIT_4_CYCLE_START_CS_1 ==
             /\ SM_local_integration_cycle' = 0
             /\ SM_local_sync_membership' = empty_membership
             /\ SM_local_async_membership' = empty_membership
-            /\ sm_message_out' = [ch \in TYPE_CM_ids |-> empty_message]
+            /\ sm_channel_1_out' = empty_message
             /\ flood_receive' = FALSE
             /\ SM_num_stable_cycles' = 0
             /\ SM_num_unstable_cycles' = 0
@@ -1212,7 +1405,7 @@ SM_Trans_WAIT_4_CYCLE_START_CS_2 ==
             /\ SM_local_integration_cycle' = 0
             /\ SM_local_sync_membership' = empty_membership
             /\ SM_local_async_membership' = empty_membership
-            /\ sm_message_out' = [ch \in TYPE_CM_ids |-> empty_message]
+            /\ sm_channel_1_out' = empty_message
             
             /\ UNCHANGED <<  
                 SM_current_priority, 
@@ -1238,13 +1431,12 @@ SM_Trans_WAIT_4_CYCLE_START_CS_5 ==
             /\ SM_local_integration_cycle' = 0
             /\ SM_local_sync_membership' = empty_membership
             /\ SM_local_async_membership' = empty_membership
-            /\ sm_message_out' = [ch \in TYPE_CM_ids |-> [
+            /\ sm_channel_1_out' = [
                                         priority |-> SM_default_priority,
                                         msg_type |-> integration,
                                         integration_cycle |-> 0,
                                         membership_new |-> [member_id \in TYPE_SM_ids |-> member_id = sm_master_id] \* ********
-                                        ]
-                               ]
+                                   ]
             
             /\ UNCHANGED <<  
                 SM_current_priority, 
@@ -1268,7 +1460,7 @@ SM_Trans_WAIT_4_CYCLE_START_CS_3 ==
             /\ SM_local_integration_cycle' = 0
             /\ SM_local_sync_membership' = empty_membership
             /\ SM_local_async_membership' = empty_membership
-            /\ sm_message_out' = [ch \in TYPE_CM_ids |-> empty_message]
+            /\ sm_channel_1_out' = empty_message
             
             /\ UNCHANGED <<   
                 SM_current_priority, 
@@ -1296,7 +1488,7 @@ SM_Trans_WAIT_4_CYCLE_START_CS_4 ==
             /\ SM_local_integration_cycle' = 0
             /\ SM_local_sync_membership' = empty_membership
             /\ SM_local_async_membership' = empty_membership
-            /\ sm_message_out' = [ch \in TYPE_CM_ids |-> empty_message]
+            /\ sm_channel_1_out' = empty_message
             
             /\ UNCHANGED <<   
                 SM_current_priority, 
@@ -1323,7 +1515,7 @@ SM_Trans_TENTATIVE_SYNC_1 ==
             /\ SM_local_integration_cycle' = 0
             /\ SM_local_sync_membership' = empty_membership
             /\ SM_local_async_membership' = empty_membership
-            /\ sm_message_out' = [ch \in TYPE_CM_ids |-> empty_message]
+            /\ sm_channel_1_out' = empty_message
             /\ flood_receive' = FALSE
             /\ SM_num_stable_cycles' = 0
             /\ SM_num_unstable_cycles' = 0  
@@ -1347,7 +1539,7 @@ SM_Trans_TENTATIVE_SYNC_2 ==
             /\ SM_local_integration_cycle' = 0
             /\ SM_local_sync_membership' = empty_membership
             /\ SM_local_async_membership' = empty_membership
-            /\ sm_message_out' = [ch \in TYPE_CM_ids |-> empty_message]  
+            /\ sm_channel_1_out' = empty_message 
             
             /\ UNCHANGED <<   
                 SM_current_priority, 
@@ -1371,7 +1563,7 @@ SM_Trans_TENTATIVE_SYNC_3 ==
             /\ SM_local_integration_cycle' = 0
             /\ SM_local_sync_membership' = empty_membership
             /\ SM_local_async_membership' = empty_membership
-            /\ sm_message_out' = [ch \in TYPE_CM_ids |-> empty_message]  
+            /\ sm_channel_1_out' = empty_message 
             
             /\ UNCHANGED <<   
                 SM_current_priority, 
@@ -1396,13 +1588,12 @@ SM_Trans_TENTATIVE_SYNC_4 ==
             
             \* ********
             /\ SM_local_async_membership' = [id \in TYPE_SM_ids |-> SM_local_async_membership[id] = TRUE \/ current_async[id] = TRUE]
-            /\ sm_message_out' = [ch \in TYPE_CM_ids |-> [
+            /\ sm_channel_1_out' = [
                                         priority |-> SM_default_priority,
                                         msg_type |-> integration,
                                         integration_cycle |-> inc_integration_cycle[SM_local_integration_cycle],
                                         membership_new |-> [member_id \in TYPE_SM_ids |-> member_id = sm_master_id] \* ********
-                                        ]
-                               ]
+                                   ]
                                
             /\ UNCHANGED <<  
                 SM_state, 
@@ -1425,7 +1616,7 @@ SM_Trans_TENTATIVE_SYNC_5 ==
 
             /\ SM_local_clock' = inctime[SM_local_clock]
             /\ SM_local_sync_membership' = IF best_in_message.msg_type = integration 
-                                            THEN max_message[sm_message_in, SM_local_integration_cycle,SM_integration_priority].membership_new 
+                                            THEN max_message(SM_integration_priority).membership_new 
                                             ELSE empty_membership
             /\ SM_local_timer' = IF mem2nat[SM_local_sync_membership'] >= sm_tentative_to_sync_threshold 
                                      THEN 0 
@@ -1434,7 +1625,7 @@ SM_Trans_TENTATIVE_SYNC_5 ==
                                 THEN SM_SYNC 
                                 ELSE SM_UNSYNC        
             /\ SM_local_async_membership'  = [id \in TYPE_SM_ids |-> current_async[id] = TRUE]
-            /\ sm_message_out' = [ch \in TYPE_CM_ids |-> empty_message] 
+            /\ sm_channel_1_out' = empty_message
             
             /\ UNCHANGED <<  
                 SM_current_priority, 
@@ -1459,7 +1650,7 @@ SM_Trans_TENTATIVE_SYNC_6 ==
             /\ SM_local_timer' = 0
             /\ SM_local_clock' = inctime[SM_local_clock]
             /\ SM_local_async_membership' = [id \in TYPE_SM_ids |-> SM_local_async_membership[id] = TRUE \/ current_async[id] = TRUE]
-            /\ sm_message_out' = [ch \in TYPE_CM_ids |-> empty_message] 
+            /\ sm_channel_1_out' = empty_message
             
             /\ UNCHANGED <<   
                 SM_current_priority,  
@@ -1489,7 +1680,7 @@ SM_Trans_SYNC_1 ==
             /\ SM_local_integration_cycle' = 0
             /\ SM_local_sync_membership' = empty_membership
             /\ SM_local_async_membership' = empty_membership
-            /\ sm_message_out' = [ch \in TYPE_CM_ids |-> empty_message] 
+            /\ sm_channel_1_out' = empty_message
             /\ flood_receive' = FALSE
             /\ SM_num_stable_cycles' = 0
             /\ SM_num_unstable_cycles' = 0   
@@ -1513,7 +1704,7 @@ SM_Trans_SYNC_2 ==
             /\ SM_local_integration_cycle' = 0
             /\ SM_local_sync_membership' = empty_membership
             /\ SM_local_async_membership' = empty_membership
-            /\ sm_message_out' = [ch \in TYPE_CM_ids |-> empty_message] 
+            /\ sm_channel_1_out' = empty_message
             /\ SM_num_stable_cycles' = 0
             /\ SM_num_unstable_cycles' = 0
             
@@ -1537,7 +1728,7 @@ SM_Trans_SYNC_3 ==
             /\ SM_local_integration_cycle' = 0
             /\ SM_local_sync_membership' = empty_membership
             /\ SM_local_async_membership' = empty_membership
-            /\ sm_message_out' = [ch \in TYPE_CM_ids |-> empty_message] 
+            /\ sm_channel_1_out' = empty_message
             /\ SM_num_stable_cycles' = 0
             /\ SM_num_unstable_cycles' = 0  
             
@@ -1556,14 +1747,14 @@ SM_Trans_SYNC_4 ==
             /\ cs_ignore_states_in = TRUE
             /\ SM_local_clock = sm_receive_int
             /\ best_in_message.msg_type = integration
-            /\ mem2nat[max_message[sm_message_in, SM_local_integration_cycle,SM_integration_priority].membership_new] >= sm_sync_to_sync_threshold 
+            /\ mem2nat[max_message(SM_integration_priority).membership_new] >= sm_sync_to_sync_threshold 
           
             /\ SM_state' = IF SM_num_stable_cycles >= num_stable_cycles THEN SM_STABLE ELSE SM_SYNC
             /\ SM_local_timer' = 0
             /\ SM_local_clock' = inctime[SM_local_clock]
-            /\ SM_local_sync_membership' = max_message[sm_message_in, SM_local_integration_cycle,SM_integration_priority].membership_new
+            /\ SM_local_sync_membership' = max_message(SM_integration_priority).membership_new
             /\ SM_local_async_membership'  = [id \in TYPE_SM_ids |-> SM_local_async_membership[id] = TRUE \/ current_async[id] = TRUE]
-            /\ sm_message_out' = [ch \in TYPE_CM_ids |-> empty_message] 
+            /\ sm_channel_1_out' = empty_message
             /\ SM_num_stable_cycles' = IF SM_num_stable_cycles=max_integration_cycle THEN 0 ELSE SM_num_stable_cycles+1
             /\ SM_num_unstable_cycles' = IF SM_state' = SM_STABLE THEN 0 ELSE SM_num_unstable_cycles
          
@@ -1583,15 +1774,15 @@ SM_Trans_SYNC_5 ==
             /\ cs_ignore_states_in = TRUE
             /\ SM_local_clock = sm_receive_int
             /\ best_in_message.msg_type = integration
-            /\ mem2nat[max_message[sm_message_in, SM_local_integration_cycle,SM_integration_priority].membership_new] < sm_sync_to_sync_threshold
-            /\ mem2nat[max_message[sm_message_in, SM_local_integration_cycle,SM_integration_priority].membership_new] > 0
+            /\ mem2nat[max_message(SM_integration_priority).membership_new] < sm_sync_to_sync_threshold
+            /\ mem2nat[max_message(SM_integration_priority).membership_new] > 0
             /\ SM_num_unstable_cycles = num_unstable_cycles
             
             /\ SM_state' = SM_UNSYNC
             /\ SM_local_timer' = sm_restart_timeout
             /\ SM_local_clock' = 0
             /\ SM_local_integration_cycle' = 0
-            /\ sm_message_out' = [ch \in TYPE_CM_ids |-> empty_message] 
+            /\ sm_channel_1_out' = empty_message
             /\ SM_num_stable_cycles' = 0
             /\ SM_num_unstable_cycles' = 0  
             
@@ -1611,14 +1802,14 @@ SM_Trans_SYNC_6 ==
             /\ sm_sleep_timeout = FALSE
             /\ SM_local_clock = sm_receive_int
             /\ (cs_ignore_states_ignore = TRUE \/ (cs_ignore_states_in /\
-                    (mem2nat[max_message[sm_message_in, SM_local_integration_cycle,SM_integration_priority].membership_new] = 0 \/ best_in_message.msg_type /= integration))) 
+                    (mem2nat[max_message(SM_integration_priority).membership_new] = 0 \/ best_in_message.msg_type /= integration))) 
             /\ SM_num_unstable_cycles = num_unstable_cycles
             
             /\ SM_state' = SM_INTEGRATE
             /\ SM_local_timer' = sm_restart_timeout
             /\ SM_local_clock' = 0
             /\ SM_local_integration_cycle' = 0
-            /\ sm_message_out' = [ch \in TYPE_CM_ids |-> empty_message] 
+            /\ sm_channel_1_out' = empty_message
             /\ SM_num_stable_cycles' = 0
             /\ SM_num_unstable_cycles' = 0
             
@@ -1639,13 +1830,13 @@ SM_Trans_SYNC_7 ==
             /\ SM_local_clock = sm_receive_int
             /\ (cs_ignore_states_ignore \/ 
                     (cs_ignore_states_in /\
-                        (mem2nat[max_message[sm_message_in, SM_local_integration_cycle,SM_integration_priority].membership_new] < sm_sync_to_sync_threshold \/ best_in_message.msg_type /= integration)))  
+                        (mem2nat[max_message(SM_integration_priority).membership_new] < sm_sync_to_sync_threshold \/ best_in_message.msg_type /= integration)))  
             /\ SM_num_unstable_cycles < num_unstable_cycles
     
             /\ SM_state' = SM_SYNC
             /\ SM_local_timer' = 0
             /\ SM_local_clock' = inctime[SM_local_clock]
-            /\ sm_message_out' = [ch \in TYPE_CM_ids |-> empty_message]
+            /\ sm_channel_1_out' = empty_message
             /\ SM_num_unstable_cycles' = IF SM_num_unstable_cycles=max_integration_cycle THEN 0 ELSE SM_num_unstable_cycles+1
 
             /\ UNCHANGED <<   
@@ -1672,12 +1863,11 @@ SM_Trans_SYNC_8 ==
             /\ SM_local_clock' = inctime[SM_local_clock]
             /\ SM_local_integration_cycle' = inc_integration_cycle[SM_local_integration_cycle]
             /\ SM_local_async_membership' = [id \in TYPE_SM_ids |-> current_async[id] = TRUE]
-            /\ sm_message_out' = [ch \in TYPE_CM_ids |-> [
+            /\ sm_channel_1_out' = [
                                             priority |-> SM_default_priority,
                                             msg_type |-> integration,
                                             integration_cycle |-> inc_integration_cycle[SM_local_integration_cycle],
                                             membership_new |-> [member_id \in TYPE_SM_ids |-> member_id = sm_master_id] \* ********
-                                            ]
                                    ]   
                                    
             /\ UNCHANGED <<   
@@ -1706,7 +1896,7 @@ SM_Trans_SYNC_9 ==
             /\ SM_local_timer' = sm_listen_timeout
             /\ SM_local_clock' = 0
             /\ SM_local_integration_cycle' = 0
-            /\ sm_message_out' = [ch \in TYPE_CM_ids |-> empty_message]
+            /\ sm_channel_1_out' = empty_message
             /\ SM_num_stable_cycles' = 0
             /\ SM_num_unstable_cycles' = 0
             
@@ -1731,7 +1921,7 @@ SM_Trans_SYNC_10 ==
             /\ SM_local_timer' = 0
             /\ SM_local_clock' = inctime[SM_local_clock]
             /\ SM_local_async_membership'  = [id \in TYPE_SM_ids |-> SM_local_async_membership[id] = TRUE \/ current_async[id] = TRUE]
-            /\ sm_message_out' = [ch \in TYPE_CM_ids |-> empty_message] 
+            /\ sm_channel_1_out' = empty_message
             
             /\ UNCHANGED <<  
                 SM_current_priority,  
@@ -1762,7 +1952,7 @@ SM_Trans_STABLE_1 ==
             /\ SM_local_integration_cycle' = 0
             /\ SM_local_sync_membership' = empty_membership
             /\ SM_local_async_membership' = empty_membership
-            /\ sm_message_out' = [ch \in TYPE_CM_ids |-> empty_message] 
+            /\ sm_channel_1_out' = empty_message
             /\ flood_receive' = FALSE
             /\ SM_num_stable_cycles' = 0  
             
@@ -1787,12 +1977,11 @@ SM_Trans_STABLE_2 ==
             /\ SM_local_integration_cycle' = inc_integration_cycle[SM_local_integration_cycle]
             /\ SM_local_async_membership'  = [id \in TYPE_SM_ids |-> current_async[id] = TRUE]
             /\ SM_num_stable_cycles' = 0                    
-            /\ sm_message_out' = [ch \in TYPE_CM_ids |-> [
+            /\ sm_channel_1_out' = [
                                             priority |-> SM_default_priority,
                                             msg_type |-> integration,
                                             integration_cycle |-> inc_integration_cycle[SM_local_integration_cycle],
                                             membership_new |-> [member_id \in TYPE_SM_ids |-> member_id = sm_master_id] \* ********
-                                            ]
                                    ]  
                                    
             /\ UNCHANGED <<  
@@ -1819,7 +2008,7 @@ SM_Trans_STABLE_3 ==
             /\ SM_local_clock' = 0
             /\ SM_local_integration_cycle' = 0
             /\ SM_num_stable_cycles' = 0
-            /\ sm_message_out' = [ch \in TYPE_CM_ids |-> empty_message] 
+            /\ sm_channel_1_out' = empty_message
             
             /\ UNCHANGED <<  
                 SM_current_priority,  
@@ -1843,7 +2032,7 @@ SM_Trans_STABLE_4 ==
             /\ SM_local_clock' = inctime[SM_local_clock]
             /\ SM_local_async_membership' = [id \in TYPE_SM_ids |-> SM_local_async_membership[id] = TRUE \/ current_async[id] = TRUE]
             /\ SM_num_stable_cycles' = 0
-            /\ sm_message_out' = [ch \in TYPE_CM_ids |-> empty_message] 
+            /\ sm_channel_1_out' = empty_message
             
             /\ UNCHANGED <<   
                 SM_current_priority, 
@@ -1864,14 +2053,14 @@ SM_Trans_STABLE_5 ==
             /\ sm_sleep_timeout = FALSE
             /\ SM_local_clock = sm_receive_int
             /\ best_in_message.msg_type = integration
-            /\ mem2nat[max_message[sm_message_in, SM_local_integration_cycle,SM_integration_priority].membership_new] >= sm_stable_to_sync_threshold
+            /\ mem2nat[max_message(SM_integration_priority).membership_new] >= sm_stable_to_sync_threshold
             
             /\ SM_state' = SM_STABLE
             /\ SM_local_timer' = 0
             /\ SM_local_clock' = inctime[SM_local_clock]
-            /\ SM_local_sync_membership' = max_message[sm_message_in, SM_local_integration_cycle,SM_integration_priority].membership_new
+            /\ SM_local_sync_membership' = max_message(SM_integration_priority).membership_new
             /\ SM_local_async_membership' = [id \in TYPE_SM_ids |-> SM_local_async_membership[id] = TRUE \/ current_async[id] = TRUE]
-            /\ sm_message_out' = [ch \in TYPE_CM_ids |-> empty_message] 
+            /\ sm_channel_1_out' = empty_message
             /\ SM_num_stable_cycles' = 0       
             
             /\ UNCHANGED <<  
@@ -1890,7 +2079,7 @@ SM_Trans_STABLE_6 ==
             /\ sm_sleep_timeout = FALSE
             /\ SM_local_clock = sm_receive_int
             /\ SM_num_unstable_cycles = num_unstable_cycles
-            /\ (mem2nat[max_message[sm_message_in, SM_local_integration_cycle,SM_integration_priority].membership_new] < sm_stable_to_sync_threshold \/ 
+            /\ (mem2nat[max_message(SM_integration_priority).membership_new] < sm_stable_to_sync_threshold \/ 
                     best_in_message.msg_type /= integration \/
                     cs_ignore_states_ignore \/
                     (coldstart_ack_pending /\ SM_coldstart_ack_priority>SM_integration_priority))   
@@ -1901,7 +2090,7 @@ SM_Trans_STABLE_6 ==
             /\ SM_local_integration_cycle' = 0
             /\ SM_local_sync_membership' = empty_membership
             /\ SM_local_async_membership' = empty_membership
-            /\ sm_message_out' = [ch \in TYPE_CM_ids |-> empty_message] 
+            /\ sm_channel_1_out' = empty_message
             /\ SM_num_stable_cycles' = 0
             
             /\ UNCHANGED <<  
@@ -1920,7 +2109,7 @@ SM_Trans_STABLE_7 ==
             /\ sm_sleep_timeout = FALSE
             /\ SM_local_clock = sm_receive_int
             /\ SM_num_unstable_cycles < num_unstable_cycles
-            /\ (mem2nat[max_message[sm_message_in, SM_local_integration_cycle,SM_integration_priority].membership_new] < sm_stable_to_sync_threshold \/ 
+            /\ (mem2nat[max_message(SM_integration_priority).membership_new] < sm_stable_to_sync_threshold \/ 
                     best_in_message.msg_type /= integration \/
                     cs_ignore_states_ignore \/
                     (coldstart_ack_pending /\ SM_coldstart_ack_priority>SM_integration_priority))
@@ -1928,7 +2117,7 @@ SM_Trans_STABLE_7 ==
             /\ SM_state' = SM_STABLE
             /\ SM_local_timer' = 0
             /\ SM_local_clock' = inctime[SM_local_clock]
-            /\ sm_message_out' = [ch \in TYPE_CM_ids |-> empty_message] 
+            /\ sm_channel_1_out' = empty_message
             /\ SM_num_unstable_cycles' = IF SM_num_unstable_cycles=max_integration_cycle THEN 0 ELSE SM_num_unstable_cycles+1
             
             /\ UNCHANGED <<   
@@ -1946,7 +2135,7 @@ SM_Trans_STABLE_7 ==
        
 SM_Trans_ELSE ==
             /\ SM_state' = SM_state
-            /\ sm_message_out' = [ch \in TYPE_CM_ids |-> empty_message] 
+            /\ sm_channel_1_out' = empty_message
             
             /\ UNCHANGED <<   
                 SM_current_priority, 
@@ -2028,6 +2217,7 @@ SM_Next_State ==
                 )
 \*            /\ SM_Priority_Next
                 /\ SM_priority_timer' = sm_priority_timeout \*****TEMPORARY TEST
+                /\ In_Pri_Update_Next
 
 
 
@@ -2078,5 +2268,5 @@ TypeOK ==   /\ max_SM \in 0..6
 
 =============================================================================
 \* Modification History
-\* Last modified Tue May 05 12:41:59 MDT 2026 by chase
+\* Last modified Fri May 08 09:57:43 MDT 2026 by chase
 \* Created Wed Mar 25 20:53:10 MDT 2026 by chase

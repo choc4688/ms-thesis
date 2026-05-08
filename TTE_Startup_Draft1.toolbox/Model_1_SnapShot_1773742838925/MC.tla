@@ -2,170 +2,148 @@
 EXTENDS TTE_Startup_Draft1, TLC
 
 \* CONSTANT definitions @modelParameterConstants:0sm_stable_to_unsync_threshold_async
-const_1777694018593226000 == 
+const_1778260823736263000 == 
 2
 ----
 
 \* CONSTANT definitions @modelParameterConstants:1sm_dispatch_int
-const_1777694018593227000 == 
+const_1778260823736264000 == 
 0
 ----
 
 \* CONSTANT definitions @modelParameterConstants:2sm_unsync_to_sync_threshold
-const_1777694018593228000 == 
+const_1778260823736265000 == 
 2
 ----
 
 \* CONSTANT definitions @modelParameterConstants:3sm_tentative_to_sync_threshold
-const_1777694018593229000 == 
+const_1778260823736266000 == 
 1
 ----
 
 \* CONSTANT definitions @modelParameterConstants:4sm_cs_offset_timeout
-const_1777694018593230000 == 
+const_1778260823736267000 == 
 0
 ----
 
 \* CONSTANT definitions @modelParameterConstants:5num_unstable_cycles
-const_1777694018593231000 == 
+const_1778260823736268000 == 
 1
 ----
 
 \* CONSTANT definitions @modelParameterConstants:6sm_sync_to_sync_threshold
-const_1777694018593232000 == 
+const_1778260823736269000 == 
 1
 ----
 
 \* CONSTANT definitions @modelParameterConstants:7num_stable_cycles
-const_1777694018593233000 == 
+const_1778260823736270000 == 
 1
 ----
 
 \* CONSTANT definitions @modelParameterConstants:8sm_receive_int
-const_1777694018593234000 == 
+const_1778260823736271000 == 
 1
 ----
 
 \* CONSTANT definitions @modelParameterConstants:9sm_integrate_to_sync_threshold
-const_1777694018593235000 == 
+const_1778260823736272000 == 
 2
 ----
 
 \* CONSTANT definitions @modelParameterConstants:10sm_stable_to_sync_threshold
-const_1777694018593236000 == 
+const_1778260823736273000 == 
 2
 ----
 
 \* CONSTANT definitions @modelParameterConstants:11sm_sync_to_unsync_threshold_async
-const_1777694018593237000 == 
+const_1778260823736274000 == 
 2
 ----
 
 \* CONSTANT definitions @modelParameterConstants:12sm_ca_offset_timeout
-const_1777694018593238000 == 
+const_1778260823736275000 == 
 3
 ----
 
 \* CONSTANT definitions @modelParameterConstants:13integration_cycle_duration
-const_1777694018593239000 == 
-1
+const_1778260823736276000 == 
+5
 ----
 
 \* CONSTANT definitions @modelParameterConstants:14start_SM_TENTATIVE_SYNC
-const_1777694018593240000 == 
+const_1778260823736277000 == 
 FALSE
 ----
 
 \* CONSTANT definitions @modelParameterConstants:15start_SM_UNSYNC
-const_1777694018593241000 == 
+const_1778260823736278000 == 
 FALSE
 ----
 
 \* CONSTANT definitions @modelParameterConstants:16start_SM_INTEGRATE
-const_1777694018593242000 == 
+const_1778260823736279000 == 
 TRUE
 ----
 
 \* CONSTANT definitions @modelParameterConstants:17start_SM_STABLE
-const_1777694018593243000 == 
+const_1778260823736280000 == 
 FALSE
 ----
 
 \* CONSTANT definitions @modelParameterConstants:18start_SM_SYNC
-const_1777694018593244000 == 
+const_1778260823736281000 == 
 FALSE
 ----
 
 \* CONSTANT definitions @modelParameterConstants:19max_SM
-const_1777694018593245000 == 
-6
+const_1778260823736282000 == 
+1
 ----
 
 \* CONSTANT definitions @modelParameterConstants:20max_channels
-const_1777694018593246000 == 
-6
+const_1778260823736283000 == 
+1
 ----
 
 \* CONSTANT definitions @modelParameterConstants:21start_SM_WAIT_4_CYCLE_START_CS
-const_1777694018593247000 == 
+const_1778260823736284000 == 
 FALSE
 ----
 
 \* CONSTANT definitions @modelParameterConstants:22start_SM_FLOOD
-const_1777694018593248000 == 
+const_1778260823736285000 == 
 FALSE
 ----
 
 \* CONSTANT definitions @modelParameterConstants:26max_integration_cycle
-const_1777694018593249000 == 
+const_1778260823736286000 == 
 8
 ----
 
 \* CONSTANT definitions @modelParameterConstants:36sm_sleep_timeout
-const_1777694018593250000 == 
+const_1778260823736287000 == 
 FALSE
 ----
 
 \* CONSTANT definitions @modelParameterConstants:37sm_poweron_timeout
-const_1777694018593251000 == 
+const_1778260823736288000 == 
 TRUE
 ----
 
 \* CONSTANT definitions @modelParameterConstants:38cm_poweron_timeout
-const_1777694018593252000 == 
+const_1778260823736289000 == 
 TRUE
 ----
 
-\* SPECIFICATION definition @modelBehaviorSpec:0
-spec_1777694018593253000 ==
-/\ Top_Init
-/\ [][Top_Next]_allVars
-/\ Top_Next_Fairness
-/\ <>(CM_2_state = CM_INTEGRATE)
-/\ <>(SM_1_state = SM_UNSYNC)
-/\ WF_SM_1_messages_out(SM_1!SM_Trans_INTEGRATE_3)
-/\ WF_CM_2_messages_out(CM_2!CM_Trans_UNSYNC_1)
-/\ WF_SM_1_local_timer(SM_1!SM_Trans_UNSYNC_3)
-/\ WF_SM_1_messages_out(SM_1!SM_Trans_FLOOD_5)
-/\ WF_SM_1_messages_out(SM_1!SM_Trans_WAIT_4_CYCLE_START_CS_5)
-/\ WF_SM_1_messages_out(SM_1!SM_Trans_TENTATIVE_SYNC_5)
+\* INVARIANT definition @modelCorrectnessInvariants:0
+inv_1778260823736290000 ==
+~(SM_1_state = SM_SYNC)
 ----
 \* PROPERTY definition @modelCorrectnessProperties:0
-prop_1777694018593254000 ==
-<>(CM_2_state = CM_INTEGRATE)
-----
-\* PROPERTY definition @modelCorrectnessProperties:1
-prop_1777694018593255000 ==
-<>(SM_1_state = SM_INTEGRATE)
-----
-\* PROPERTY definition @modelCorrectnessProperties:2
-prop_1777694018593256000 ==
-<>(CM_2_state = CM_SYNC)
-----
-\* PROPERTY definition @modelCorrectnessProperties:3
-prop_1777694018593257000 ==
-<>(SM_1_state = SM_SYNC)
+prop_1778260823736291000 ==
+<>(CM_1_state = CM_SYNC)
 ----
 =============================================================================
 \* Modification History
-\* Created Fri May 01 21:53:38 MDT 2026 by chase
+\* Created Fri May 08 11:20:23 MDT 2026 by chase
