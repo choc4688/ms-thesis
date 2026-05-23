@@ -7,12 +7,12 @@
     <intAttribute key="dfidDepth" value="2"/>
     <booleanAttribute key="dfidMode" value="false"/>
     <intAttribute key="distributedFPSetCount" value="0"/>
-    <stringAttribute key="distributedNetworkInterface" value="10.1.212.51"/>
+    <stringAttribute key="distributedNetworkInterface" value="172.16.0.132"/>
     <intAttribute key="distributedNodesCount" value="1"/>
     <stringAttribute key="distributedTLC" value="off"/>
     <stringAttribute key="distributedTLCVMArgs" value="-Xmx8G"/>
     <intAttribute key="fpBits" value="1"/>
-    <intAttribute key="fpIndex" value="18"/>
+    <intAttribute key="fpIndex" value="94"/>
     <booleanAttribute key="fpIndexRandom" value="true"/>
     <intAttribute key="maxHeapSize" value="50"/>
     <intAttribute key="maxSetSize" value="1000000"/>
@@ -21,15 +21,15 @@
     <stringAttribute key="modelBehaviorNext" value="/\ Top_Next"/>
     <stringAttribute key="modelBehaviorSpec" value="Top_Spec"/>
     <intAttribute key="modelBehaviorSpecType" value="1"/>
-    <stringAttribute key="modelBehaviorVars" value="CM_1_to_SM_1_Link, CM_1_local_sync_membership, SM_1_num_stable_cycles, SM_1_current_priority, CM_1_local_async_membership, CM_1_local_clock, SM_1_local_sync_membership, SM_1_to_CM_1_Link, SM_1_priority_timer, SM_1_coldstart_priority, CM_1_local_integration_cycle, SM_1_local_integration_cycle, CM_1_local_timer, CM_1_state, SM_1_num_unstable_cycles, SM_1_local_async_membership, SM_1_local_clock, SM_1_coldstart_ack_priority, SM_1_integration_priority, SM_1_state, flood_receive_1, SM_1_local_timer"/>
+    <stringAttribute key="modelBehaviorVars" value="CM_1_local_sync_membership, SM_1_num_stable_cycles, SM_1_current_priority, SM_1_to_CM_1_Link_in, CM_1_to_SM_1_Link_out, CM_1_local_async_membership, CM_1_to_SM_1_Link_in, CM_1_local_clock, SM_1_local_sync_membership, SM_1_priority_timer, SM_1_coldstart_priority, CM_1_local_integration_cycle, SM_1_local_integration_cycle, CM_1_local_timer, CM_1_state, dev_to_progress, SM_1_num_unstable_cycles, SM_1_local_async_membership, SM_1_local_clock, SM_1_coldstart_ack_priority, SM_1_integration_priority, SM_1_state, flood_receive_1, SM_1_to_CM_1_Link_out, SM_1_local_timer"/>
     <stringAttribute key="modelComments" value=""/>
     <booleanAttribute key="modelCorrectnessCheckDeadlock" value="true"/>
     <listAttribute key="modelCorrectnessInvariants">
-        <listEntry value="1~(SM_1_state = SM_SYNC)"/>
+        <listEntry value="0~(SM_1_state = SM_SYNC)"/>
     </listAttribute>
     <listAttribute key="modelCorrectnessProperties">
         <listEntry value="1&lt;&gt;(CM_1_state = CM_SYNC)"/>
-        <listEntry value="0&lt;&gt;(SM_1_state = SM_SYNC)"/>
+        <listEntry value="1&lt;&gt;(SM_1_state = SM_SYNC)"/>
     </listAttribute>
     <intAttribute key="modelEditorOpenTabs" value="14"/>
     <stringAttribute key="modelExpressionEval" value=""/>
@@ -79,6 +79,23 @@
         <listEntry value="CM_POWER_UP;;CM_POWER_UP;1;0"/>
         <listEntry value="CM_SYNC;;CM_SYNC;1;0"/>
         <listEntry value="CM_TENTATIVE_SYNC;;CM_TENTATIVE_SYNC;1;0"/>
+        <listEntry value="cm_tentative_to_unsync_threshold_sync;;1;0;0"/>
+        <listEntry value="cm_listen_timeout;;5;0;0"/>
+        <listEntry value="cm_unsync_to_tentative_threshold;;2;0;0"/>
+        <listEntry value="cm_sync_to_sync_threshold;;1;0;0"/>
+        <listEntry value="cm_compress_int;;0;0;0"/>
+        <listEntry value="cm_tentative_to_sync_threshold;;1;0;0"/>
+        <listEntry value="cm_integrate_to_sync_threshold;;3;0;0"/>
+        <listEntry value="cm_sync_to_unsync_threshold;;2;0;0"/>
+        <listEntry value="cm_tentative_to_unsync_threshold_async;;1;0;0"/>
+        <listEntry value="cm_integrate_to_wait_threshold;;2;0;0"/>
+        <listEntry value="cm_unsync_to_sync_threshold;;1;0;0"/>
+        <listEntry value="sm_unsync_to_tentative_threshold;;1;0;0"/>
+        <listEntry value="sm_integrate_to_wait_threshold;;1;0;0"/>
+        <listEntry value="sm_priority_timeout;;4;0;0"/>
+        <listEntry value="sm_coldstart_timeout;;20;0;0"/>
+        <listEntry value="sm_restart_timeout;;10;0;0"/>
+        <listEntry value="sm_listen_timeout;;10;0;0"/>
     </listAttribute>
     <stringAttribute key="modelParameterContraint" value=""/>
     <listAttribute key="modelParameterDefinitions"/>
@@ -88,14 +105,14 @@
     <intAttribute key="numberOfWorkers" value="15"/>
     <booleanAttribute key="recover" value="false"/>
     <stringAttribute key="result.mail.address" value=""/>
-    <intAttribute key="simuAril" value="-1"/>
+    <intAttribute key="simuAril" value="1"/>
     <intAttribute key="simuDepth" value="2"/>
-    <intAttribute key="simuSeed" value="1"/>
+    <intAttribute key="simuSeed" value="-1"/>
     <stringAttribute key="specName" value="TTE_Startup_Draft1"/>
     <stringAttribute key="tlcResourcesProfile" value="local custom"/>
     <listAttribute key="traceExploreExpressions">
-        <listEntry value="0CM_1!compressed_membership"/>
-        <listEntry value="1SM_1!current_async"/>
+        <listEntry value="1ENABLED CM_1!CM_Trans_UNSYNC_1"/>
+        <listEntry value="1ENABLED CM_1!CM_Trans_UNSYNC_2"/>
     </listAttribute>
     <stringAttribute key="view" value=""/>
     <booleanAttribute key="visualizeStateGraph" value="false"/>

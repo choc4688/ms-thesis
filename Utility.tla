@@ -30,23 +30,29 @@ TYPE_time == 0..(integration_cycle_duration-1)
 TYPE_timer == 0..max_timer
 TYPE_integration_cycles == 0..(max_integration_cycle-1) 
 
-decrement_timer[
-    r \in TYPE_timer
-] ==
+\*decrement_timer[
+\*    r \in TYPE_timer
+\*] ==
+
+decrement_timer(r) ==
     IF r = 0
     THEN 0
     ELSE r - 1
     
-inc_integration_cycle[
-    r \in TYPE_integration_cycles
-] ==
+\*inc_integration_cycle[
+\*    r \in TYPE_integration_cycles
+\*] ==
+
+inc_integration_cycle(r) ==
     IF r = max_integration_cycle - 1
     THEN 0
     ELSE r + 1
 
-inctime[
-    r \in TYPE_time
-] ==
+\*inctime[
+\*    r \in TYPE_time
+\*] ==
+
+inctime(r) == 
     IF r = (integration_cycle_duration - 1)
     THEN 0
     ELSE r + 1
@@ -62,13 +68,13 @@ full_membership == [member_id \in TYPE_SM_ids |-> TRUE]
 
 
 CONSTANTS 
-\* @type: MSG_TYPE;
+\* @type: Str;
 quiet, 
-\* @type: MSG_TYPE;
+\* @type: Str;
 coldstart, 
-\* @type: MSG_TYPE;
+\* @type: Str;
 coldstart_ack, 
-\* @type: MSG_TYPE;
+\* @type: Str;
 integration
 
 TYPE_message_type == {quiet, coldstart, coldstart_ack, integration}
@@ -92,25 +98,30 @@ empty_message == [
 ]
 
 
-coldstart_message[
-    curr_pri \in TYPE_SM_priority
-] == [
+\*coldstart_message[
+\*    curr_pri \in TYPE_SM_priority
+\*] == [
+
+coldstart_message(curr_pri) ==
+[
     priority |-> curr_pri,
     msg_type |-> coldstart,
     integration_cycle |-> 0,
     membership_new |-> empty_membership
 ]
 
-coldstart_ack_message[
-    curr_pri \in TYPE_SM_priority
-] == [
+\*coldstart_ack_message[
+\*    curr_pri \in TYPE_SM_priority
+\*] == [
+coldstart_ack_message(curr_pri) == 
+[
     priority |-> curr_pri,
     msg_type |-> coldstart_ack,
     integration_cycle |-> 0,
     membership_new |-> empty_membership
 ]
 
-\* @typeAlias: TYPE_MESSAGE = { priority: Int, msg_type: MSG_TYPE, integration_cycle: Int, membership_new: Int -> Bool };
+\* @typeAlias: TYPE_MESSAGE = { priority: Int, msg_type: Str, integration_cycle: Int, membership_new: Int -> Bool };
 
 \* @type: Int;
 max_transparent_messages == max_integration_cycle + 2
@@ -180,9 +191,12 @@ mem2natWithIndex(a_membership, idx) ==
 
         
         
-mem2nat[
-    a_membership \in TYPE_membership
-] ==
+\*mem2nat[
+\*    a_membership \in TYPE_membership
+\*] ==
+
+\* @type: (Int -> Bool) => Int;
+mem2nat(a_membership) == 
     LET
         count == mem2natWithIndex(a_membership, 2)
     IN
@@ -195,5 +209,5 @@ mem2nat[
 
 =============================================================================
 \* Modification History
-\* Last modified Wed May 06 15:04:44 MDT 2026 by chase
+\* Last modified Fri May 08 16:39:41 MDT 2026 by chase
 \* Created Wed Mar 25 21:05:02 MDT 2026 by chase
