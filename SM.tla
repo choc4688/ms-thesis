@@ -653,7 +653,7 @@ all_SM_vars ==
                 sm_master_id              
                 >>    
                 
-VARIABLE all_CM_vars
+VARIABLE all_Ignore_vars
 
   
 
@@ -703,7 +703,7 @@ SM_Trans_POWER_UP_1 ==
                 flood_receive,
                 SM_default_priority,
                 sm_master_id,
-                all_CM_vars                 
+                all_Ignore_vars                 
                 >>
 
 SM_Trans_POWER_UP_2 == 
@@ -726,7 +726,7 @@ SM_Trans_POWER_UP_2 ==
                 SM_current_priority, 
                 SM_default_priority,
                 sm_master_id,
-                all_CM_vars               
+                all_Ignore_vars               
                 >>
             
 SM_Trans_POWER_UP_3 ==
@@ -749,7 +749,7 @@ SM_Trans_POWER_UP_3 ==
                 SM_num_unstable_cycles,
                 SM_default_priority,
                 sm_master_id,
-                all_CM_vars              
+                all_Ignore_vars              
                 >>
             
             
@@ -784,7 +784,7 @@ SM_Trans_POWER_UP_4 ==
                 SM_num_unstable_cycles,
                 SM_default_priority,
                 sm_master_id,
-                all_CM_vars               
+                all_Ignore_vars               
                 >>
 
 
@@ -813,7 +813,7 @@ SM_Trans_POWER_UP_5 ==
                 SM_num_unstable_cycles,
                 SM_default_priority,
                 sm_master_id,
-                all_CM_vars               
+                all_Ignore_vars               
                 >>  
             
             
@@ -842,7 +842,7 @@ SM_Trans_POWER_UP_6 ==
                 SM_num_unstable_cycles,
                 SM_default_priority,
                 sm_master_id,
-                all_CM_vars               
+                all_Ignore_vars               
                 >>
             
 SM_Trans_POWER_UP_7 ==
@@ -875,7 +875,7 @@ SM_Trans_POWER_UP_7 ==
                 SM_num_unstable_cycles,
                 SM_default_priority,
                 sm_master_id,
-                all_CM_vars                
+                all_Ignore_vars                
                 >>
             
             
@@ -909,7 +909,7 @@ SM_Trans_POWER_UP_8 ==
                 SM_num_unstable_cycles,
                 SM_default_priority,
                 sm_master_id,
-                all_CM_vars              
+                all_Ignore_vars              
                 >> 
 
 
@@ -943,7 +943,7 @@ SM_Trans_POWER_UP_9 ==
                 SM_num_unstable_cycles,
                 SM_default_priority,
                 sm_master_id,
-                all_CM_vars               
+                all_Ignore_vars               
                 >>     
 
 \* End of transitions from SM_POWER_UP state
@@ -971,7 +971,7 @@ SM_Trans_INTEGRATE_1 ==
                 SM_current_priority, 
                 SM_default_priority,
                 sm_master_id,
-                all_CM_vars              
+                all_Ignore_vars              
                 >>
             
 SM_Trans_INTEGRATE_2 ==
@@ -994,80 +994,9 @@ SM_Trans_INTEGRATE_2 ==
                 flood_receive,
                 SM_default_priority,
                 sm_master_id,
-                all_CM_vars              
+                all_Ignore_vars              
                 >> 
-                             
-               
-                
-            
-\*SM_Trans_INTEGRATE_3 ==      
-\*            /\ SM_state = SM_INTEGRATE
-\*            /\ sm_sleep_timeout = FALSE
-\*            /\ (cs_ignore_states_ignore \/ 
-\*                    (cs_ignore_states_in /\ 
-\*                        ~((best_in_message.msg_type = integration) 
-\*                            /\ (mem2nat(best_in_message.membership_new) >= sm_integrate_to_sync_threshold))))
-\*            /\ SM_local_timer = 0
-\*            
-\*            /\ SM_state' = SM_UNSYNC
-\*            /\ SM_local_timer' = sm_coldstart_timeout
-\*            /\ SM_local_clock' = 0
-\*            /\ SM_local_integration_cycle' = 0
-\*            /\ SM_local_sync_membership' = empty_membership
-\*            /\ SM_local_async_membership' = empty_membership
-\*            /\ sm_channel_1_out' = coldstart_message(SM_default_priority)
-\*            
-\*            /\ UNCHANGED <<  
-\*                SM_current_priority,  
-\*                SM_num_stable_cycles,
-\*                SM_num_unstable_cycles,
-\*                flood_receive,
-\*                SM_default_priority,
-\*                sm_master_id,
-\*                all_CM_vars              
-\*                >>
-        
-
-\*SM_Trans_INTEGRATE_3 ==      
-\*            /\ SM_state = SM_INTEGRATE
-\*            /\ sm_sleep_timeout = FALSE
-\*            /\ SM_local_timer = 0
-\*            
-\*            /\ \E ca_pending \in {coldstart_ack_pending} :
-\*                \E cs_pending \in {coldstart_pending} :
-\*                    \E SM_int_pri \in {SM_integration_priority} :
-\*                        \E SM_ca_pri \in {SM_coldstart_ack_priority} :
-\*                            \E SM_cs_pri \in {SM_coldstart_priority} :
-\*                                \E best_in_msg \in {best_in_message} :
-\*                                    
-\*                                    /\ (
-\*                                        \/ cs_ignore_states_ignore(ca_pending, cs_pending, SM_int_pri, SM_ca_pri, SM_cs_pri, best_in_msg)
-\*                                        \/ (
-\*                                                /\ cs_ignore_states_in(ca_pending, cs_pending, SM_int_pri, SM_ca_pri, SM_cs_pri)
-\*                                                /\ (
-\*                                                        \/ best_in_msg.msg_type /= integration
-\*                                                        \/ mem2nat(best_in_msg.membership_new) < sm_integrate_to_sync_threshold
-\*                                                   )
-\*                                           )
-\*                                       )
-\*                                       
-\*                                    /\ SM_state' = SM_UNSYNC
-\*                                    /\ SM_local_timer' = sm_coldstart_timeout
-\*                                    /\ SM_local_clock' = 0
-\*                                    /\ SM_local_integration_cycle' = 0
-\*                                    /\ SM_local_sync_membership' = empty_membership
-\*                                    /\ SM_local_async_membership' = empty_membership
-\*                                    /\ sm_channel_1_out' = coldstart_message(SM_default_priority)
-\*                                    
-\*                                    /\ UNCHANGED <<  
-\*                                        SM_current_priority,  
-\*                                        SM_num_stable_cycles,
-\*                                        SM_num_unstable_cycles,
-\*                                        flood_receive,
-\*                                        SM_default_priority,
-\*                                        sm_master_id,
-\*                                        all_CM_vars              
-\*                                        >>                                       
+                                                                 
                                     
                                     
 SM_Trans_INTEGRATE_3 ==      
@@ -1108,36 +1037,9 @@ SM_Trans_INTEGRATE_3 ==
                                         flood_receive,
                                         SM_default_priority,
                                         sm_master_id,
-                                        all_CM_vars              
+                                        all_Ignore_vars              
                                         >>   
-            
-                            
-            
 
-\*SM_Trans_INTEGRATE_4 == 
-\*            /\ SM_state = SM_INTEGRATE
-\*            /\ sm_sleep_timeout = FALSE
-\*            /\ cs_ignore_states_in
-\*            /\ best_in_message.msg_type = integration
-\*            /\ mem2nat(best_in_message.membership_new) >= sm_integrate_to_sync_threshold
-\*            
-\*            /\ SM_state' = SM_SYNC
-\*            /\ SM_local_timer' = 0
-\*            /\ SM_local_clock' = inctime(sm_receive_int)
-\*            /\ SM_local_integration_cycle' = best_in_message.integration_cycle
-\*            /\ SM_local_sync_membership' = best_in_message.membership_new
-\*            /\ SM_local_async_membership' = [id \in TYPE_SM_ids |-> current_async[id]]
-\*            /\ sm_channel_1_out' = empty_message
-\*             
-\*            /\ UNCHANGED <<  
-\*                SM_current_priority, 
-\*                SM_num_stable_cycles,
-\*                SM_num_unstable_cycles,
-\*                flood_receive,
-\*                SM_default_priority,
-\*                sm_master_id,
-\*                all_CM_vars              
-\*                >>
                 
                 
 SM_Trans_INTEGRATE_4 ==
@@ -1170,38 +1072,8 @@ SM_Trans_INTEGRATE_4 ==
                             flood_receive,
                             SM_default_priority,
                             sm_master_id,
-                            all_CM_vars              
-                            >>                                           
-
-                
-            
-            
-\*SM_Trans_INTEGRATE_5 ==         
-\*            /\ SM_state = SM_INTEGRATE
-\*            /\ sm_sleep_timeout = FALSE
-\*            /\ SM_local_timer > 0
-\*            /\ (cs_ignore_states_ignore \/ 
-\*                (cs_ignore_states_in /\ 
-\*                    ~((best_in_message.msg_type = integration) /\   
-\*                        (mem2nat(best_in_message.membership_new) >= sm_integrate_to_sync_threshold))))
-\*            
-\*            /\ SM_state' = SM_INTEGRATE
-\*            /\ SM_local_timer' = decrement_timer(SM_local_timer)
-\*            /\ SM_local_clock' = 0
-\*            /\ SM_local_integration_cycle' = 0
-\*            /\ SM_local_sync_membership' = empty_membership
-\*            /\ SM_local_async_membership' = empty_membership
-\*            /\ sm_channel_1_out' = empty_message
-\*            
-\*            /\ UNCHANGED <<  
-\*                SM_current_priority, 
-\*                SM_num_stable_cycles,
-\*                SM_num_unstable_cycles,
-\*                flood_receive,
-\*                SM_default_priority,
-\*                sm_master_id,
-\*                all_CM_vars              
-\*                >>    
+                            all_Ignore_vars              
+                            >>                                             
 
 
 SM_Trans_INTEGRATE_5 ==
@@ -1242,7 +1114,7 @@ SM_Trans_INTEGRATE_5 ==
                                         flood_receive,
                                         SM_default_priority,
                                         sm_master_id,
-                                        all_CM_vars              
+                                        all_Ignore_vars              
                                         >>                                                   
             
  
@@ -1271,7 +1143,7 @@ SM_Trans_UNSYNC_1 ==
                 SM_current_priority, 
                 SM_default_priority,
                 sm_master_id,
-                all_CM_vars              
+                all_Ignore_vars              
                 >>
             
 \*SM_Trans_UNSYNC_2 ==
@@ -1294,7 +1166,7 @@ SM_Trans_UNSYNC_1 ==
 \*                flood_receive,
 \*                SM_default_priority,
 \*                sm_master_id,
-\*                all_CM_vars              
+\*                all_Ignore_vars              
 \*                >>     
                 
                 
@@ -1325,7 +1197,7 @@ SM_Trans_UNSYNC_2 ==
                             flood_receive,
                             SM_default_priority,
                             sm_master_id,
-                            all_CM_vars              
+                            all_Ignore_vars              
                             >>                                            
                 
                    
@@ -1350,7 +1222,7 @@ SM_Trans_UNSYNC_3 ==
                 flood_receive,
                 SM_default_priority,
                 sm_master_id,
-                all_CM_vars              
+                all_Ignore_vars              
                 >>
             
 SM_Trans_UNSYNC_4 ==
@@ -1385,7 +1257,7 @@ SM_Trans_UNSYNC_4 ==
                                 flood_receive,
                                 SM_default_priority,
                                 sm_master_id,
-                                all_CM_vars              
+                                all_Ignore_vars              
                                 >>
             
 SM_Trans_UNSYNC_5 ==
@@ -1418,7 +1290,7 @@ SM_Trans_UNSYNC_5 ==
                                 flood_receive,
                                 SM_default_priority,
                                 sm_master_id,
-                                all_CM_vars              
+                                all_Ignore_vars              
                                 >>
             
 SM_Trans_UNSYNC_6 ==
@@ -1465,7 +1337,7 @@ SM_Trans_UNSYNC_6 ==
                                 flood_receive,
                                 SM_default_priority,
                                 sm_master_id,
-                                all_CM_vars              
+                                all_Ignore_vars              
                                 >>
        
             
@@ -1516,7 +1388,7 @@ SM_Trans_UNSYNC_7 ==
                                 flood_receive,
                                 SM_default_priority,
                                 sm_master_id,
-                                all_CM_vars              
+                                all_Ignore_vars              
                                 >>
                 
                 
@@ -1545,7 +1417,7 @@ SM_Trans_FLOOD_1 ==
                 SM_current_priority, 
                 SM_default_priority,
                 sm_master_id,
-                all_CM_vars              
+                all_Ignore_vars              
                 >>     
                 
 SM_Trans_FLOOD_2 ==
@@ -1568,7 +1440,7 @@ SM_Trans_FLOOD_2 ==
                 SM_num_unstable_cycles,
                 SM_default_priority,
                 sm_master_id,
-                all_CM_vars              
+                all_Ignore_vars              
                 >>      
             
 SM_Trans_FLOOD_3 ==
@@ -1602,7 +1474,7 @@ SM_Trans_FLOOD_3 ==
                             SM_default_priority,
                             sm_master_id,
                             flood_receive,
-                            all_CM_vars              
+                            all_Ignore_vars              
                             >> 
             
 SM_Trans_FLOOD_4 ==          
@@ -1636,7 +1508,7 @@ SM_Trans_FLOOD_4 ==
                             SM_num_unstable_cycles,
                             SM_default_priority,
                             sm_master_id,
-                            all_CM_vars              
+                            all_Ignore_vars              
                             >>             
             
 SM_Trans_FLOOD_5 ==
@@ -1667,7 +1539,7 @@ SM_Trans_FLOOD_5 ==
                             SM_num_unstable_cycles,
                             SM_default_priority,
                             sm_master_id,
-                            all_CM_vars              
+                            all_Ignore_vars              
                             >>             
             
 SM_Trans_FLOOD_6 ==
@@ -1698,7 +1570,7 @@ SM_Trans_FLOOD_6 ==
                             SM_num_unstable_cycles,
                             SM_default_priority,
                             sm_master_id,
-                            all_CM_vars              
+                            all_Ignore_vars              
                             >>                
 
 
@@ -1733,7 +1605,7 @@ SM_Trans_FLOOD_7 ==
                             flood_receive,
                             SM_default_priority,
                             sm_master_id,
-                            all_CM_vars              
+                            all_Ignore_vars              
                             >>             
        
        
@@ -1761,7 +1633,7 @@ SM_Trans_WAIT_4_CYCLE_START_CS_1 ==
                 SM_current_priority,  
                 SM_default_priority,
                 sm_master_id,
-                all_CM_vars              
+                all_Ignore_vars              
                 >> 
 
 
@@ -1785,7 +1657,7 @@ SM_Trans_WAIT_4_CYCLE_START_CS_2 ==
                 flood_receive,
                 SM_default_priority,
                 sm_master_id,
-                all_CM_vars              
+                all_Ignore_vars              
                 >>             
             
      
@@ -1822,7 +1694,7 @@ SM_Trans_WAIT_4_CYCLE_START_CS_5 ==
                             flood_receive,
                             SM_default_priority,
                             sm_master_id,
-                            all_CM_vars              
+                            all_Ignore_vars              
                             >>           
                 
                 
@@ -1852,7 +1724,7 @@ SM_Trans_WAIT_4_CYCLE_START_CS_3 ==
                             flood_receive,
                             SM_default_priority,
                             sm_master_id,
-                            all_CM_vars              
+                            all_Ignore_vars              
                             >>                  
 
 SM_Trans_WAIT_4_CYCLE_START_CS_4 ==
@@ -1886,7 +1758,7 @@ SM_Trans_WAIT_4_CYCLE_START_CS_4 ==
                             flood_receive,
                             SM_default_priority,
                             sm_master_id,
-                            all_CM_vars              
+                            all_Ignore_vars              
                             >>       
                 
                    
@@ -1913,7 +1785,7 @@ SM_Trans_TENTATIVE_SYNC_1 ==
                 SM_current_priority, 
                 SM_default_priority,
                 sm_master_id,
-                all_CM_vars              
+                all_Ignore_vars              
                 >>   
             
             
@@ -1937,7 +1809,7 @@ SM_Trans_TENTATIVE_SYNC_2 ==
                 flood_receive,
                 SM_default_priority,
                 sm_master_id,
-                all_CM_vars              
+                all_Ignore_vars              
                 >>                     
       
             
@@ -1964,7 +1836,7 @@ SM_Trans_TENTATIVE_SYNC_3 ==
                             flood_receive,
                             SM_default_priority,
                             sm_master_id,
-                            all_CM_vars              
+                            all_Ignore_vars              
                             >>             
             
  
@@ -2002,7 +1874,7 @@ SM_Trans_TENTATIVE_SYNC_4 ==
                             flood_receive,
                             SM_default_priority,
                             sm_master_id,
-                            all_CM_vars              
+                            all_Ignore_vars              
                             >>                                
                            
                            
@@ -2044,7 +1916,7 @@ SM_Trans_TENTATIVE_SYNC_5 ==
                                     flood_receive,
                                     SM_default_priority,
                                     sm_master_id,
-                                    all_CM_vars              
+                                    all_Ignore_vars              
                                     >>                   
             
             
@@ -2080,7 +1952,7 @@ SM_Trans_TENTATIVE_SYNC_6 ==
                             flood_receive,
                             SM_default_priority,
                             sm_master_id,
-                            all_CM_vars              
+                            all_Ignore_vars              
                             >>             
       
       
@@ -2108,7 +1980,7 @@ SM_Trans_SYNC_1 ==
                 SM_current_priority,  
                 SM_default_priority,
                 sm_master_id,
-                all_CM_vars              
+                all_Ignore_vars              
                 >>          
       
       
@@ -2132,7 +2004,7 @@ SM_Trans_SYNC_2 ==
                 flood_receive,
                 SM_default_priority,
                 sm_master_id,
-                all_CM_vars              
+                all_Ignore_vars              
                 >>              
         
         
@@ -2158,7 +2030,7 @@ SM_Trans_SYNC_3 ==
                             flood_receive,
                             SM_default_priority,
                             sm_master_id,
-                            all_CM_vars              
+                            all_Ignore_vars              
                             >>              
         
         
@@ -2194,7 +2066,7 @@ SM_Trans_SYNC_4 ==
                             SM_default_priority,
                             SM_local_integration_cycle,
                             sm_master_id,
-                            all_CM_vars              
+                            all_Ignore_vars              
                             >>           
          
       
@@ -2232,7 +2104,7 @@ SM_Trans_SYNC_5 ==
                                 SM_local_sync_membership,
                                 SM_local_async_membership,
                                 sm_master_id,
-                                all_CM_vars              
+                                all_Ignore_vars              
                                 >>                
         
         
@@ -2271,7 +2143,7 @@ SM_Trans_SYNC_6 ==
                                 SM_local_sync_membership,
                                 SM_local_async_membership,                
                                 sm_master_id,
-                                all_CM_vars              
+                                all_Ignore_vars              
                                 >>              
         
         
@@ -2310,7 +2182,7 @@ SM_Trans_SYNC_7 ==
                                 SM_local_sync_membership,
                                 SM_local_async_membership,                
                                 sm_master_id,
-                                all_CM_vars              
+                                all_Ignore_vars              
                                 >> 
 
 
@@ -2352,7 +2224,7 @@ SM_Trans_SYNC_8 ==
                             flood_receive,
                             SM_default_priority,
                             sm_master_id,
-                            all_CM_vars              
+                            all_Ignore_vars              
                             >>                                                           
 
 
@@ -2389,7 +2261,7 @@ SM_Trans_SYNC_9 ==
                             flood_receive,
                             SM_default_priority,
                             sm_master_id,
-                            all_CM_vars              
+                            all_Ignore_vars              
                             >>                 
             
         
@@ -2424,7 +2296,7 @@ SM_Trans_SYNC_10 ==
                             flood_receive,
                             SM_default_priority,
                             sm_master_id,
-                            all_CM_vars              
+                            all_Ignore_vars              
                             >>                     
             
        
@@ -2453,7 +2325,7 @@ SM_Trans_STABLE_1 ==
                 SM_num_unstable_cycles,
                 SM_default_priority,
                 sm_master_id,
-                all_CM_vars              
+                all_Ignore_vars              
                 >>                  
             
         
@@ -2484,7 +2356,7 @@ SM_Trans_STABLE_2 ==
                 flood_receive,
                 SM_default_priority,
                 sm_master_id,
-                all_CM_vars              
+                all_Ignore_vars              
                 >>                                        
                                    
                                
@@ -2510,7 +2382,7 @@ SM_Trans_STABLE_3 ==
                 flood_receive,
                 SM_default_priority,
                 sm_master_id,
-                all_CM_vars              
+                all_Ignore_vars              
                 >>                 
             
         
@@ -2535,7 +2407,7 @@ SM_Trans_STABLE_4 ==
                 flood_receive,
                 SM_default_priority,
                 sm_master_id,
-                all_CM_vars              
+                all_Ignore_vars              
                 >>                 
             
             
@@ -2562,7 +2434,7 @@ SM_Trans_STABLE_5 ==
                 flood_receive,
                 SM_default_priority,
                 sm_master_id,
-                all_CM_vars              
+                all_Ignore_vars              
                 >>                 
             
         
@@ -2598,7 +2470,7 @@ SM_Trans_STABLE_6 ==
                             flood_receive,
                             SM_default_priority,
                             sm_master_id,
-                            all_CM_vars              
+                            all_Ignore_vars              
                             >>                 
         
         
@@ -2636,7 +2508,7 @@ SM_Trans_STABLE_7 ==
                             flood_receive,
                             SM_default_priority,
                             sm_master_id,
-                            all_CM_vars              
+                            all_Ignore_vars              
                             >>                 
            
        
@@ -2656,7 +2528,7 @@ SM_Trans_ELSE ==
                 flood_receive,
                 SM_default_priority,
                 sm_master_id,
-                all_CM_vars              
+                all_Ignore_vars              
                 >>                 
             
 
@@ -2777,5 +2649,5 @@ SM_Next_State ==
 
 =============================================================================
 \* Modification History
-\* Last modified Sat May 23 10:35:39 MDT 2026 by chase
+\* Last modified Mon May 25 13:46:08 MDT 2026 by chase
 \* Created Wed Mar 25 20:53:10 MDT 2026 by chase

@@ -209,5 +209,5 @@ mem2nat(a_membership) ==
 
 =============================================================================
 \* Modification History
-\* Last modified Fri May 08 16:39:41 MDT 2026 by chase
+\* Last modified Mon May 25 14:22:42 MDT 2026 by chase
 \* Created Wed Mar 25 21:05:02 MDT 2026 by chase

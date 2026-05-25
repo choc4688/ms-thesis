@@ -77,14 +77,24 @@ CONSTANT cm_master_id
 CONSTANT cm_my_priority
 
 \* INPUT
-VARIABLE cm_channel_1_in
-\*VARIABLE cm_message_in \* Incoming messages from SMs
+\*VARIABLE cm_channel_1_in
+\*VARIABLE cm_channel_2_in
+
+
+VARIABLE 
+\* @type: Int -> TYPE_MESSAGE;
+cm_message_in \* Incoming messages from SMs
 
 VARIABLE cm_poweron_timeout \* Input from test_generator module. If true, then CM will poweron
 
 \* OUTPUT
-VARIABLE cm_channel_1_out
-\*VARIABLE cm_message_out \* Outgoing messages to SMs
+\*VARIABLE cm_channel_1_out
+\*VARIABLE cm_channel_2_out
+
+VARIABLE 
+\* @type: Int -> TYPE_MESSAGE;
+cm_message_out \* Outgoing messages to SMs
+
 VARIABLE CM_local_sync_membership \* SMs in sync with myself
 
 
@@ -100,13 +110,13 @@ all_cm_vars == <<
 cm_master_id,
 cm_my_priority,
 
-cm_channel_1_in,
-\*cm_message_in,
+\*cm_channel_1_in,
+cm_message_in,
 
 cm_poweron_timeout,
 
-cm_channel_1_out,
-\*cm_message_out,
+\*cm_channel_1_out,
+cm_message_out,
 
 CM_local_sync_membership,
 CM_local_timer,
@@ -117,7 +127,7 @@ CM_local_async_membership
 >>
 
 
-VARIABLE all_SM_vars
+VARIABLE all_Ignore_vars
 
 
 
@@ -184,147 +194,141 @@ VARIABLE all_SM_vars
 
 \* ---------------SETTING UP FOR APALACHE-------------------------------------------------------------------------
 
-\* @type: (Int -> Bool);      
+
+\*compressed_membership == \* Membership from all incoming messages of SMs
+\*    [tm \in TYPE_transparent_messages |-> [id \in TYPE_SM_ids |-> 
+\*          /\ cm_message_in[id].priority = cm_my_priority
+\*          /\ ((cm_message_in[id].msg_type = integration /\
+\*                    cm_message_in[id].membership_new[id] /\ 
+\*                    cm_message_in[id].integration_cycle = tm) \/ 
+\*              (cm_message_in[id].msg_type = coldstart /\
+\*                tm = coldstart_index) \/ 
+\*              (cm_message_in[id].msg_type = coldstart_ack /\
+\*                tm = coldstart_ack_index))]] 
+                
+
+\* @type: (Int -> Bool);    
 compressed_membership_cs ==
-    [id \in TYPE_SM_ids |-> 
-                IF id = 1
-                THEN (cm_channel_1_in.msg_type = coldstart)
-                ELSE FALSE \* Temporary fix*********
-    ]
-
-
-\*    <<
-\*        (cm_channel_1_in.msg_type = coldstart)
-\*        \*,(cm_channel_2_in.msg_type = coldstart)
-\*    >>
-
-\* @type: (Int -> Bool);         
+    [id \in TYPE_SM_ids |->
+        /\ cm_message_in[id].priority = cm_my_priority
+        /\ (cm_message_in[id].msg_type = coldstart)
+    ]    
+    
+    
+\* @type: (Int -> Bool);     
 compressed_membership_ca ==
-    [id \in TYPE_SM_ids |-> 
-                IF id = 1
-                THEN (cm_channel_1_in.msg_type = coldstart_ack)
-                ELSE FALSE \* Temporary fix*********
+    [id \in TYPE_SM_ids |->
+        /\ cm_message_in[id].priority = cm_my_priority
+        /\ (cm_message_in[id].msg_type = coldstart_ack)
     ]
+      
 
-
-\*    <<
-\*        (cm_channel_1_in.msg_type = coldstart_ack)
-\*        \*,(cm_channel_2_in.msg_type = coldstart)
-\*    >>
-  
 \* @type: (Int -> Bool);         
 compressed_membership_in ==
     [id \in TYPE_SM_ids |-> 
-                IF id = 1
-                THEN
-                    (
-                        /\ cm_channel_1_in.msg_type = integration
-                        /\ cm_channel_1_in.membership_new[1] \*Checking if this SM had its own sync set to TRUE. Index 1 b/c channel 1********
-                        /\ cm_channel_1_in.integration_cycle = CM_local_integration_cycle
-                    )
-                ELSE FALSE \* ****Placeholder
-     ]
-   
-
-\*    <<
-\*        (
-\*            /\ cm_channel_1_in.msg_type = integration
-\*            /\ cm_channel_1_in.membership_new[1] \*Checking if this SM had its own sync set to TRUE. Index 1 b/c channel 1********
-\*            /\ cm_channel_1_in.integration_cycle = CM_local_integration_cycle
-\*        )
-\*        
-\*\*        ,(
-\*\*            /\ cm_channel_2_in.msg_type = integration
-\*\*            /\ cm_channel_2_in.membership_new[2] \*Checking if this SM had its own sync set to TRUE
-\*\*            /\ cm_channel_2_in.integration_cycle = CM_local_integration_cycle
-\*\*        )
-\*    >>
+          /\ cm_message_in[id].priority = cm_my_priority
+          /\ cm_message_in[id].msg_type = integration
+          /\ cm_message_in[id].membership_new[id]
+          /\ cm_message_in[id].integration_cycle = CM_local_integration_cycle
+    ]
 
 
-\* @type: TYPE_MESSAGE;
-next_cm_message_out == 
-    IF (
-            /\ cm_channel_1_in.integration_cycle = CM_local_integration_cycle
-            /\ cm_channel_1_in.priority = cm_my_priority
-       )
-    THEN
-        IF (cm_channel_1_in.msg_type = integration)
-        
-        THEN
-            [
-                priority |-> cm_my_priority,
-                msg_type |-> integration,
-                integration_cycle |-> CM_local_integration_cycle,
-                membership_new |-> compressed_membership_in
-            ]
-        ELSE
-            IF (cm_channel_1_in.msg_type = coldstart)
-            
+
+\* @type: Int -> TYPE_MESSAGE; 
+next_cm_message_out ==
+    [id \in TYPE_SM_ids |->
+            IF (\E id_a \in TYPE_SM_ids : 
+                        /\ cm_message_in[id_a].msg_type = integration
+                        /\ cm_message_in[id_a].integration_cycle = CM_local_integration_cycle
+                        /\ cm_message_in[id_a].priority = cm_my_priority
+               )
             THEN
                 [
                     priority |-> cm_my_priority,
-                    msg_type |-> coldstart,
-                    integration_cycle |-> 0,
-                    membership_new |-> compressed_membership_cs
-                ]
+                    msg_type |-> integration,
+                    integration_cycle |-> cm_my_priority,
+                    membership_new |-> compressed_membership_in
+                ]  
             ELSE
-                IF (cm_channel_1_in.msg_type = coldstart_ack)
-                
+                IF (\E id_a \in TYPE_SM_ids :
+                            /\ cm_message_in[id_a].msg_type = coldstart
+                            /\ cm_message_in[id_a].priority = cm_my_priority
+                            /\ cm_message_in[id_a].integration_cycle = CM_local_integration_cycle
+                    )
                 THEN
+                    [
+                        priority |-> cm_my_priority,
+                        msg_type |-> coldstart,
+                        integration_cycle |-> 0,
+                        membership_new |-> compressed_membership_cs
+                    ]   
+                ELSE
+                    IF (\E id_a \in TYPE_SM_ids :
+                                /\ cm_message_in[id_a].msg_type = coldstart_ack
+                                /\ cm_message_in[id_a].priority = cm_my_priority
+                                /\ cm_message_in[id_a].integration_cycle = CM_local_integration_cycle
+                        )
+                    THEN 
+                        [
+                            priority |-> cm_my_priority,
+                            msg_type |-> coldstart_ack,
+                            integration_cycle |-> 0,
+                            membership_new |-> compressed_membership_ca
+                        ]  
+                    ELSE empty_message 
+     ]                 
+                                                    
+
+
+
+
+\* @type: Int -> TYPE_MESSAGE; 
+next_cm_message_out_block_cs == \* Outgoing message from CM, excluding coldstart
+    [id \in TYPE_SM_ids |->
+            IF (\E id_a \in TYPE_SM_ids : 
+                        /\ cm_message_in[id_a].msg_type = integration
+                        /\ cm_message_in[id_a].integration_cycle = CM_local_integration_cycle
+                        /\ cm_message_in[id_a].priority = cm_my_priority
+               )
+            THEN
+                [
+                    priority |-> cm_my_priority,
+                    msg_type |-> integration,
+                    integration_cycle |-> cm_my_priority,
+                    membership_new |-> compressed_membership_in
+                ]   
+            ELSE
+                IF (\E id_a \in TYPE_SM_ids :
+                            /\ cm_message_in[id_a].msg_type = coldstart_ack
+                            /\ cm_message_in[id_a].priority = cm_my_priority
+                            /\ cm_message_in[id_a].integration_cycle = CM_local_integration_cycle
+                    )
+                THEN 
                     [
                         priority |-> cm_my_priority,
                         msg_type |-> coldstart_ack,
                         integration_cycle |-> 0,
                         membership_new |-> compressed_membership_ca
-                    ]
-                ELSE empty_message
-    ELSE empty_message
+                    ]  
+                ELSE empty_message  
+    ]
 
 
-
-\* @type: TYPE_MESSAGE;
-next_cm_message_out_block_cs == \* Outgoing message from CM, excluding coldstart
-    IF (
-            /\ cm_channel_1_in.integration_cycle = CM_local_integration_cycle
-            /\ cm_channel_1_in.priority = cm_my_priority
-       )
-    THEN
-        IF (cm_channel_1_in.msg_type = integration)
-        
-        THEN
-            [
-                priority |-> cm_my_priority,
-                msg_type |-> integration,
-                integration_cycle |-> CM_local_integration_cycle,
-                membership_new |-> compressed_membership_in
-            ]
-        ELSE
-            IF (cm_channel_1_in.msg_type = coldstart_ack)
-            
-            THEN
-                [
-                    priority |-> cm_my_priority,
-                    msg_type |-> coldstart_ack,
-                    integration_cycle |-> 0,
-                    membership_new |-> compressed_membership_ca
-                ]
-            ELSE empty_message
-    ELSE empty_message
     
     
 
 cm_current_async == \* SMs not in sync with myself
                 [id \in TYPE_SM_ids |->
-                        /\ next_cm_message_out.msg_type = integration
-                        /\ next_cm_message_out.membership_new[id]
+                        /\ next_cm_message_out[1].msg_type = integration
+                        /\ next_cm_message_out[1].membership_new[id]
                         /\ (
-                            \/ next_cm_message_out.integration_cycle /= CM_local_integration_cycle
-                            \/ (next_cm_message_out.integration_cycle = CM_local_integration_cycle /\ CM_local_clock /= sm_receive_int-1)
+                            \/ next_cm_message_out[1].integration_cycle /= CM_local_integration_cycle
+                            \/ (next_cm_message_out[1].integration_cycle = CM_local_integration_cycle /\ CM_local_clock /= sm_receive_int-1)
                             )
                  ]
                          
                          
-cm_best_in_message == next_cm_message_out \*****************
+cm_best_in_message == next_cm_message_out[1] \*****************
                                             
 
     
@@ -400,11 +404,9 @@ CM_Init ==
         /\ CM_local_timer = 0
         /\ CM_state = CM_POWER_UP
         
-        /\ cm_channel_1_out = empty_message
-\*        /\ cm_message_out = [id \in TYPE_SM_ids |-> [tm \in TYPE_transparent_messages |-> empty_message]]
-        
-\*        /\ cm_message_in = [id \in TYPE_SM_ids |-> empty_message]
-        /\ cm_channel_1_in = empty_message
+        /\ cm_message_out = [id \in TYPE_SM_ids |-> empty_message]
+        /\ cm_message_in = [id \in TYPE_SM_ids |-> empty_message]
+
 
 \*----------------------------------------------------------------------------------------------------------------------------------------------
 \* CM_POWER_UP state
@@ -419,15 +421,15 @@ CM_Trans_POWER_UP_1 ==
         /\ UNCHANGED <<
             cm_master_id,
             cm_my_priority,
+            cm_message_in,
             
-            cm_channel_1_out,
-\*            cm_message_out,
+            cm_message_out,
             CM_local_sync_membership,
             CM_local_timer,
             CM_local_clock,
             CM_local_integration_cycle,
             CM_local_async_membership,
-            all_SM_vars
+            all_Ignore_vars
             >>
         
 CM_Trans_POWER_UP_2 ==
@@ -441,39 +443,17 @@ CM_Trans_POWER_UP_2 ==
             cm_master_id,
             cm_my_priority,
             
-            cm_channel_1_out,
-\*            cm_message_out,
+            cm_message_out,
             CM_local_sync_membership,
             CM_local_clock,
             CM_local_integration_cycle,
             CM_local_async_membership,
-            all_SM_vars
+            all_Ignore_vars
             >>           
 
 \*----------------------------------------------------------------------------------------------------------------------------------------------
 \* CM_INTEGRATE state
-\*----------------------------------------------------------------------------------------------------------------------------------------------
-
-\*CM_Trans_INTEGRATE_1 ==
-\*        /\ CM_state = CM_INTEGRATE
-\*        /\ CM_local_timer > 0
-\*        /\ ~(cm_best_in_message.msg_type = integration /\ mem2nat(cm_best_in_message.membership_new) >= cm_integrate_to_sync_threshold)
-\*
-\*        /\ CM_state' = CM_INTEGRATE
-\*        /\ CM_local_timer' = decrement_timer(CM_local_timer)
-\*        /\ CM_local_clock' = 0
-\*        /\ CM_local_integration_cycle' = 0
-\*        /\ CM_local_sync_membership' = empty_membership
-\*        /\ CM_local_async_membership' = empty_membership
-\*        
-\*        /\ cm_channel_1_out' = next_cm_message_out_block_cs
-\*        
-\*        /\ UNCHANGED <<
-\*            cm_master_id,
-\*            cm_my_priority
-\*\*            all_SM_vars
-\*            >>   
-            
+\*----------------------------------------------------------------------------------------------------------------------------------------------          
             
 CM_Trans_INTEGRATE_1 ==
         /\ CM_state = CM_INTEGRATE
@@ -489,12 +469,12 @@ CM_Trans_INTEGRATE_1 ==
                 /\ CM_local_sync_membership' = empty_membership
                 /\ CM_local_async_membership' = empty_membership
                 
-                /\ cm_channel_1_out' = next_cm_message_out_block_cs
+                /\ cm_message_out' = next_cm_message_out_block_cs
                 
                 /\ UNCHANGED <<
                     cm_master_id,
                     cm_my_priority,
-                    all_SM_vars
+                    all_Ignore_vars
                     >> 
                     
                     
@@ -509,57 +489,16 @@ CM_Trans_INTEGRATE_2 ==
                 /\ CM_local_integration_cycle' = 0
                 /\ CM_local_sync_membership' = empty_membership
                 /\ CM_local_async_membership' = empty_membership
-                /\ cm_channel_1_out' = next_cm_message_out_block_cs
+                /\ cm_message_out' = next_cm_message_out_block_cs
                 
                 /\ UNCHANGED <<
                     CM_local_timer,
                     cm_master_id,
                     cm_my_priority,
-                    all_SM_vars
+                    all_Ignore_vars
                     >>       
 
-                    
 
-\*CM_Trans_INTEGRATE_2 ==
-\*        /\ CM_state = CM_INTEGRATE
-\*        /\ CM_local_timer = 0
-\*        /\ ~(cm_best_in_message.msg_type = integration /\ mem2nat(cm_best_in_message.membership_new) >= cm_integrate_to_sync_threshold)
-\*        
-\*        /\ CM_state' = CM_UNSYNC
-\*        /\ CM_local_clock' = 0
-\*        /\ CM_local_integration_cycle' = 0
-\*        /\ CM_local_sync_membership' = empty_membership
-\*        /\ CM_local_async_membership' = empty_membership
-\*        /\ cm_channel_1_out' = next_cm_message_out_block_cs
-\*        
-\*        /\ UNCHANGED <<
-\*            CM_local_timer,
-\*            cm_master_id,
-\*            cm_my_priority
-\*\*            all_SM_vars
-\*            >>    
-
-     
-        
-\*CM_Trans_INTEGRATE_3 ==
-\*        /\ CM_state = CM_INTEGRATE
-\*        /\ (cm_best_in_message.msg_type = integration /\ mem2nat(cm_best_in_message.membership_new) >= cm_integrate_to_sync_threshold)
-\*        
-\*        /\ CM_state' = CM_SYNC
-\*        /\ CM_local_timer' = 0
-\*        /\ CM_local_clock' = inctime(cm_compress_int)
-\*        /\ CM_local_integration_cycle' = cm_best_in_message.integration_cycle
-\*        /\ CM_local_sync_membership' = cm_best_in_message.membership_new
-\*        /\ CM_local_async_membership' = empty_membership
-\*        /\ cm_channel_1_out' = next_cm_message_out_block_cs
-\*        
-\*        /\ UNCHANGED <<
-\*            cm_master_id,
-\*            cm_my_priority
-\*\*            all_SM_vars
-\*            >>         
-  
-  
 CM_Trans_INTEGRATE_3 ==
         /\ CM_state = CM_INTEGRATE
         /\ \E trans_best_msg \in {cm_best_in_message}:
@@ -573,11 +512,11 @@ CM_Trans_INTEGRATE_3 ==
                 /\ CM_local_integration_cycle' = trans_best_msg.integration_cycle
                 /\ CM_local_sync_membership' = trans_best_msg.membership_new
                 /\ CM_local_async_membership' = empty_membership
-                /\ cm_channel_1_out' = next_cm_message_out_block_cs      
+                /\ cm_message_out' = next_cm_message_out_block_cs      
                 /\ UNCHANGED <<
                     cm_master_id,
                     cm_my_priority,
-                    all_SM_vars
+                    all_Ignore_vars
                     >>
   
   
@@ -585,27 +524,7 @@ CM_Trans_INTEGRATE_3 ==
 \*----------------------------------------------------------------------------------------------------------------------------------------------
 \* CM_UNSYNC state
 \*----------------------------------------------------------------------------------------------------------------------------------------------
- 
-\*CM_Trans_UNSYNC_1 ==
-\*        /\ CM_state = CM_UNSYNC
-\*        /\ ~(cm_best_in_message.msg_type = integration /\ mem2nat(cm_best_in_message.membership_new) >= cm_unsync_to_sync_threshold)
-\*        /\ ~(cm_best_in_message.msg_type = integration /\ mem2nat(cm_best_in_message.membership_new) >= cm_unsync_to_tentative_threshold)
-\*  
-\*        /\ CM_state' = CM_UNSYNC
-\*        /\ CM_local_timer' = 0
-\*        /\ CM_local_clock' = 0
-\*        /\ CM_local_integration_cycle' = 0
-\*        /\ CM_local_sync_membership' = empty_membership
-\*        /\ CM_local_async_membership' = empty_membership
-\*        /\ cm_channel_1_out' = next_cm_message_out
-\*        
-\*        /\ UNCHANGED <<
-\*            cm_master_id,
-\*            cm_my_priority
-\*\*            all_SM_vars
-\*            >>   
-            
-            
+          
 CM_Trans_UNSYNC_1 ==
         /\ CM_state = CM_UNSYNC
         /\ \E trans_best_msg \in {cm_best_in_message}:
@@ -619,14 +538,12 @@ CM_Trans_UNSYNC_1 ==
                 /\ CM_local_integration_cycle' = 0
                 /\ CM_local_sync_membership' = empty_membership
                 /\ CM_local_async_membership' = empty_membership
-                /\ cm_channel_1_out' = next_cm_message_out 
+                /\ cm_message_out' = next_cm_message_out 
                 /\ UNCHANGED <<
                     cm_master_id,
                     cm_my_priority,
-                    all_SM_vars
+                    all_Ignore_vars
                     >>         
-         
-   
          
 CM_Trans_UNSYNC_2 ==     
         /\ CM_state = CM_UNSYNC 
@@ -641,63 +558,15 @@ CM_Trans_UNSYNC_2 ==
                 /\ CM_local_integration_cycle' = trans_best_msg.integration_cycle
                 /\ CM_local_sync_membership' = trans_best_msg.membership_new
                 /\ CM_local_async_membership' = empty_membership
-                /\ cm_channel_1_out' = next_cm_message_out
+                /\ cm_message_out' = next_cm_message_out
                 
                 /\ UNCHANGED <<
                     cm_master_id,
                     cm_my_priority,
-                    all_SM_vars
+                    all_Ignore_vars
                     >> 
                 
-                   
-        
-        
-\*CM_Trans_UNSYNC_2 ==
-\*        /\ CM_state = CM_UNSYNC       
-\*        /\ ~(cm_best_in_message.msg_type = integration /\ mem2nat(cm_best_in_message.membership_new) >= cm_unsync_to_sync_threshold)  
-\*        /\ (cm_best_in_message.msg_type = integration /\ mem2nat(cm_best_in_message.membership_new) >= cm_unsync_to_tentative_threshold)    
-\*        
-\*        /\ CM_state' = CM_TENTATIVE_SYNC
-\*        /\ CM_local_timer' = 0
-\*        /\ CM_local_clock' = inctime(cm_compress_int)
-\*        /\ CM_local_integration_cycle' = cm_best_in_message.integration_cycle
-\*        /\ CM_local_sync_membership' = cm_best_in_message.membership_new
-\*        /\ CM_local_async_membership' = empty_membership
-\*        /\ cm_channel_1_out' = next_cm_message_out
-\*        
-\*        /\ UNCHANGED <<
-\*            cm_master_id,
-\*            cm_my_priority
-\*\*            all_SM_vars
-\*            >>    
-
-
-\*CM_Trans_UNSYNC_2 ==
-\*        /\ CM_state = CM_UNSYNC 
-\*        /\ (cs_pending \/ (ca_pending /\ mem2nat[CM_local_sync_membership] >= cm_sync_threshold_sync ))
-        \* *************************
-         
-     
-        
-\*CM_Trans_UNSYNC_3 ==     
-\*        /\ CM_state = CM_UNSYNC 
-\*        /\ (cm_best_in_message.msg_type = integration /\ mem2nat(cm_best_in_message.membership_new) >= cm_unsync_to_sync_threshold)
-\*        
-\*        /\ CM_state' = CM_SYNC
-\*        /\ CM_local_timer' = 0
-\*        /\ CM_local_clock' = inctime(cm_compress_int)
-\*        /\ CM_local_integration_cycle' = cm_best_in_message.integration_cycle
-\*        /\ CM_local_sync_membership' = cm_best_in_message.membership_new
-\*        /\ CM_local_async_membership' = empty_membership
-\*        /\ cm_channel_1_out' = next_cm_message_out
-\*        
-\*        /\ UNCHANGED <<
-\*            cm_master_id,
-\*            cm_my_priority
-\*\*            all_SM_vars
-\*            >>      
-            
-            
+                    
 CM_Trans_UNSYNC_3 == 
         /\ CM_state = CM_UNSYNC 
         /\ \E trans_best_msg \in {cm_best_in_message}:
@@ -710,11 +579,11 @@ CM_Trans_UNSYNC_3 ==
                 /\ CM_local_integration_cycle' = trans_best_msg.integration_cycle
                 /\ CM_local_sync_membership' = trans_best_msg.membership_new                    
                 /\ CM_local_async_membership' = empty_membership
-                /\ cm_channel_1_out' = next_cm_message_out  
+                /\ cm_message_out' = next_cm_message_out  
                 /\ UNCHANGED <<
                     cm_master_id,
                     cm_my_priority,
-                    all_SM_vars
+                    all_Ignore_vars
                     >> 
   
         
@@ -733,56 +602,22 @@ CM_Trans_TENTATIVE_SYNC_1 ==
                                          THEN inc_integration_cycle(CM_local_integration_cycle)
                                          ELSE CM_local_integration_cycle 
         /\ CM_local_async_membership' = [id \in TYPE_SM_ids |-> CM_local_async_membership[id] = TRUE \/ cm_current_async[id] = TRUE]                              
-        /\ cm_channel_1_out' = next_cm_message_out
+        /\ cm_message_out' = next_cm_message_out
         
         /\ UNCHANGED <<
             cm_master_id,
             cm_my_priority,
             CM_local_sync_membership,
-            all_SM_vars
+            all_Ignore_vars
             >>  
             
-            
-
-
-\*CM_Trans_TENTATIVE_SYNC_2 ==
-\*        /\ CM_state = CM_TENTATIVE_SYNC
-\*        /\ CM_local_clock = cm_compress_int
-\*
-\*        /\ CM_state' = IF mem2nat(CM_local_async_membership) >= cm_tentative_to_unsync_threshold_async 
-\*                       THEN CM_UNSYNC 
-\*                       ELSE 
-\*\*                            IF mem2nat[next_cm_message_out[1][CM_local_integration_cycle].membership_new] >= cm_tentative_to_sync_threshold 
-\*                            IF mem2nat(next_cm_message_out.membership_new) >= cm_tentative_to_sync_threshold 
-\*                            THEN CM_SYNC 
-\*                            ELSE 
-\*\*                                 IF mem2nat[next_cm_message_out[1][CM_local_integration_cycle].membership_new] < cm_tentative_to_unsync_threshold_sync
-\*                                 IF mem2nat(next_cm_message_out.membership_new) < cm_tentative_to_unsync_threshold_sync
-\*                                 THEN CM_UNSYNC
-\*                                 ELSE CM_TENTATIVE_SYNC       
-\*        /\ CM_local_timer' = 0
-\*        /\ CM_local_clock' = inctime(CM_local_clock)
-\*        /\  CM_local_integration_cycle' = CM_local_integration_cycle
-\*        
-\*\*        /\ CM_local_sync_membership' = next_cm_message_out[1][CM_local_integration_cycle].membership_new
-\*        /\ CM_local_sync_membership' = next_cm_message_out.membership_new
-\*        
-\*        /\ CM_local_async_membership' = [id \in TYPE_SM_ids |-> cm_current_async[id] = TRUE]                             
-\*        /\ cm_channel_1_out' = next_cm_message_out  
-\*        
-\*        /\ UNCHANGED <<
-\*            cm_master_id,
-\*            cm_my_priority
-\*\*            all_SM_vars
-\*            >>    
-            
-            
+                      
 CM_Trans_TENTATIVE_SYNC_2 ==
         /\ CM_state = CM_TENTATIVE_SYNC
         /\ CM_local_clock = cm_compress_int
         
         /\ \E trans_next_cm_msg_out \in {next_cm_message_out}: 
-            \E trans_count \in {mem2nat(trans_next_cm_msg_out.membership_new)}:  
+            \E trans_count \in {mem2nat(trans_next_cm_msg_out[1].membership_new)}:  
                 \E trans_local_async_count \in {mem2nat(CM_local_async_membership)}:
                 
                 
@@ -802,18 +637,16 @@ CM_Trans_TENTATIVE_SYNC_2 ==
                     /\  CM_local_integration_cycle' = CM_local_integration_cycle
                     
             \*        /\ CM_local_sync_membership' = next_cm_message_out[1][CM_local_integration_cycle].membership_new
-                    /\ CM_local_sync_membership' = trans_next_cm_msg_out.membership_new
+                    /\ CM_local_sync_membership' = trans_next_cm_msg_out[1].membership_new
                     
                     /\ CM_local_async_membership' = [id \in TYPE_SM_ids |-> cm_current_async[id] = TRUE]                             
-                    /\ cm_channel_1_out' = trans_next_cm_msg_out  
+                    /\ cm_message_out' = trans_next_cm_msg_out  
                     
                     /\ UNCHANGED <<
                         cm_master_id,
                         cm_my_priority,
-                        all_SM_vars
+                        all_Ignore_vars
                         >>  
-     
-     
      
 \*----------------------------------------------------------------------------------------------------------------------------------------------
 \* CM_SYNC state
@@ -831,44 +664,16 @@ CM_Trans_SYNC_1 ==
                                          THEN inc_integration_cycle(CM_local_integration_cycle)
                                          ELSE CM_local_integration_cycle 
         /\ CM_local_async_membership' = [id \in TYPE_SM_ids |-> CM_local_async_membership[id] = TRUE \/ cm_current_async[id] = TRUE]   
-        /\ cm_channel_1_out' = next_cm_message_out_block_cs
+        /\ cm_message_out' = next_cm_message_out_block_cs
         
         /\ UNCHANGED <<
             cm_master_id,
             cm_my_priority,
             CM_local_sync_membership,
-            all_SM_vars
+            all_Ignore_vars
             >>         
         
-     
-\*CM_Trans_SYNC_2 ==
-\*        /\ CM_state = CM_SYNC
-\*        /\ CM_local_clock = cm_compress_int
-\*        
-\*        /\ CM_state' =  IF mem2nat(CM_local_async_membership) >= cm_sync_to_unsync_threshold 
-\*                        THEN CM_INTEGRATE 
-\*                        ELSE 
-\*\*                            IF mem2nat[next_cm_message_out[1][CM_local_integration_cycle].membership_new] >= cm_sync_to_sync_threshold 
-\*                            IF mem2nat(next_cm_message_out.membership_new) >= cm_sync_to_sync_threshold 
-\*                            THEN CM_SYNC 
-\*                            ELSE  CM_TENTATIVE_SYNC 
-\*        /\ CM_local_timer' = integration_cycle_duration + 1
-\*        /\ CM_local_clock' = inctime(CM_local_clock)
-\*        /\ CM_local_integration_cycle' = CM_local_integration_cycle
-\*        
-\*\*        /\ CM_local_sync_membership' = next_cm_message_out[1][CM_local_integration_cycle].membership_new
-\*        /\ CM_local_sync_membership' = next_cm_message_out.membership_new
-\*        
-\*        /\ CM_local_async_membership' = [id \in TYPE_SM_ids |-> cm_current_async[id] = TRUE]                              
-\*        /\ cm_channel_1_out' = next_cm_message_out_block_cs  
-\*        
-\*        /\ UNCHANGED <<
-\*            cm_master_id,
-\*            cm_my_priority
-\*\*            all_SM_vars
-\*            >> 
-            
-            
+           
 CM_Trans_SYNC_2 ==
         /\ CM_state = CM_SYNC
         /\ CM_local_clock = cm_compress_int
@@ -879,7 +684,7 @@ CM_Trans_SYNC_2 ==
                             THEN CM_INTEGRATE 
                             ELSE 
     \*                            IF mem2nat[next_cm_message_out[1][CM_local_integration_cycle].membership_new] >= cm_sync_to_sync_threshold 
-                                IF mem2nat(trans_next_cm_msg_out.membership_new) >= cm_sync_to_sync_threshold 
+                                IF mem2nat(trans_next_cm_msg_out[1].membership_new) >= cm_sync_to_sync_threshold 
                                 THEN CM_SYNC 
                                 ELSE  CM_TENTATIVE_SYNC 
             /\ CM_local_timer' = integration_cycle_duration + 1
@@ -887,20 +692,18 @@ CM_Trans_SYNC_2 ==
             /\ CM_local_integration_cycle' = CM_local_integration_cycle
             
     \*        /\ CM_local_sync_membership' = next_cm_message_out[1][CM_local_integration_cycle].membership_new
-            /\ CM_local_sync_membership' = trans_next_cm_msg_out.membership_new
+            /\ CM_local_sync_membership' = trans_next_cm_msg_out[1].membership_new
             
             /\ CM_local_async_membership' = [id \in TYPE_SM_ids |-> cm_current_async[id] = TRUE]                              
-            /\ cm_channel_1_out' = next_cm_message_out_block_cs  
+            /\ cm_message_out' = next_cm_message_out_block_cs  
             
             /\ UNCHANGED <<
                 cm_master_id,
                 cm_my_priority,
-                all_SM_vars
+                all_Ignore_vars
                 >> 
                    
-            
-                          
-     
+             
 \*CM_Trans_ELSE ==
 \*        /\ CM_state' = CM_state  
 \*        
@@ -915,7 +718,7 @@ CM_Trans_SYNC_2 ==
 \*            
 \*            cm_channel_1_out
 \*\*            cm_message_out,
-\*\*            all_SM_vars
+\*\*            all_Ignore_vars
 \*            >>         
      
        
@@ -941,5 +744,5 @@ CM_Next_State ==
 
 =============================================================================
 \* Modification History
-\* Last modified Sat May 09 17:47:35 MDT 2026 by chase
+\* Last modified Mon May 25 14:53:58 MDT 2026 by chase
 \* Created Wed Mar 25 20:50:50 MDT 2026 by chase

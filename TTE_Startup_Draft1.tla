@@ -35,6 +35,14 @@ cm_poweron_timeout
 \*\*\* @type: Int -> (Int -> TYPE_MESSAGE);
 \*\*SM_2_messages_in
 
+
+VARIABLES
+\* @type: Int -> TYPE_MESSAGE;
+CM_1_messages_in,
+\* @type: Int -> TYPE_MESSAGE;
+CM_1_messages_out
+
+
  
 VARIABLES 
 \* @type: Int;
@@ -67,29 +75,35 @@ SM_1_coldstart_priority,
 SM_1_coldstart_ack_priority
 
 
-\*VARIABLES 
-\*\* @type: Int;
-\*SM_2_current_priority, 
-\*\* @type: Int;
-\*SM_2_priority_timer, 
-\*\* @type: SM_STATE;
-\*SM_2_state, 
-\*\* @type: Int;
-\*SM_2_local_clock, 
-\*\* @type: Int;
-\*SM_2_local_integration_cycle, 
-\*\* @type: Int -> Bool;
-\*SM_2_local_async_membership, 
-\*\* @type: Int -> Bool;
-\*SM_2_local_sync_membership, 
-\*\* @type: Int;
-\*SM_2_local_timer, 
-\*\* @type: Int;
-\*SM_2_num_stable_cycles, 
-\*\* @type: Int;
-\*SM_2_num_unstable_cycles, 
-\*\* @type: Bool;
-\*flood_receive_2
+VARIABLES 
+\* @type: Int;
+SM_2_current_priority, 
+\* @type: Int;
+SM_2_priority_timer, 
+\* @type: Str;
+SM_2_state, 
+\* @type: Int;
+SM_2_local_clock, 
+\* @type: Int;
+SM_2_local_integration_cycle, 
+\* @type: Int -> Bool;
+SM_2_local_async_membership, 
+\* @type: Int -> Bool;
+SM_2_local_sync_membership, 
+\* @type: Int;
+SM_2_local_timer, 
+\* @type: Int;
+SM_2_num_stable_cycles, 
+\* @type: Int;
+SM_2_num_unstable_cycles, 
+\* @type: Bool;
+flood_receive_2,
+\* @type: Int;
+SM_2_integration_priority,
+\* @type: Int;
+SM_2_coldstart_priority,
+\* @type: Int;
+SM_2_coldstart_ack_priority
 
 
 
@@ -247,17 +261,30 @@ CM_1_state,
 CM_1_local_integration_cycle
 
 
-\* ACTUAL CONNECTIONS ARE SPECIFIED HERE*******************************  
+
 VARIABLES 
 \* @type: TYPE_MESSAGE;
-SM_1_to_CM_1_Link_in, 
+SM_1_Link_in,
 \* @type: TYPE_MESSAGE;
-CM_1_to_SM_1_Link_in,
+SM_1_Link_out,
 \* @type: TYPE_MESSAGE;
-SM_1_to_CM_1_Link_out, 
+SM_2_Link_in,
 \* @type: TYPE_MESSAGE;
-CM_1_to_SM_1_Link_out
+SM_2_Link_out
 
+
+
+SM_1_vars == <<SM_1_Link_in, SM_1_Link_out, SM_1_integration_priority, SM_1_coldstart_priority, SM_1_coldstart_ack_priority, SM_1_current_priority, SM_1_priority_timer, SM_1_state, SM_1_local_clock, SM_1_local_integration_cycle, SM_1_local_async_membership, SM_1_local_sync_membership, SM_1_local_timer, SM_1_num_stable_cycles, SM_1_num_unstable_cycles, flood_receive_1>>
+SM_2_vars == <<SM_2_Link_in, SM_2_Link_out, SM_2_integration_priority, SM_2_coldstart_priority, SM_2_coldstart_ack_priority, SM_2_current_priority, SM_2_priority_timer, SM_2_state, SM_2_local_clock, SM_2_local_integration_cycle, SM_2_local_async_membership, SM_2_local_sync_membership, SM_2_local_timer, SM_2_num_stable_cycles, SM_2_num_unstable_cycles, flood_receive_2>>
+
+SM_1_vars_except_in == <<SM_1_Link_out, SM_1_integration_priority, SM_1_coldstart_priority, SM_1_coldstart_ack_priority, SM_1_current_priority, SM_1_priority_timer, SM_1_state, SM_1_local_clock, SM_1_local_integration_cycle, SM_1_local_async_membership, SM_1_local_sync_membership, SM_1_local_timer, SM_1_num_stable_cycles, SM_1_num_unstable_cycles, flood_receive_1>>
+SM_2_vars_except_in  == <<SM_2_Link_out, SM_2_integration_priority, SM_2_coldstart_priority, SM_2_coldstart_ack_priority, SM_2_current_priority, SM_2_priority_timer, SM_2_state, SM_2_local_clock, SM_2_local_integration_cycle, SM_2_local_async_membership, SM_2_local_sync_membership, SM_2_local_timer, SM_2_num_stable_cycles, SM_2_num_unstable_cycles, flood_receive_2>>
+
+CM_1_vars == <<CM_1_messages_in, CM_1_messages_out, CM_1_local_sync_membership, CM_1_local_async_membership, CM_1_local_timer, CM_1_local_clock, CM_1_state, CM_1_local_integration_cycle>>                
+CM_1_vars_except_in == <<CM_1_messages_out, CM_1_local_sync_membership, CM_1_local_async_membership, CM_1_local_timer, CM_1_local_clock, CM_1_state, CM_1_local_integration_cycle>>                
+
+
+\*Link_vars == <<SM_1_Link_in, SM_1_Link_out, SM_2_Link_in, SM_2_Link_out>>
 
 SM_1 == INSTANCE SM WITH 
         \* Variables
@@ -266,8 +293,8 @@ SM_1 == INSTANCE SM WITH
         
 \*        sm_message_in <- SM_1_messages_in, 
 \*        sm_message_out <- SM_1_messages_out,
-        sm_channel_1_in <- CM_1_to_SM_1_Link_in,
-        sm_channel_1_out <- SM_1_to_CM_1_Link_out,
+        sm_channel_1_in <- SM_1_Link_in,
+        sm_channel_1_out <- SM_1_Link_out,
         
         SM_current_priority <- SM_1_current_priority,
         SM_state <- SM_1_state,
@@ -285,29 +312,40 @@ SM_1 == INSTANCE SM WITH
         SM_coldstart_priority <- SM_1_coldstart_priority,
         SM_coldstart_ack_priority <- SM_1_coldstart_ack_priority,
         
-        all_CM_vars <- <<SM_1_to_CM_1_Link_in, CM_1_to_SM_1_Link_out, CM_1_to_SM_1_Link_in, CM_1_local_sync_membership, CM_1_local_async_membership, CM_1_local_timer, CM_1_local_clock, CM_1_state, CM_1_local_integration_cycle>>
-\*        all_CM_vars <- <<>>
+        all_Ignore_vars <- <<CM_1_vars, SM_2_vars, SM_1_Link_in>>
+
         
+
+
+SM_2 == INSTANCE SM WITH 
+        \* Variables
+        sm_master_id <- 2, 
+        SM_default_priority <- 1,
         
-\*SM_2 == INSTANCE SM WITH 
-\*        \* Variables
-\*        sm_master_id <- 2, 
-\*        SM_default_priority <- 1,
-\*        sm_message_in <- SM_2_messages_in, 
-\*        sm_message_out <- SM_2_messages_out,
-\*        SM_current_priority <- SM_2_current_priority,
-\*        SM_state <- SM_2_state,
-\*        SM_local_clock <- SM_2_local_clock,
-\*        SM_local_integration_cycle <- SM_2_local_integration_cycle,
-\*        SM_local_async_membership <- SM_2_local_async_membership,
-\*        SM_local_sync_membership <- SM_2_local_sync_membership,
-\*        SM_local_timer <- SM_2_local_timer,
-\*        SM_num_stable_cycles <- SM_2_num_stable_cycles,
-\*        SM_num_unstable_cycles <- SM_2_num_unstable_cycles,
-\*        flood_receive <- flood_receive_2,
-\*        SM_priority_timer <- SM_2_priority_timer,
-\*        \*all_CM_vars <- <<CM_1_messages_out, CM_1_local_sync_membership, CM_1_local_async_membership, CM_1_local_timer, CM_1_local_clock, CM_1_state, CM_1_local_integration_cycle>>
-\*        all_CM_vars <- <<>>
+\*        sm_message_in <- SM_1_messages_in, 
+\*        sm_message_out <- SM_1_messages_out,
+        sm_channel_1_in <- SM_2_Link_in,
+        sm_channel_1_out <- SM_2_Link_out,
+        
+        SM_current_priority <- SM_2_current_priority,
+        SM_state <- SM_2_state,
+        SM_local_clock <- SM_2_local_clock,
+        SM_local_integration_cycle <- SM_2_local_integration_cycle,
+        SM_local_async_membership <- SM_2_local_async_membership,
+        SM_local_sync_membership <- SM_2_local_sync_membership,
+        SM_local_timer <- SM_2_local_timer,
+        SM_num_stable_cycles <- SM_2_num_stable_cycles,
+        SM_num_unstable_cycles <- SM_2_num_unstable_cycles,
+        flood_receive <- flood_receive_2,
+        SM_priority_timer <- SM_2_priority_timer,
+        
+        SM_integration_priority <- SM_2_integration_priority,
+        SM_coldstart_priority <- SM_2_coldstart_priority,
+        SM_coldstart_ack_priority <- SM_2_coldstart_ack_priority,
+
+        all_Ignore_vars <- <<CM_1_vars, SM_1_vars, SM_2_Link_in>>
+      
+
     
 
  \* -----------------------------------------------------------------  
@@ -318,10 +356,8 @@ CM_1 == INSTANCE CM WITH
         cm_master_id <- 1, 
         cm_my_priority <- 1, \**************
         
-\*        cm_message_in <- CM_1_messages_in, 
-        cm_channel_1_in <- SM_1_to_CM_1_Link_in,
-        cm_channel_1_out <- CM_1_to_SM_1_Link_out,
-\*        cm_message_out <- CM_1_messages_out,
+        cm_message_in <- CM_1_messages_in, 
+        cm_message_out <- CM_1_messages_out,
         
         CM_local_sync_membership <- CM_1_local_sync_membership,
         CM_local_async_membership <- CM_1_local_async_membership,
@@ -329,14 +365,11 @@ CM_1 == INSTANCE CM WITH
         CM_local_clock <- CM_1_local_clock,
         CM_state <- CM_1_state,
         CM_local_integration_cycle <- CM_1_local_integration_cycle,
-        all_SM_vars <- <<SM_1_to_CM_1_Link_in, SM_1_to_CM_1_Link_out, CM_1_to_SM_1_Link_in, SM_1_integration_priority, SM_1_coldstart_priority, SM_1_coldstart_ack_priority, SM_1_current_priority, SM_1_priority_timer, SM_1_state, SM_1_local_clock, SM_1_local_integration_cycle, SM_1_local_async_membership, SM_1_local_sync_membership, SM_1_local_timer, SM_1_num_stable_cycles, SM_1_num_unstable_cycles, flood_receive_1>>
-\*        all_SM_vars <- <<>>
+        all_Ignore_vars <- <<SM_1_vars, SM_2_vars, CM_1_messages_in>>
 
 
 
 
-        
-                
                 
 
 \*Round-Robin Implementation  
@@ -349,42 +382,61 @@ dev_to_progress
 NumDevices == 2
 
 
-SM_1_vars == <<SM_1_integration_priority, SM_1_coldstart_priority, SM_1_coldstart_ack_priority, SM_1_current_priority, SM_1_priority_timer, SM_1_state, SM_1_local_clock, SM_1_local_integration_cycle, SM_1_local_async_membership, SM_1_local_sync_membership, SM_1_local_timer, SM_1_num_stable_cycles, SM_1_num_unstable_cycles, flood_receive_1>>
-CM_1_vars == <<CM_1_local_sync_membership, CM_1_local_async_membership, CM_1_local_timer, CM_1_local_clock, CM_1_state, CM_1_local_integration_cycle>>                
 
-
-allVars == <<SM_1_vars, CM_1_vars, SM_1_to_CM_1_Link_in, CM_1_to_SM_1_Link_in, SM_1_to_CM_1_Link_out, CM_1_to_SM_1_Link_out>>
+allVars == <<SM_1_vars, SM_2_vars, CM_1_vars>>
 
 
 
 Link_Updates ==
+    /\ CM_1_messages_in' = [CM_1_messages_in EXCEPT ![1] = SM_1_Link_out, 
+                                                    ![2] = SM_2_Link_out]
 
-    /\ SM_1_to_CM_1_Link_in' = SM_1_to_CM_1_Link_out
-    /\ CM_1_to_SM_1_Link_in' = CM_1_to_SM_1_Link_out
-    /\ UNCHANGED <<SM_1_vars, CM_1_vars, SM_1_to_CM_1_Link_out, CM_1_to_SM_1_Link_out>>
+    /\ SM_1_Link_in' = CM_1_messages_out[1]
+    /\ SM_2_Link_in' = CM_1_messages_out[2]
+    
+    /\ UNCHANGED <<SM_1_vars_except_in, SM_2_vars_except_in, CM_1_vars_except_in>>
+    
 
 
-DeviceNext(id) ==
-  /\ dev_to_progress = id
-  /\    IF id = 0
-        THEN Link_Updates
-        ELSE
-            IF id = 1 
-            THEN SM_1!SM_Next_State 
-            ELSE CM_1!CM_Next_State
-        
-  /\ dev_to_progress' = IF id = NumDevices THEN 0 ELSE id + 1
+\*DeviceNext(id) ==
+\*      /\ dev_to_progress = id
+\*      /\    IF id = 0
+\*            THEN Link_Updates
+\*            ELSE
+\*                /\ IF id = 1 
+\*                    THEN SM_1!SM_Next_State 
+\*                    ELSE CM_1!CM_Next_State
+\*  /\ dev_to_progress' = IF id = NumDevices THEN 0 ELSE id + 1
+
+
+DeviceNext ==
+    \/ /\ dev_to_progress = 0
+       /\ Link_Updates
+       /\ dev_to_progress' = 1
+
+    \/ /\ dev_to_progress = 1
+       /\ SM_1!SM_Next_State
+       /\ dev_to_progress' = 2
+       
+    \/ /\ dev_to_progress = 2
+       /\ SM_2!SM_Next_State
+       /\ dev_to_progress' = 3
+
+    \/ /\ dev_to_progress = 3
+       /\ CM_1!CM_Next_State
+       /\ dev_to_progress' = 0
 
 
 
 Top_Init ==
         /\ SM_1!SM_Init
+        /\ SM_2!SM_Init
         /\ CM_1!CM_Init
         /\ dev_to_progress = 1
 
 
-Top_Next ==   
-        \E id \in 0..NumDevices : DeviceNext(id)
+Top_Next ==  DeviceNext
+\*        \E id \in 0..NumDevices : DeviceNext(id)
     
             
             
@@ -416,7 +468,7 @@ Temporal_Test1 == <>(SM_1_state = SM_SYNC)
 
 
 \*Used to check if 'k' # of steps is sufficient to check the temporal property
-Invariant_Test1 == SM_1_state /= SM_SYNC
+Invariant_Test1 == (SM_2_state /= SM_SYNC \/ SM_1_state /= SM_SYNC \/ CM_1_state /= CM_SYNC)
 
 
 \* ----------------------------------------------------
@@ -425,7 +477,7 @@ Invariant_Test1 == SM_1_state /= SM_SYNC
 
 =============================================================================
 \* Modification History
-\* Last modified Sat May 23 08:33:46 MDT 2026 by chase
+\* Last modified Mon May 25 15:43:22 MDT 2026 by chase
 \* Created Mon Mar 02 19:42:40 MST 2026 by chase
 
 
