@@ -44,7 +44,6 @@ CONSTANT sm_cs_offset_timeout \* Timeout for SM_FLOOD state
 CONSTANT sm_ca_offset_timeout \* Timeout for SM_WAIT_4_CYCLE_START_CS state
 
 
-
 CONSTANTS SM_POWER_UP, SM_INTEGRATE, SM_UNSYNC, SM_FLOOD, SM_WAIT_4_CYCLE_START_CS, SM_TENTATIVE_SYNC, SM_SYNC, SM_STABLE
 TYPE_SM_states == {SM_POWER_UP, SM_INTEGRATE, SM_UNSYNC, SM_FLOOD, SM_WAIT_4_CYCLE_START_CS, SM_TENTATIVE_SYNC, SM_SYNC, SM_STABLE}
 
@@ -289,10 +288,20 @@ VARIABLE SM_priority_timer
 coldstart_ack_pending == 
             \/ (sm_channel_1_in.msg_type = coldstart_ack)
             \* (sm_channel_2_in.msg_type = coldstart_ack), etc.
-            
+       
+  
+\* High-Integrity Version     
 coldstart_pending ==
-            \/ (sm_channel_1_in.msg_type = coldstart)
-            \* (sm_channel_2_in.msg_type = coldstart), etc.
+            /\ (sm_channel_1_in.msg_type = coldstart)
+            /\ (\E id \in TYPE_SM_ids : 
+                            /\ sm_channel_1_in.membership_new[id]
+                            /\ id /= sm_master_id
+               )
+    
+            
+\*coldstart_pending ==
+\*            \/ (sm_channel_1_in.msg_type = coldstart)
+\*            \* (sm_channel_2_in.msg_type = coldstart), etc.
             
 integration_pending == 
             \/ (sm_channel_1_in.msg_type = integration)
@@ -2649,5 +2658,5 @@ SM_Next_State ==
 
 =============================================================================
 \* Modification History
-\* Last modified Mon May 25 13:46:08 MDT 2026 by chase
+\* Last modified Mon May 25 17:27:55 MDT 2026 by chase
 \* Created Wed Mar 25 20:53:10 MDT 2026 by chase

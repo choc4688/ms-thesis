@@ -10,25 +10,6 @@ CONSTANTS CM_POWER_UP, CM_INTEGRATE, CM_UNSYNC, CM_TENTATIVE_SYNC, CM_SYNC
 TYPE_CM_states == {CM_POWER_UP, CM_INTEGRATE, CM_UNSYNC, CM_TENTATIVE_SYNC, CM_SYNC}
 
 
-
-
-\*\* CM threshold values (High Integrity and 2 Fault Tolerance case)
-\* cm_integrate_to_sync_threshold == 3
-\* cm_integrate_to_wait_threshold == 2
-\* cm_unsync_to_sync_threshold == 1\*3 (Temporary Testing in 1SM-1CM setup)*************
-\* cm_unsync_to_tentative_threshold == 2
-\* cm_tentative_to_unsync_threshold_async == 1\*2 (Temporary Testing in 1SM-1CM setup)*************
-\* cm_tentative_to_unsync_threshold_sync == 1\*2 (Temporary Testing in 1SM-1CM setup)*************
-\* cm_tentative_to_sync_threshold == 1\*3 (Temporary Testing in 1SM-1CM setup)*************
-\* cm_sync_to_unsync_threshold == 2
-\* cm_sync_to_sync_threshold == 1\*3 (Temporary Testing in 1SM-1CM setup)*************
-\*
-\*cm_compress_int == 0 \* Time when integration messages will be compressed by CM
-\*
-\*\* CM timeouts
-\*cm_listen_timeout == integration_cycle_duration \* Timeout for CM_INTEGRATE state
-
-
 CONSTANTS
 cm_integrate_to_sync_threshold,
 cm_integrate_to_wait_threshold,
@@ -744,5 +725,5 @@ CM_Next_State ==
 
 =============================================================================
 \* Modification History
-\* Last modified Mon May 25 14:53:58 MDT 2026 by chase
+\* Last modified Mon May 25 17:29:31 MDT 2026 by chase
 \* Created Wed Mar 25 20:50:50 MDT 2026 by chase
