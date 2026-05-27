@@ -4,9 +4,11 @@ EXTENDS Utility
 
 \* SM Definitions
 
-CONSTANTS start_SM_INTEGRATE, start_SM_UNSYNC, start_SM_FLOOD, start_SM_WAIT_4_CYCLE_START_CS, start_SM_TENTATIVE_SYNC, start_SM_SYNC, start_SM_STABLE 
 
 \* @typeAlias: TYPE_MESSAGE = { priority: Int, msg_type: Str, integration_cycle: Int, membership_new: Int -> Bool };
+
+
+CONSTANTS start_SM_INTEGRATE, start_SM_UNSYNC, start_SM_FLOOD, start_SM_WAIT_4_CYCLE_START_CS, start_SM_TENTATIVE_SYNC, start_SM_SYNC, start_SM_STABLE 
 
 \* SM threshold values (High Integrity and 2 Fault Tolerance case)
 CONSTANT sm_integrate_to_sync_threshold
@@ -18,21 +20,12 @@ CONSTANT sm_sync_to_unsync_threshold_async
 CONSTANT sm_sync_to_sync_threshold
 CONSTANT sm_stable_to_unsync_threshold_async
 CONSTANT sm_stable_to_sync_threshold 
-
 CONSTANT sm_integrate_to_wait_threshold
 CONSTANT sm_unsync_to_tentative_threshold
 
 
-
 CONSTANT num_stable_cycles \* Number of stable integration cycles required for transition to SM_STABLE state
 CONSTANT num_unstable_cycles \* Number of unstable integration cycles required, before transition to SM_UNSYNC or SM_INTEGRATE state
-
-
-
-\*sm_listen_timeout == 2 * integration_cycle_duration \* Timeout for SM_INTEGRATE state
-\*sm_restart_timeout == 2 * integration_cycle_duration \* Timeout for SM_UNSYNC and SM_INTEGRATE states
-\*sm_coldstart_timeout == 4 * integration_cycle_duration \* Timeout for SM_UNSYNC state
-\*sm_priority_timeout == integration_cycle_duration - 1 \* Timeout for SM priority filter. The -1 ensures that SM priority is updated at completion of one integration cycle.
 
 CONSTANT sm_listen_timeout
 CONSTANT sm_restart_timeout
@@ -51,181 +44,12 @@ TYPE_SM_states == {SM_POWER_UP, SM_INTEGRATE, SM_UNSYNC, SM_FLOOD, SM_WAIT_4_CYC
 VARIABLES sm_channel_1_in, sm_channel_1_out
 
 
-\*----------------------------------------------------------------------------------------------------------------------------------------------
-\* Functions to identify the highest priority integration message that has the largest membership vector, among all incoming messages
- 
- 
-\*APALACHE VERSION------------------------------------------------------------------    
 
-\*max_message[
-\*    sm_channel_1_in,
-\*\*    sm_channel_2_in,
-\*    integration_priority \in TYPE_SM_priority
-\*] ==
-
-
-
-
-
-\*---------------------------------------------------------------------------------- 
- 
- 
-\*max_message[
-\*    msg_in \in [TYPE_CM_ids -> [TYPE_transparent_messages -> TYPE_message]],
-\*    idx \in TYPE_integration_cycles,
-\*    integration_priority \in TYPE_SM_priority
-\*] ==
-\*    IF msg_in[1][idx].priority = integration_priority /\
-\*        (mem2nat[msg_in[1][idx].membership_new] >= mem2nat[msg_in[2][idx].membership_new] \/
-\*         msg_in[2][idx].priority < integration_priority) /\
-\*        (mem2nat[msg_in[1][idx].membership_new] >= mem2nat[msg_in[3][idx].membership_new] \/
-\*         msg_in[3][idx].priority < integration_priority) /\
-\*        (mem2nat[msg_in[1][idx].membership_new] >= mem2nat[msg_in[4][idx].membership_new] \/
-\*         msg_in[4][idx].priority < integration_priority) /\
-\*        (mem2nat[msg_in[1][idx].membership_new] >= mem2nat[msg_in[5][idx].membership_new] \/
-\*         msg_in[5][idx].priority < integration_priority) /\
-\*        (mem2nat[msg_in[1][idx].membership_new] >= mem2nat[msg_in[6][idx].membership_new] \/
-\*         msg_in[6][idx].priority < integration_priority)
-\*    THEN msg_in[1][idx]
-\*    ELSE IF msg_in[2][idx].priority = integration_priority /\
-\*             (mem2nat[msg_in[2][idx].membership_new] >= mem2nat[msg_in[1][idx].membership_new] \/
-\*              msg_in[1][idx].priority < integration_priority) /\
-\*             (mem2nat[msg_in[2][idx].membership_new] >= mem2nat[msg_in[3][idx].membership_new] \/
-\*              msg_in[3][idx].priority < integration_priority) /\
-\*             (mem2nat[msg_in[2][idx].membership_new] >= mem2nat[msg_in[4][idx].membership_new] \/
-\*              msg_in[4][idx].priority < integration_priority) /\
-\*             (mem2nat[msg_in[2][idx].membership_new] >= mem2nat[msg_in[5][idx].membership_new] \/
-\*              msg_in[5][idx].priority < integration_priority) /\
-\*             (mem2nat[msg_in[2][idx].membership_new] >= mem2nat[msg_in[6][idx].membership_new] \/
-\*              msg_in[6][idx].priority < integration_priority)
-\*    THEN msg_in[2][idx]
-\*    ELSE IF msg_in[3][idx].priority = integration_priority /\
-\*             (mem2nat[msg_in[3][idx].membership_new] >= mem2nat[msg_in[1][idx].membership_new] \/
-\*              msg_in[1][idx].priority < integration_priority) /\
-\*             (mem2nat[msg_in[3][idx].membership_new] >= mem2nat[msg_in[2][idx].membership_new] \/
-\*              msg_in[2][idx].priority < integration_priority) /\
-\*             (mem2nat[msg_in[3][idx].membership_new] >= mem2nat[msg_in[4][idx].membership_new] \/
-\*              msg_in[4][idx].priority < integration_priority) /\
-\*             (mem2nat[msg_in[3][idx].membership_new] >= mem2nat[msg_in[5][idx].membership_new] \/
-\*              msg_in[5][idx].priority < integration_priority) /\
-\*             (mem2nat[msg_in[3][idx].membership_new] >= mem2nat[msg_in[6][idx].membership_new] \/
-\*              msg_in[6][idx].priority < integration_priority)
-\*    THEN msg_in[3][idx]
-\*    ELSE IF msg_in[4][idx].priority = integration_priority /\
-\*         (mem2nat[msg_in[4][idx].membership_new] >= mem2nat[msg_in[1][idx].membership_new] \/
-\*          msg_in[1][idx].priority < integration_priority) /\
-\*         (mem2nat[msg_in[4][idx].membership_new] >= mem2nat[msg_in[2][idx].membership_new] \/
-\*          msg_in[2][idx].priority < integration_priority) /\
-\*         (mem2nat[msg_in[4][idx].membership_new] >= mem2nat[msg_in[3][idx].membership_new] \/
-\*          msg_in[3][idx].priority < integration_priority) /\
-\*         (mem2nat[msg_in[4][idx].membership_new] >= mem2nat[msg_in[5][idx].membership_new] \/
-\*          msg_in[5][idx].priority < integration_priority) /\
-\*         (mem2nat[msg_in[4][idx].membership_new] >= mem2nat[msg_in[6][idx].membership_new] \/
-\*          msg_in[6][idx].priority < integration_priority)
-\*    THEN msg_in[4][idx]
-\*    ELSE IF msg_in[5][idx].priority = integration_priority /\
-\*         (mem2nat[msg_in[5][idx].membership_new] >= mem2nat[msg_in[1][idx].membership_new] \/
-\*          msg_in[1][idx].priority < integration_priority) /\
-\*         (mem2nat[msg_in[5][idx].membership_new] >= mem2nat[msg_in[2][idx].membership_new] \/
-\*          msg_in[2][idx].priority < integration_priority) /\
-\*         (mem2nat[msg_in[5][idx].membership_new] >= mem2nat[msg_in[3][idx].membership_new] \/
-\*          msg_in[3][idx].priority < integration_priority) /\
-\*         (mem2nat[msg_in[5][idx].membership_new] >= mem2nat[msg_in[4][idx].membership_new] \/
-\*          msg_in[4][idx].priority < integration_priority) /\
-\*         (mem2nat[msg_in[5][idx].membership_new] >= mem2nat[msg_in[6][idx].membership_new] \/
-\*          msg_in[6][idx].priority < integration_priority)
-\*    THEN msg_in[5][idx]
-\*    ELSE IF msg_in[6][idx].priority = integration_priority
-\*    THEN msg_in[6][idx]
-\*    ELSE empty_message
-
-
-
-
-
-\*best_integration_message [
-\*    msg_in \in [TYPE_CM_ids -> [TYPE_transparent_messages -> TYPE_message]],
-\*    idx \in TYPE_integration_cycles,
-\*    integration_priority \in TYPE_SM_priority
-\*] ==
-\*    IF idx = max_integration_cycle-1 
-\*    THEN max_message[msg_in, idx, integration_priority]
-\*    ELSE
-\*      LET
-\*        curr == max_message[msg_in, idx, integration_priority]
-\*        rest == best_integration_message[msg_in, idx+1, integration_priority]
-\*      IN
-\*        IF mem2nat[curr.membership_new] > mem2nat[rest.membership_new] THEN curr ELSE rest
-
-
-
-
-
-\* Function to compute highest priority among all incoming coldstart_ack messages
-\* ****The original is flattened. Can I do some indexing instead to parameterize it?
-\*max_priority[
-\*    msg_in \in [TYPE_CM_ids -> [TYPE_transparent_messages -> TYPE_message]],
-\*    idx \in TYPE_transparent_messages
-\*] ==
-\*    msg_in[1][idx].priority
-\*    IF msg_in[1][idx].priority >= msg_in[2][idx].priority /\
-\*        msg_in[1][idx].priority >= msg_in[3][idx].priority /\
-\*        msg_in[1][idx].priority >= msg_in[4][idx].priority /\
-\*        msg_in[1][idx].priority >= msg_in[5][idx].priority /\
-\*        msg_in[1][idx].priority >= msg_in[6][idx].priority
-\*    THEN msg_in[1][idx].priority
-\*    ELSE IF msg_in[2][idx].priority >= msg_in[1][idx].priority /\     
-\*             msg_in[2][idx].priority >= msg_in[3][idx].priority /\
-\*             msg_in[2][idx].priority >= msg_in[4][idx].priority /\
-\*             msg_in[2][idx].priority >= msg_in[5][idx].priority /\
-\*             msg_in[2][idx].priority >= msg_in[6][idx].priority
-\*    THEN msg_in[2][idx].priority
-\*    ELSE IF msg_in[3][idx].priority >= msg_in[1][idx].priority /\     
-\*             msg_in[3][idx].priority >= msg_in[2][idx].priority /\
-\*             msg_in[3][idx].priority >= msg_in[4][idx].priority /\
-\*             msg_in[3][idx].priority >= msg_in[5][idx].priority /\
-\*             msg_in[3][idx].priority >= msg_in[6][idx].priority
-\*    THEN msg_in[3][idx].priority
-\*    ELSE IF msg_in[4][idx].priority >= msg_in[1][idx].priority /\     
-\*             msg_in[4][idx].priority >= msg_in[2][idx].priority /\
-\*             msg_in[4][idx].priority >= msg_in[3][idx].priority /\
-\*             msg_in[4][idx].priority >= msg_in[5][idx].priority /\
-\*             msg_in[4][idx].priority >= msg_in[6][idx].priority
-\*    THEN msg_in[4][idx].priority
-\*    ELSE IF msg_in[5][idx].priority >= msg_in[1][idx].priority /\    
-\*             msg_in[5][idx].priority >= msg_in[2][idx].priority /\
-\*             msg_in[5][idx].priority >= msg_in[3][idx].priority /\
-\*             msg_in[5][idx].priority >= msg_in[4][idx].priority /\
-\*             msg_in[5][idx].priority >= msg_in[6][idx].priority
-\*    THEN msg_in[5][idx].priority
-\*    ELSE msg_in[6][idx].priority
-
-
-
-
-\* Function to compute highest priority among all incoming integration messages and over all integration cycles
-\*max_integration_priority[
-\*    msg_in \in [TYPE_CM_ids -> [TYPE_transparent_messages -> TYPE_message]], 
-\*    idx \in TYPE_integration_cycles
-\*] ==
-\*    IF idx = (max_integration_cycle - 1)
-\*    THEN
-\*        max_priority[msg_in, idx]
-\*    ELSE
-\*        LET
-\*            curr == max_priority[msg_in, idx]
-\*            rest == max_integration_priority[msg_in, idx + 1]
-\*        IN
-\*            IF curr >= rest THEN curr ELSE rest
 
 
 \*===============================================================================
 CONSTANT sm_master_id
 CONSTANT SM_default_priority
-
-
-\*VARIABLE sm_message_in \* Incoming messages from CM
-\*VARIABLE sm_message_out \* Outgoing message to CM
 
 
 \*INPUTS
@@ -253,36 +77,8 @@ VARIABLE flood_receive
 \* Function has a specified domain like [x \in S] == ...
 
 
-\*SM_integration_priority == max_integration_priority[sm_message_in, 0] \* Highest priority among all incoming integration messages
-\*SM_coldstart_priority == max_priority[sm_message_in, coldstart_index] \* Highest priority among all incoming coldstart messages
-\*SM_coldstart_ack_priority == max_priority[sm_message_in, coldstart_ack_index] \* Highest priority among all incoming coldstart_ack messages
-
-
 VARIABLE SM_current_priority \* Current priority value for the SM
 VARIABLE SM_priority_timer
-
-
-
-
-
-
-
-\*===============================================================================
-\* SM Module
-\*===============================================================================
-
-        
-\*best_in_message == \* Highest priority integration message with the largest membership vector
-\*            IF SM_integration_priority >= SM_current_priority
-\*            THEN best_integration_message[sm_message_in, 0, SM_integration_priority] 
-\*            ELSE empty_message
-                
-
-\*\* True if and only if a coldstart_ack message is received by the SM
-\*coldstart_ack_pending == \E ch \in TYPE_CM_ids : (sm_message_in[ch][coldstart_ack_index].msg_type = coldstart_ack) /\
-\*                                                 (sm_message_in[ch][coldstart_ack_index].priority >= SM_current_priority)
-                                                 
-\*APALACHE--------------------------
 
 
 coldstart_ack_pending == 
@@ -298,10 +94,11 @@ coldstart_pending ==
                             /\ id /= sm_master_id
                )
     
-            
+\* Standard Integrity Version
 \*coldstart_pending ==
 \*            \/ (sm_channel_1_in.msg_type = coldstart)
 \*            \* (sm_channel_2_in.msg_type = coldstart), etc.
+
             
 integration_pending == 
             \/ (sm_channel_1_in.msg_type = integration)
@@ -318,20 +115,10 @@ VARIABLE SM_integration_priority
 
 
 In_Pri_Update_Init == 
-\*            /\ SM_coldstart_priority = 0
-\*            /\ SM_coldstart_ack_priority = 0
-\*            /\ SM_integration_priority = 0
             /\ SM_coldstart_priority = 1
             /\ SM_coldstart_ack_priority = 1
             /\ SM_integration_priority = 1
             
-
-\*CS_Update ==
-\*        /\ coldstart_pending
-\*        /\ (sm_channel_1_in.msg_type = coldstart) /\ (sm_channel_1_in.priority > SM_coldstart_priority) \*/\ (sm_channel_1_in.priority > all other channels that have CS frames currently . . .
-\*        
-\*        /\ SM_coldstart_priority' = sm_channel_1_in.priority
-
 
 CS_Update ==
         IF coldstart_pending
@@ -409,9 +196,6 @@ best_in_message ==
 
 
 
-
-            
-      
 current_async_channel_1 ==
                 (
                     /\ sm_channel_1_in.priority >= SM_current_priority
@@ -450,18 +234,9 @@ current_async ==
             
 
 
-
- 
-\*APALACHE--------------------------    
-
-
-
 \*===============================================================================
 \* SM Priority Filter Module
 \*===============================================================================
-
-
-
 
 SM_Priority_Init ==
 \*        /\ sm_master_id = 1
@@ -509,71 +284,11 @@ SM_Priority_Next ==
             ELSE SM_Priority_Trans_3
 
                                          
-                                                 
-                                                 
-\*\* True if and only if a coldstart message is received by the SM
-\*coldstart_pending == \E ch \in TYPE_CM_ids : /\ sm_message_in[ch][coldstart_index].msg_type = coldstart
-\*                                             /\ sm_message_in[ch][coldstart_index].priority >= SM_current_priority
-\*                                             /\ \E id \in TYPE_SM_ids : sm_message_in[ch][coldstart_index].membership_new[id] = TRUE \*  /\ (id /= sm_master_id)
 
 
-
-
-
-
-\* SMs not in sync with myself
-\*current_async == [id \in TYPE_SM_ids |-> \E ch \in TYPE_CM_ids : \E tm \in TYPE_transparent_messages :
-\*                                            /\ sm_message_in[ch][tm].priority >= SM_current_priority
-\*                                            /\ sm_message_in[ch][tm].msg_type = integration
-\*                                            /\ sm_message_in[ch][tm].membership_new[id] = TRUE
-\*                                            /\ (sm_message_in[ch][tm].integration_cycle /= SM_local_integration_cycle \/
-\*                                                (sm_message_in[ch][tm].integration_cycle = SM_local_integration_cycle /\ SM_local_clock /= sm_receive_int))
-\*                ]
-
-
-
-\* \* Variables modeling non-deterministic reception order for messages from CMs
-\*cs_ignore_states_ca == coldstart_ack_pending \* Condition when coldstart_ack messages will be processed in states that ignore coldstart messages
-\*cs_ignore_states_cs == coldstart_ack_pending /\ coldstart_pending \* Condition when coldstart messages will be processed in states that ignore coldstart messages
-\*
-\*cs_ignore_states_in == (~coldstart_ack_pending) \/   \* Condition when integration messages will be processed in states that ignore coldstart messages
-\*                                (coldstart_ack_pending /\ (~coldstart_pending) /\ (SM_integration_priority > SM_coldstart_ack_priority)) \/
-\*                                (coldstart_ack_pending /\ coldstart_pending /\ (SM_integration_priority > SM_coldstart_ack_priority \/ SM_coldstart_priority > SM_coldstart_ack_priority))
-\*
-\*\* Condition when all messages will be ignored in states that ignore coldstart messages
-\*cs_ignore_states_ignore == (coldstart_ack_pending /\ coldstart_pending /\ SM_coldstart_priority > SM_integration_priority /\ SM_coldstart_priority > SM_coldstart_ack_priority) \/
-\*                       ((~coldstart_ack_pending) /\ coldstart_pending /\ SM_coldstart_priority > SM_integration_priority) \/ 
-\*                       ((~coldstart_ack_pending) /\ (~coldstart_pending) /\ (best_in_message.msg_type /= integration))
-\*
-\*
-\*
-\*
-\*
-\*\*VARIABLE wait_flood_unsync_ca \* Condition when coldstart_ack messages will be processed in states that do not ignore coldstart messages
-\*wait_flood_unsync_ca == coldstart_ack_pending /\ 
-\*                        ((~coldstart_pending) \/ 
-\*                         (coldstart_pending /\ SM_coldstart_ack_priority > SM_integration_priority /\ SM_coldstart_ack_priority > SM_coldstart_priority) \/
-\*                         (coldstart_pending /\ (SM_integration_priority > SM_coldstart_priority \/ SM_coldstart_ack_priority > SM_coldstart_priority))
-\*                        )
-\*
-\*wait_flood_unsync_cs == coldstart_pending \* Condition when coldstart messages will be processed in states that do not ignore coldstart messages
-\*
-\*\* Condition when integration messages will be processed in SM_UNSYNC state
-\*unsync_in == (~coldstart_ack_pending) \/
-\*          (coldstart_ack_pending /\ (~coldstart_pending) /\ SM_integration_priority > SM_coldstart_ack_priority) \/
-\*          (coldstart_ack_pending /\ coldstart_pending /\ SM_integration_priority > SM_coldstart_ack_priority /\ SM_integration_priority > SM_coldstart_priority) \/
-\*          (coldstart_ack_pending /\ coldstart_pending /\ (SM_integration_priority > SM_coldstart_ack_priority \/ SM_coldstart_priority > SM_coldstart_ack_priority))
-\*
-\*\* Condition when all messages will be ignored in SM_WAIT_4_CYCLE_START_CS and SM_FLOOD states
-\*wait_flood_ignore == (~coldstart_ack_pending /\ coldstart_pending /\ SM_integration_priority > SM_coldstart_priority) \/
-\*                  (coldstart_ack_pending /\ coldstart_pending /\ SM_integration_priority > SM_coldstart_priority /\ SM_integration_priority > SM_coldstart_ack_priority) \/
-\*                  (~coldstart_ack_pending /\ ~coldstart_pending)
-\*
-\*\* Condition when all messages will be ignored in SM_UNSYNC state
-\*unsync_ignore == ~coldstart_ack_pending /\ ~coldstart_pending /\ (best_in_message.msg_type /= integration)
-
-
-\*APALACHE Optimization ----------------------------------------------------
+\*===============================================================================
+\* Local Operators
+\*===============================================================================                                                                                    
 
 \* @type: (Bool) => Bool;
 cs_ignore_states_ca(ca_pending) == ca_pending
@@ -626,17 +341,6 @@ unsync_ignore(ca_pending, cs_pending, best_in_msg) ==
 
 
 
-
-\* -------------------------------------------------------------------------
-
-
-
-
-
-
-
-
-
 \* <<...>> = Ordered tuple / sequence of elements
 all_SM_vars == 
                 << 
@@ -665,7 +369,9 @@ all_SM_vars ==
 VARIABLE all_Ignore_vars
 
   
-
+\*===============================================================================
+\* SM Init & Transitions
+\*===============================================================================
 
 SM_Init ==  /\ SM_state = SM_POWER_UP
             /\ SM_local_timer = 0
@@ -1154,31 +860,7 @@ SM_Trans_UNSYNC_1 ==
                 sm_master_id,
                 all_Ignore_vars              
                 >>
-            
-\*SM_Trans_UNSYNC_2 ==
-\*            /\ SM_state = SM_UNSYNC
-\*            /\ sm_sleep_timeout = FALSE
-\*            /\ wait_flood_unsync_ca = TRUE           
-\*            
-\*            /\ SM_state' = SM_WAIT_4_CYCLE_START_CS
-\*            /\ SM_local_timer' = sm_ca_offset_timeout
-\*            /\ SM_local_clock' = 0
-\*            /\ SM_local_integration_cycle' = 0
-\*            /\ SM_local_sync_membership' = empty_membership
-\*            /\ SM_local_async_membership' = empty_membership
-\*            /\ sm_channel_1_out' = empty_message
-\*            
-\*            /\ UNCHANGED << 
-\*                SM_current_priority,  
-\*                SM_num_stable_cycles,
-\*                SM_num_unstable_cycles,
-\*                flood_receive,
-\*                SM_default_priority,
-\*                sm_master_id,
-\*                all_Ignore_vars              
-\*                >>     
-                
-                
+           
 
 SM_Trans_UNSYNC_2 ==
             /\ SM_state = SM_UNSYNC
@@ -2614,49 +2296,7 @@ SM_Next_State ==
 
 
 
-
-
-
-\* -----------------------------------------------------
-
-
-\* TypeOK is the type invariant. Asserts that the value of each variable is valid.
-\*TypeOK ==   /\ max_SM \in 0..6
-\*            /\ max_channels \in 0..6 
-\*            /\ SM_current_priority \in TYPE_SM_priority
-\*            /\ SM_new_priority \in TYPE_SM_priority
-\*            /\ sm_sleep_timeout \in BOOLEAN
-\*            /\ SM_state \in TYPE_SM_states
-\*            /\ SM_local_clock \in TYPE_time
-\*            /\ SM_local_integration_cycle \in TYPE_integration_cycles
-\*            /\ SM_local_async_membership \in TYPE_membership
-\*            /\ SM_local_timer \in TYPE_timer
-\*            /\ SM_num_stable_cycles \in 0..num_stable_cycles
-\*            /\ SM_num_unstable_cycles \in 0..num_unstable_cycles
-\*            /\ flood_receive \in BOOLEAN
-\*            /\ coldstart_ack_pending \in BOOLEAN
-\*            /\ coldstart_pending \in BOOLEAN
-\*            /\ current_async \in TYPE_membership
-\*            /\ SM_integration_priority \in TYPE_SM_priority
-\*            /\ SM_coldstart_priority \in TYPE_SM_priority
-\*            /\ SM_coldstart_ack_priority \in TYPE_SM_priority
-\*            /\ cs_ignore_states_ca \in BOOLEAN
-\*            /\ cs_ignore_states_cs \in BOOLEAN
-\*            /\ cs_ignore_states_in \in BOOLEAN
-\*            /\ cs_ignore_states_ignore \in BOOLEAN
-\*            /\ wait_flood_unsync_ca \in BOOLEAN
-\*            /\ wait_flood_unsync_cs \in BOOLEAN
-\*            /\ wait_flood_ignore \in BOOLEAN
-\*            /\ unsync_in \in BOOLEAN
-\*            /\ unsync_ignore \in BOOLEAN
-\*            \* ****Need to flesh out and include all variables, function outputs, etc.
-
-
-
-
-
-
 =============================================================================
 \* Modification History
-\* Last modified Mon May 25 17:27:55 MDT 2026 by chase
+\* Last modified Wed May 27 07:17:47 MDT 2026 by chase
 \* Created Wed Mar 25 20:53:10 MDT 2026 by chase

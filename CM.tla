@@ -25,29 +25,6 @@ cm_listen_timeout
 
 
 
-\*===============================================================================
-\* CM Functions
-\*===============================================================================
- 
-\* Compression Master function cm_best_integration_message
-\*cm_best_integration_message [
-\*    next_cm_message_out \in [TYPE_transparent_messages -> TYPE_message],
-\*    idx \in TYPE_integration_cycles
-\*] ==
-\*    
-\*    
-\*    IF idx = max_integration_cycle-1
-\*    THEN next_cm_message_out[idx]
-\*    ELSE
-\*      LET 
-\*            curr == next_cm_message_out[idx]
-\*            rest == cm_best_integration_message[next_cm_message_out, idx+1]
-\*          IN
-\*            IF mem2nat[curr.membership_new] > mem2nat[rest.membership_new]
-\*            THEN curr
-\*            ELSE rest
-
-
 
 \*===============================================================================
 \*Compression Master Module
@@ -58,24 +35,15 @@ CONSTANT cm_master_id
 CONSTANT cm_my_priority
 
 \* INPUT
-\*VARIABLE cm_channel_1_in
-\*VARIABLE cm_channel_2_in
-
-
 VARIABLE 
 \* @type: Int -> TYPE_MESSAGE;
 cm_message_in \* Incoming messages from SMs
-
 VARIABLE cm_poweron_timeout \* Input from test_generator module. If true, then CM will poweron
 
 \* OUTPUT
-\*VARIABLE cm_channel_1_out
-\*VARIABLE cm_channel_2_out
-
 VARIABLE 
 \* @type: Int -> TYPE_MESSAGE;
 cm_message_out \* Outgoing messages to SMs
-
 VARIABLE CM_local_sync_membership \* SMs in sync with myself
 
 
@@ -90,15 +58,9 @@ VARIABLE CM_local_async_membership \* SMs not in sync. with myself
 all_cm_vars == <<
 cm_master_id,
 cm_my_priority,
-
-\*cm_channel_1_in,
 cm_message_in,
-
 cm_poweron_timeout,
-
-\*cm_channel_1_out,
 cm_message_out,
-
 CM_local_sync_membership,
 CM_local_timer,
 CM_local_clock,
@@ -112,80 +74,7 @@ VARIABLE all_Ignore_vars
 
 
 
-\*compressed_membership == \* Membership from all incoming messages of SMs
-\*    [tm \in TYPE_transparent_messages |-> [id \in TYPE_SM_ids |-> 
-\*          /\ cm_message_in[id].priority = cm_my_priority
-\*          /\ ((cm_message_in[id].msg_type = integration /\
-\*                    cm_message_in[id].membership_new[id] /\ 
-\*                    cm_message_in[id].integration_cycle = tm) \/ 
-\*              (cm_message_in[id].msg_type = coldstart /\
-\*                tm = coldstart_index) \/ 
-\*              (cm_message_in[id].msg_type = coldstart_ack /\
-\*                tm = coldstart_ack_index))]] 
-                
-                
-\*compressed_membership == 
-    \*Think of a way to do this without the TM data structure setup
-    \*Think of what this looks like for 1 channel for IN, CS, CA, and just do that for now. Expand later
-    
-    \*Check spec to confirm what this is supposed to do*******
-         
-
-
-
-\*next_cm_message_out == \* Outgoing message from CM
-\*    [id \in TYPE_SM_ids |-> [tm \in TYPE_transparent_messages |-> 
-\*            IF (\E id_a \in TYPE_SM_ids : cm_message_in[id_a].msg_type = integration /\ 
-\*                                            cm_message_in[id_a].integration_cycle = tm /\
-\*                                            cm_message_in[id_a].priority = cm_my_priority)
-\*            THEN
-\*                [
-\*                    priority |-> cm_my_priority,
-\*                    msg_type |-> integration,
-\*                    integration_cycle |-> tm,
-\*                    membership_new |-> compressed_membership[tm]
-\*                ]
-\*            ELSE
-\*                IF (\E id_a \in TYPE_SM_ids : cm_message_in[id_a].msg_type = coldstart /\ 
-\*                                              cm_message_in[id_a].priority = cm_my_priority /\
-\*                                              tm = coldstart_index)
-\*                THEN
-\*                    [
-\*                        priority |-> cm_my_priority,
-\*                        msg_type |-> coldstart,
-\*                        integration_cycle |-> 0,
-\*                        membership_new |-> compressed_membership[coldstart_index]
-\*                    ]
-\*                ELSE
-\*                    IF (\E id_a \in TYPE_SM_ids : cm_message_in[id_a].msg_type = coldstart_ack /\ 
-\*                                                  cm_message_in[id_a].priority = cm_my_priority /\
-\*                                                  tm = coldstart_ack_index)
-\*                    THEN
-\*                        [
-\*                            priority |-> cm_my_priority,
-\*                            msg_type |-> coldstart_ack,
-\*                            integration_cycle |-> 0,
-\*                            membership_new |-> compressed_membership[coldstart_ack_index]
-\*                        ]
-\*                    ELSE empty_message
-\*              
-\*    ]]
-    
-    
-
-\* ---------------SETTING UP FOR APALACHE-------------------------------------------------------------------------
-
-
-\*compressed_membership == \* Membership from all incoming messages of SMs
-\*    [tm \in TYPE_transparent_messages |-> [id \in TYPE_SM_ids |-> 
-\*          /\ cm_message_in[id].priority = cm_my_priority
-\*          /\ ((cm_message_in[id].msg_type = integration /\
-\*                    cm_message_in[id].membership_new[id] /\ 
-\*                    cm_message_in[id].integration_cycle = tm) \/ 
-\*              (cm_message_in[id].msg_type = coldstart /\
-\*                tm = coldstart_index) \/ 
-\*              (cm_message_in[id].msg_type = coldstart_ack /\
-\*                tm = coldstart_ack_index))]] 
+\* ---------------Functions-------------------------------------------------------------------------
                 
 
 \* @type: (Int -> Bool);    
@@ -314,67 +203,9 @@ cm_best_in_message == next_cm_message_out[1] \*****************
 
     
     
-\* ---------------END APALACHE SECTION-------------------------------------------------------------------------   
-    
-    
-\*cm_current_async == \* SMs not in sync with myself
-\*        [id \in TYPE_SM_ids |-> \E tm \in TYPE_transparent_messages :
-\*                /\ next_cm_message_out[1][tm].msg_type = integration
-\*                /\ next_cm_message_out[1][tm].membership_new[id]
-\*                /\ (next_cm_message_out[1][tm].integration_cycle /= CM_local_integration_cycle \/
-\*                        (next_cm_message_out[1][tm].integration_cycle = CM_local_integration_cycle /\
-\*                        CM_local_clock /= sm_receive_int-1))]
-    
 
 
-\*next_cm_message_out_block_cs == \* Outgoing message from CM, excluding coldstart
-\*    [id \in TYPE_SM_ids |-> [tm \in TYPE_transparent_messages |-> 
-\*            IF (\E id_a \in TYPE_SM_ids : cm_message_in[id_a].msg_type = integration /\ 
-\*                                            cm_message_in[id_a].integration_cycle = tm /\
-\*                                            cm_message_in[id_a].priority = cm_my_priority)
-\*            THEN
-\*                [
-\*                    priority |-> cm_my_priority,
-\*                    msg_type |-> integration,
-\*                    integration_cycle |-> tm,
-\*                    membership_new |-> compressed_membership[tm]
-\*                ]
-\*            ELSE
-\*                IF (\E id_a \in TYPE_SM_ids : cm_message_in[id_a].msg_type = coldstart_ack /\ 
-\*                                              cm_message_in[id_a].priority = cm_my_priority /\
-\*                                              tm = coldstart_ack_index)
-\*                THEN
-\*                    [
-\*                        priority |-> cm_my_priority,
-\*                        msg_type |-> coldstart_ack,
-\*                        integration_cycle |-> 0,
-\*                        membership_new |-> compressed_membership[coldstart_ack_index]
-\*                    ]
-\*                ELSE empty_message
-\*
-\*    ]]
-
-
-\*cm_best_in_message == cm_best_integration_message[next_cm_message_out[1], 0] \* Maximum membership integration message from among all outgoing integration messages
-
-
-
-\*best_in_message ==
-\*            LET
-\*                priority_to_find == SM_integration_priority
-\*            IN
-\*                IF priority_to_find >= SM_current_priority
-\*                THEN
-\*                    max_message(priority_to_find)
-\*                ELSE empty_message
-
-
-
-
-
-
-
-
+\* ---------------Init & Transitions---------------------------------------------------------------------
 
 
 CM_Init ==
@@ -725,5 +556,5 @@ CM_Next_State ==
 
 =============================================================================
 \* Modification History
-\* Last modified Mon May 25 17:29:31 MDT 2026 by chase
+\* Last modified Wed May 27 07:13:08 MDT 2026 by chase
 \* Created Wed Mar 25 20:50:50 MDT 2026 by chase
