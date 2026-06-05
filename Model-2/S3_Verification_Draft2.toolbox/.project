@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<projectDescription>
+	<name>S3_Verification_Draft2</name>
+	<comment></comment>
+	<projects>
+	</projects>
+	<buildSpec>
+		<buildCommand>
+			<name>toolbox.builder.TLAParserBuilder</name>
+			<arguments>
+			</arguments>
+		</buildCommand>
+	</buildSpec>
+	<natures>
+		<nature>toolbox.natures.TLANature</nature>
+	</natures>
+	<linkedResources>
+		<link>
+			<name>CM.tla</name>
+			<type>1</type>
+			<locationURI>PARENT-1-PROJECT_LOC/CM.tla</locationURI>
+		</link>
+		<link>
+			<name>S3_Minimal_Lane.tla</name>
+			<type>1</type>
+			<locationURI>PARENT-1-PROJECT_LOC/S3_Minimal_Lane.tla</locationURI>
+		</link>
+		<link>
+			<name>S3_Verification_Draft2.tla</name>
+			<type>1</type>
+			<locationURI>PARENT-1-PROJECT_LOC/S3_Verification_Draft2.tla</locationURI>
+		</link>
+		<link>
+			<name>SM.tla</name>
+			<type>1</type>
+			<locationURI>PARENT-1-PROJECT_LOC/SM.tla</locationURI>
+		</link>
+		<link>
+			<name>Utility.tla</name>
+			<type>1</type>
+			<locationURI>PARENT-1-PROJECT_LOC/Utility.tla</locationURI>
+		</link>
+	</linkedResources>
+</projectDescription>
